@@ -736,6 +736,67 @@ def _bridge_creature(db: Session, entity: KnowledgeEntity, dto: CreatureKnowledg
 
 class CreatureKnowledgeNormalizationService:
     @staticmethod
+    def apply_damage_modifiers(
+        db: Session,
+        result: KnowledgeNormalizationResult,
+    ) -> CreatureNormalizationApplied:
+        if result.provider_code != "tibiawiki" or not result.external_id or result.canonical_data is None:
+            raise InvalidNormalizationContractError()
+
+        entity, mapping = _mapped_entity(
+            db,
+            provider_code=result.provider_code,
+            external_id=result.external_id,
+        )
+        if entity is None or mapping is None or entity.entity_type != "creature":
+            raise CreatureIdentityConflictError()
+
+        creature = (
+            db.query(Creature)
+            .filter(
+                Creature.knowledge_entity_id == entity.uuid,
+                Creature.source_name == result.provider_code,
+                Creature.external_id == result.external_id,
+            )
+            .one_or_none()
+        )
+        if creature is None:
+            raise CreatureIdentityConflictError()
+
+        dto = CreatureKnowledgeDTO.from_canonical_data(result.canonical_data)
+        if dto.external_id != result.external_id:
+            raise CreatureIdentityConflictError()
+
+        protected = set(creature.protected_fields or [])
+        changed = _apply_creature_damage_modifiers(db, creature, dto, protected)
+        metadata = mapping.provider_metadata if isinstance(mapping.provider_metadata, dict) else {}
+        states = dto.provider_metadata.get("damage_modifier_states")
+        metadata_changed = False
+        if isinstance(states, dict):
+            updated_metadata = dict(metadata)
+            updated_metadata["damage_modifier_states"] = dict(states)
+            if updated_metadata != metadata:
+                mapping.provider_metadata = updated_metadata
+                metadata_changed = True
+
+        if changed:
+            creature.data_version = max(1, creature.data_version or 1) + 1
+            emit_event(
+                db,
+                KnowledgeEventType.ENTITY_UPDATED,
+                entity_uuid=entity.uuid,
+                payload={"source": "tibiawiki_creature_damage_modifier_normalization"},
+            )
+
+        return CreatureNormalizationApplied(
+            "updated" if changed or metadata_changed else "unchanged",
+            entity.uuid,
+            0,
+            0,
+            {},
+        )
+
+    @staticmethod
     def apply(db: Session, result: KnowledgeNormalizationResult) -> CreatureNormalizationApplied:
         if result.canonical_data is None:
             raise InvalidNormalizationContractError()

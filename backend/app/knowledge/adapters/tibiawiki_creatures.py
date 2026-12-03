@@ -282,7 +282,12 @@ def _detail_parts(raw: dict[str, Any]) -> tuple[str, str, str, dict[str, Any]]:
 
 class TibiaWikiCreatureAdapter:
     provider_code = "tibiawiki"
-    job_types = ("creature_catalog", "creature_detail", "creature_renormalize")
+    job_types = (
+        "creature_catalog",
+        "creature_detail",
+        "creature_renormalize",
+        "creature_modifiers_renormalize",
+    )
 
     def __init__(self, client: TibiaWikiCreatureClient | None = None):
         self.client = client or HttpTibiaWikiCreatureClient()
@@ -337,13 +342,13 @@ class TibiaWikiCreatureAdapter:
             raise ValueError("TibiaWiki creature external IDs must be numeric page IDs")
         if page_title and (len(page_title) > 255 or any(ord(character) < 32 for character in page_title)):
             raise ValueError("Creature page titles must be safe and no longer than 255 characters")
-        if job_type == "creature_renormalize" and not external_id:
+        if job_type.endswith("_renormalize") and not external_id:
             raise ValueError("Creature renormalization requires the stable external ID")
 
     def fetch(self, request: KnowledgeFetchRequest) -> KnowledgeFetchResult:
         if request.job_type == "creature_catalog":
             return self._fetch_catalog(request)
-        if request.job_type == "creature_renormalize" and "_stored_document" in request.payload:
+        if request.job_type in {"creature_renormalize", "creature_modifiers_renormalize"} and "_stored_document" in request.payload:
             raw = request.payload["_stored_document"]
             if not isinstance(raw, dict):
                 raise MalformedProviderPayloadError()
@@ -353,6 +358,8 @@ class TibiaWikiCreatureAdapter:
                 partial=bool(payload.get("missing_fields")),
                 provider_metadata={"source": "stored_document"},
             )
+        if request.job_type == "creature_modifiers_renormalize":
+            raise MalformedProviderPayloadError()
         raw = self.client.fetch_detail(
             external_id=str(request.payload.get("external_id") or "").strip() or None,
             page_title=str(request.payload.get("page_title") or "").strip() or None,
@@ -520,7 +527,11 @@ class TibiaWikiCreatureAdapter:
         )
 
         return KnowledgeNormalizationResult(
-            action="upsert",
+            action=(
+                "damage_modifiers"
+                if context.job_type == "creature_modifiers_renormalize"
+                else "upsert"
+            ),
             candidate=CanonicalEntityCandidate(
                 entity_type="creature",
                 canonical_name=dto.canonical_name,

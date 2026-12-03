@@ -53,6 +53,24 @@ def _reconcile_world_map_markers(db: Session, applied: AppliedNormalization) -> 
 class KnowledgeNormalizationService:
     @staticmethod
     def apply(db: Session, result: KnowledgeNormalizationResult) -> AppliedNormalization:
+        if result.action == "damage_modifiers":
+            if (
+                result.canonical_data is None
+                or result.provider_code != "tibiawiki"
+                or result.candidate is None
+                or result.candidate.entity_type != "creature"
+            ):
+                raise ValueError("Damage modifier normalization requires a TibiaWiki creature document")
+            from app.knowledge.services.creature_normalization import CreatureKnowledgeNormalizationService
+
+            applied = CreatureKnowledgeNormalizationService.apply_damage_modifiers(db, result)
+            return AppliedNormalization(
+                applied.status,
+                applied.entity_uuid,
+                applied.aliases_created,
+                applied.warnings,
+                applied.metrics,
+            )
         if result.action == "noop":
             return AppliedNormalization("unchanged", None, 0, len(result.warnings))
         if (

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -33,7 +33,7 @@ from app.knowledge.models import (
     KnowledgeProviderCursor,
 )
 from app.knowledge.registry import EntityTypeRegistry, ProviderRegistry
-from app.knowledge.schemas import KnowledgeEntityCreate
+from app.knowledge.schemas import KnowledgeDocumentCreate, KnowledgeEntityCreate
 from app.knowledge.services import (
     CreatureIdentityConflictError,
     EnqueueKnowledgeJob,
@@ -42,6 +42,7 @@ from app.knowledge.services import (
 )
 from app.knowledge.services.entities import DuplicateKnowledgeEntityError
 from app.knowledge.services.normalization import KnowledgeNormalizationService
+from app.knowledge.storage import KnowledgeDocumentStore
 from app.knowledge.workers.knowledge_worker import KnowledgeWorker
 from app.models import Creature, Element
 from app.models.creature import creature_resistances, creature_weaknesses
@@ -632,6 +633,129 @@ def test_renormalize_job_uses_stored_document_without_provider_fetch():
         assert db.get(KnowledgeJob, renormalize_id).state == "succeeded"
         assert db.query(KnowledgeDocument).count() == 1
     assert fixture_client.detail_calls == 1
+    engine.dispose()
+
+
+def test_modifier_renormalize_job_preserves_unrelated_creature_data():
+    engine, factory = worker_database()
+    fixture_client = FixtureCreatureClient()
+    adapters = KnowledgeAdapterRegistry((TibiaWikiCreatureAdapter(fixture_client),))
+    worker = KnowledgeWorker(
+        worker_id="creature-modifier-renormalize-worker",
+        lease_seconds=60,
+        poll_seconds=0.1,
+        max_idle_seconds=1,
+        session_factory=factory,
+        adapters=adapters,
+    )
+    with factory.begin() as db:
+        detail_id = KnowledgeJobService.enqueue(
+            db,
+            EnqueueKnowledgeJob(
+                provider_id="tibiawiki",
+                job_type="creature_detail",
+                entity_type="creature",
+                payload={"external_id": "321", "page_title": "Demon"},
+            ),
+        ).job.id
+    worker.run_once()
+
+    changed_source = fixture("tibiawiki_creature_detail.json")
+    wikitext = changed_source["parse"]["wikitext"]["*"]
+    changed_source["parse"]["wikitext"]["*"] = wikitext.replace(
+        "| isboss = no",
+        "| fireDmgMod = 50%\n| isboss = no",
+    ).replace("8200", "9200")
+
+    with factory.begin() as db:
+        creature = db.query(Creature).one()
+        entity = db.get(KnowledgeEntity, creature.knowledge_entity_id)
+        mapping = db.query(KnowledgeExternalMapping).filter_by(external_id="321").one()
+        prior_document = db.query(KnowledgeDocument).one()
+        prior_sync_time = creature.last_synced_at
+        creature.hitpoints = 12345
+        creature.experience = 54321
+        creature.armor = 987
+        creature.speed = 321
+        entity.status = "inactive"
+        entity.visibility = "internal"
+        entity.search_weight = 4.5
+        mapping.provider_metadata = {"manual_note": "preserve"}
+        KnowledgeDocumentStore.persist(
+            db,
+            KnowledgeDocumentCreate(
+                provider_id="tibiawiki",
+                provider_document_id="creature:321",
+                raw_json=changed_source,
+                retrieved_at=prior_document.retrieved_at + timedelta(seconds=1),
+                metadata={"document_kind": "creature_detail"},
+                version="2",
+            ),
+        )
+        modifier_job_id = KnowledgeJobService.enqueue(
+            db,
+            EnqueueKnowledgeJob(
+                provider_id="tibiawiki",
+                job_type="creature_modifiers_renormalize",
+                entity_type="creature",
+                payload={"external_id": "321"},
+                trigger="renormalize",
+            ),
+        ).job.id
+
+    worker.run_once()
+    with factory() as db:
+        creature = db.query(Creature).one()
+        entity = db.get(KnowledgeEntity, creature.knowledge_entity_id)
+        mapping = db.query(KnowledgeExternalMapping).filter_by(external_id="321").one()
+        job = db.get(KnowledgeJob, modifier_job_id)
+        fire = db.query(Element).filter_by(name="Fire").one()
+        fire_percentage = db.execute(
+            select(creature_resistances.c.percentage).where(
+                creature_resistances.c.creature_id == creature.id,
+                creature_resistances.c.element_id == fire.id,
+            )
+        ).scalar_one()
+
+        assert db.get(KnowledgeJob, detail_id).state == "succeeded"
+        assert job.state in {"succeeded", "partially_succeeded"}
+        assert fixture_client.detail_calls == 1
+        assert (creature.hitpoints, creature.experience, creature.armor, creature.speed) == (
+            12345,
+            54321,
+            987,
+            321,
+        )
+        assert creature.last_synced_at == prior_sync_time
+        assert creature.data_version == 2
+        assert (entity.status, entity.visibility, entity.search_weight) == (
+            "inactive",
+            "internal",
+            4.5,
+        )
+        assert mapping.provider_metadata["manual_note"] == "preserve"
+        assert mapping.provider_metadata["damage_modifier_states"]["Fire"] == "known"
+        assert fire_percentage == 50
+
+    with factory.begin() as db:
+        repeated_job_id = KnowledgeJobService.enqueue(
+            db,
+            EnqueueKnowledgeJob(
+                provider_id="tibiawiki",
+                job_type="creature_modifiers_renormalize",
+                entity_type="creature",
+                payload={"external_id": "321"},
+                trigger="renormalize",
+                allow_completed_recreate=True,
+            ),
+        ).job.id
+
+    worker.run_once()
+    with factory() as db:
+        creature = db.query(Creature).one()
+        assert db.get(KnowledgeJob, repeated_job_id).state in {"succeeded", "partially_succeeded"}
+        assert creature.data_version == 2
+        assert fixture_client.detail_calls == 1
     engine.dispose()
 
 

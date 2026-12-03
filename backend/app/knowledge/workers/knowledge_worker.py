@@ -186,6 +186,7 @@ class KnowledgeWorker:
             correlation_id=request.correlation_id,
             provider_code=request.provider_code,
             entity_type=request.entity_type,
+            job_type=request.job_type,
         )
         adapter = self.adapters.resolve(request.provider_code, request.job_type, request.entity_type)
         for document in result.documents:
@@ -348,6 +349,7 @@ class KnowledgeWorker:
     def _load_stored_document(self, request: KnowledgeFetchRequest) -> KnowledgeFetchRequest:
         prefixes = {
             "creature_renormalize": "creature",
+            "creature_modifiers_renormalize": "creature",
             "item_renormalize": "item",
             "quest_renormalize": "quest",
             "npc_renormalize": "npc",
