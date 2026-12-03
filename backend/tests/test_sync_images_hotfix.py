@@ -104,9 +104,9 @@ def test_canary_persists_gate_without_job_or_maintenance_and_unlocks_only_images
     )
     phases = db.query(SyncJobPhase).filter_by(job_id=job.id).all()
     images = next(row for row in phases if row.phase_key == "images")
-    creatures = next(row for row in phases if row.phase_key == "creatures")
+    items = next(row for row in phases if row.phase_key == "items")
     images.status = "failed"; images.processed_count = 100; images.failed_count = 96
-    creatures.status = "failed"; creatures.failed_count = 1
+    items.status = "failed"; items.failed_count = 1
     job.status = "completed_with_errors"
     db.commit()
 
@@ -125,8 +125,8 @@ def test_canary_persists_gate_without_job_or_maintenance_and_unlocks_only_images
 
     resumed = client.post(retry_path, headers=auth(admin))
     assert resumed.status_code == 200
-    db.refresh(images); db.refresh(creatures); db.refresh(job)
+    db.refresh(images); db.refresh(items); db.refresh(job)
     assert images.status == "pending" and images.processed_count == 0 and images.failed_count == 0
-    assert creatures.status == "failed"
+    assert items.status == "failed"
     assert job.status == "pending"
-    assert db.query(SyncJobError).filter_by(job_id=job.id, phase_key="creatures").count() == 0
+    assert db.query(SyncJobError).filter_by(job_id=job.id, phase_key="items").count() == 0

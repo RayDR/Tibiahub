@@ -105,3 +105,26 @@ def test_full_sync_has_deterministic_executable_provider_roots_and_is_idempotent
     )
     assert repaired.created_count == 11
     assert all(job.trigger == "retry" for job in repaired.jobs)
+
+
+
+def test_full_sync_can_scope_to_tibiawiki_creature_catalog(db):
+    _registry(db)
+
+    result = KnowledgeFullSyncService.enqueue(
+        db,
+        batch_limit=50,
+        entity_limit=1,
+        provider_ids={"tibiawiki"},
+        entity_types={"creature"},
+        enable_provider_ids={"tibiawiki"},
+    )
+
+    assert len(result.jobs) == 1
+
+    job = result.jobs[0]
+
+    assert job.provider_id == "tibiawiki"
+    assert job.entity_type_id == "creature"
+    assert job.job_type == "creature_catalog"
+    assert job.scope == {"batch_limit": 50, "entity_limit": 1}

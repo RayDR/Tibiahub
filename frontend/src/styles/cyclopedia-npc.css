@@ -357,7 +357,7 @@
   border: 1px solid rgb(var(--ds-border) / 0.52);
   border-radius: 0.4rem;
   background: rgb(var(--ds-surface-base) / 0.4);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 1px 0 rgb(var(--ds-text-primary) / 0.025);
 }
 
 .npc-preview-map-thumb:hover,

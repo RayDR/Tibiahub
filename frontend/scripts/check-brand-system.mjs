@@ -72,7 +72,6 @@ const fontAwesomeBaseline = new Set([
   'src/components/ui/AppInput.tsx',
   'src/components/ui/PageHeader.tsx',
   'src/pages/CreaturesPage.tsx',
-  'src/pages/HuntRecommendationsPage.tsx',
   'src/pages/RafflePublicPage.tsx',
   'src/pages/guild/Raffle.tsx',
 ]);

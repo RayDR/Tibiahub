@@ -36,7 +36,7 @@
   background:
     linear-gradient(90deg, transparent, rgb(var(--ds-surface-base) / .22)),
     repeating-linear-gradient(125deg, transparent 0 26px, rgb(var(--ds-primary) / .025) 26px 27px);
-  mask-image: linear-gradient(90deg, transparent, #000 30%);
+  mask-image: linear-gradient(90deg, transparent, var(--text-primary) 30%);
 }
 
 .map-workspace-hero__title {

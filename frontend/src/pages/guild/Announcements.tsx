@@ -1,5 +1,9 @@
 import { useEffect, useState, useRef, useCallback } from "react";
-import { guildApi, Announcement } from "../../services/guild";
+import {
+  guildApi,
+  type Announcement,
+  type AnnouncementFilters,
+} from "../../services/guild";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { useTranslation } from "react-i18next";
@@ -65,7 +69,7 @@ export default function Announcements() {
   const [creating, setCreating] = useState(false);
 
   // Filters
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<AnnouncementFilters>({
     type: "",
     author: "",
     dateFrom: "",
@@ -116,7 +120,8 @@ export default function Announcements() {
         reset,
         limit: LIMIT,
         guildName,
-        request: guildApi.getAnnouncements,
+        request: (skip, limit, name) =>
+          guildApi.getAnnouncements(skip, limit, name, filters),
       });
       if (requestId !== requestSequence.current) return;
 
@@ -128,7 +133,7 @@ export default function Announcements() {
       setLoading(false);
       setLoadingMore(false);
     },
-    [commitPage, guildName],
+    [commitPage, filters, guildName],
   );
 
   const loadMore = useCallback(() => {
@@ -161,7 +166,7 @@ export default function Announcements() {
       requestSequence.current += 1;
       requestInFlight.current = false;
     };
-  }, [filters, guildName, loadData]);
+  }, [loadData]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -205,33 +210,11 @@ export default function Announcements() {
     }
   };
 
-  const applyFilters = (data: Announcement[]) => {
-    return data.filter((ann) => {
-      if (filters.type && ann.type !== filters.type) return false;
-      if (
-        filters.author &&
-        !ann.author?.username
-          .toLowerCase()
-          .includes(filters.author.toLowerCase())
-      )
-        return false;
-      if (
-        filters.dateFrom &&
-        new Date(ann.created_at) < new Date(filters.dateFrom)
-      )
-        return false;
-      if (filters.dateTo && new Date(ann.created_at) > new Date(filters.dateTo))
-        return false;
-      return true;
-    });
-  };
-
   const clearFilters = () => {
     setFilters({ type: "", author: "", dateFrom: "", dateTo: "" });
   };
 
   const announcements = page.items;
-  const filteredAnnouncements = applyFilters(announcements);
 
   return (
     <div className="workspace-page">
@@ -269,9 +252,17 @@ export default function Announcements() {
             <FormField label={t("guild.type")}>
               <Select
                 value={filters.type}
-                onChange={(e) =>
-                  setFilters({ ...filters, type: e.target.value })
-                }
+                onChange={(e) => {
+                  const type = e.target.value;
+                  if (
+                    type === "" ||
+                    type === "general" ||
+                    type === "hunt" ||
+                    type === "contest"
+                  ) {
+                    setFilters({ ...filters, type });
+                  }
+                }}
               >
                 <option value="">{t("common.filter")}...</option>
                 <option value="general">{t("guild.types.general")}</option>
@@ -344,8 +335,8 @@ export default function Announcements() {
         />
       ) : (
         <div className="space-y-6">
-          {filteredAnnouncements.map((ann, index) => {
-            const isLast = index === filteredAnnouncements.length - 1;
+          {announcements.map((ann, index) => {
+            const isLast = index === announcements.length - 1;
             return (
               <div
                 key={ann.id}

@@ -1,8 +1,6 @@
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
-  Clock3,
   Compass,
   Flame,
   History,
@@ -301,7 +299,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="home-cta-grid" aria-label="TibiaHub tools">
+      <section className="home-cta-grid" aria-label={t('home.toolsLabel')}>
         <Link to="/planner" className="home-cta" data-kind="planner">
           <div className="home-cta-copy">
             <div className="home-cta-title">

@@ -8,6 +8,7 @@ from app.api.v1.local_media import (
     build_local_media_file_response,
 )
 from app.models.media_asset import MediaAsset
+from app.services.media_path_service import resolve_media_local_path
 
 
 def _descriptor(*, asset_key: str, status: str = "missing") -> LocalMediaDescriptor:
@@ -68,6 +69,18 @@ def test_bridge_does_not_cross_entity_types(db):
     descriptor = _descriptor(asset_key="creature:knowledge:behemoth")
 
     assert _bridge_legacy_item_descriptor(db, descriptor) is descriptor
+
+
+def test_legacy_media_path_uses_explicit_backend_root(tmp_path: Path):
+    backend_root = tmp_path / "backend"
+    media_path = backend_root / "backend" / "storage" / "media" / "creature.gif"
+    media_path.parent.mkdir(parents=True)
+    media_path.write_bytes(b"image")
+
+    assert resolve_media_local_path(
+        "backend/storage/media/creature.gif",
+        legacy_backend_root=backend_root,
+    ) == media_path
 
 
 def test_conditional_media_response_omits_file_content_length(tmp_path: Path):

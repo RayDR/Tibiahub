@@ -20,12 +20,12 @@
 @import './styles/hunt-planner.css';
 @import './styles/quest-codex.css';
 @import './styles/map-workspace.css';
+@import './styles/map-mobile-overlays.css';
 @import './styles/quest-hunt-map-polish.css';
 @import './styles/hunt-planner-layout.css';
 @import './styles/cyclopedia-preview-wide-relative.css';
 @import './styles/cyclopedia-grid-layout.css';
 @import './styles/cyclopedia-results-scroll.css';
-@import './styles/map-mobile-overlays.css';
 
 /* Map workspace is isolated from legacy presentation aliases while it migrates
    to the shared semantic design-system contract. */

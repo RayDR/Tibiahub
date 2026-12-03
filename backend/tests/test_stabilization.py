@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import socket
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -10,7 +11,7 @@ from PIL import Image
 
 from app.core.security import create_access_token
 from app.models.creature import Creature
-from app.models.guild import Announcement
+from app.models.guild import Announcement, AnnouncementType
 from app.models.user_character import UserCharacter
 from app.services import media_asset_service as media
 from app.api.v1.endpoints.health import health_check, readiness_check
@@ -123,6 +124,68 @@ def test_guild_reads_are_scoped_and_cross_guild_is_forbidden(client, db):
     )
     assert admin_view.status_code == 200
     assert [row["title"] for row in admin_view.json()] == ["Two"]
+
+
+def test_guild_announcement_filters_apply_before_pagination(client, db):
+    member = make_user(db, username="announcement-member", guild_name="Filter Guild")
+    author = make_user(db, username="WriterOne", guild_name="Filter Guild")
+    db.add_all([
+        UserCharacter(
+            user_id=member.id,
+            character_name="Filter Guild Member",
+            normalized_name="filter guild member",
+            ownership_status="verified",
+            guild_name="Filter Guild",
+        ),
+        Announcement(
+            title="Matching announcement",
+            content="Included",
+            type=AnnouncementType.HUNT,
+            author_id=author.id,
+            guild_name="Filter Guild",
+            created_at=datetime(2026, 9, 2, 18, 30, tzinfo=UTC),
+        ),
+        Announcement(
+            title="Other type",
+            content="Excluded",
+            type=AnnouncementType.GENERAL,
+            author_id=author.id,
+            guild_name="Filter Guild",
+            created_at=datetime(2026, 9, 2, 18, 30, tzinfo=UTC),
+        ),
+        Announcement(
+            title="Other author",
+            content="Excluded",
+            type=AnnouncementType.HUNT,
+            author_id=member.id,
+            guild_name="Filter Guild",
+            created_at=datetime(2026, 9, 2, 18, 30, tzinfo=UTC),
+        ),
+        Announcement(
+            title="Other date",
+            content="Excluded",
+            type=AnnouncementType.HUNT,
+            author_id=author.id,
+            guild_name="Filter Guild",
+            created_at=datetime(2026, 9, 3, 0, 0, tzinfo=UTC),
+        ),
+    ])
+    db.commit()
+
+    response = client.get(
+        "/api/v1/guild/announcements",
+        params={
+            "type": "hunt",
+            "author_name": "writer",
+            "date_from": "2026-09-02",
+            "date_to": "2026-09-02",
+            "limit": 1,
+        },
+        headers=_auth_headers(member.username),
+    )
+
+    assert response.status_code == 200
+    assert [row["title"] for row in response.json()] == ["Matching announcement"]
 
 
 class _UnavailableDatabase:

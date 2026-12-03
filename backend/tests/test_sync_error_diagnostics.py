@@ -1,10 +1,17 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 from app.core.security import create_access_token
+from app.knowledge.services.bootstrap import KnowledgeFullSyncService
+from app.models.external_data import APISync
 from app.models.maintenance_sync import SyncJobPhase
+from app.services.external_sync_service import ExternalSyncService
 from app.services.sync_error_service import record_sync_error, sanitize_url
 from app.services.sync_service import SyncService
 from tests.conftest import make_user
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy.pool import StaticPool
 
 
 def auth(user):
@@ -85,3 +92,26 @@ def test_historical_phase_error_and_url_sanitizer(db, client):
     assert response.json()["historical_message"] == "Detailed information was not recorded for this earlier failure."
     assert sanitize_url("https://user:pass@example.com/path?token=x") == "https://example.com/path"
     assert sanitize_url("http://example.com/image.png") is None
+
+
+def test_failed_creature_enqueue_finalizes_its_sync_log(monkeypatch):
+    def fail_enqueue(_db, **_kwargs):
+        raise RuntimeError("enqueue failed")
+
+    monkeypatch.setattr(KnowledgeFullSyncService, "enqueue", staticmethod(fail_enqueue))
+    engine = create_engine("sqlite://", poolclass=StaticPool)
+    APISync.__table__.create(engine)
+    session = sessionmaker(bind=engine)()
+
+    try:
+        result = asyncio.run(ExternalSyncService.sync_creatures(session))
+
+        assert result["status"] == "error"
+        assert result["sync_id"] is not None
+        sync_log = session.get(APISync, result["sync_id"])
+        assert sync_log.status == "error"
+        assert sync_log.completed_at is not None
+        assert sync_log.error_details == "Creature synchronization could not be queued."
+    finally:
+        session.close()
+        engine.dispose()

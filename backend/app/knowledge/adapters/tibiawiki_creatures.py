@@ -36,6 +36,7 @@ from app.services.creature_source_policy import (
 
 MAX_CREATURE_PAYLOAD_BYTES = 2 * 1024 * 1024
 MAX_CATALOG_BATCH = 50
+MAX_CATALOG_ENTITY_LIMIT = 1_000_000
 _UNSAFE_TEXT = re.compile(r"<\s*script\b|javascript\s*:|\bon(?:error|load)\s*=", re.I)
 
 
@@ -102,7 +103,11 @@ class HttpTibiaWikiCreatureClient:
         return self._request(params)
 
     def fetch_detail(self, *, external_id: str | None, page_title: str | None) -> dict[str, Any]:
-        params: dict[str, Any] = {"action": "parse", "prop": "wikitext", "format": "json"}
+        params: dict[str, Any] = {
+            "action": "parse",
+            "prop": "wikitext|images",
+            "format": "json",
+        }
         if external_id and external_id.isdigit():
             params["pageid"] = external_id
         elif page_title:
@@ -116,6 +121,136 @@ def _serialized_size(value: dict[str, Any]) -> int:
     return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
+_IMAGE_EXTENSIONS = (
+    ".gif",
+    ".png",
+    ".webp",
+    ".jpg",
+    ".jpeg",
+)
+
+
+def _normalize_file_reference(value: str) -> str:
+    value = str(value or "").strip()
+
+    if value.casefold().startswith("file:"):
+        value = value[5:]
+
+    return " ".join(
+        value.replace("_", " ").split()
+    ).casefold()
+
+
+def _parse_image_titles(parsed: dict[str, Any]) -> tuple[str, ...]:
+    """
+    Extract MediaWiki parse.images references without guessing.
+
+    Depending on MediaWiki/API version an image entry may be a string
+    or a small mapping. Preserve only explicit provider values.
+    """
+    values: list[str] = []
+
+    for item in parsed.get("images") or []:
+        if isinstance(item, str):
+            title = item.strip()
+        elif isinstance(item, dict):
+            title = str(
+                item.get("*")
+                or item.get("title")
+                or item.get("name")
+                or ""
+            ).strip()
+        else:
+            title = ""
+
+        if not title:
+            continue
+
+        if title.casefold().startswith("file:"):
+            title = title[5:].strip()
+
+        if title and title not in values:
+            values.append(title)
+
+    return tuple(values)
+
+
+def _select_exact_creature_image(
+    page_title: str,
+    parsed: dict[str, Any],
+) -> str | None:
+    """
+    Select only a file whose filename stem exactly matches the MediaWiki
+    creature page title.
+
+    Examples:
+        Blooming Tower (Dark)
+            -> Blooming Tower (Dark).gif
+
+        Monk (Creature)
+            -> Monk (Creature).gif
+
+    References such as "... Soul Core.gif", maps, icons or anniversary
+    artwork are deliberately rejected.
+    """
+    expected_stem = _normalize_file_reference(
+        page_title
+    )
+
+    candidates: list[tuple[int, str]] = []
+
+    extension_priority = {
+        ".gif": 0,
+        ".png": 1,
+        ".webp": 2,
+        ".jpg": 3,
+        ".jpeg": 4,
+    }
+
+    for title in _parse_image_titles(parsed):
+        lowered = title.casefold()
+
+        extension = next(
+            (
+                ext
+                for ext in _IMAGE_EXTENSIONS
+                if lowered.endswith(ext)
+            ),
+            None,
+        )
+
+        if extension is None:
+            continue
+
+        stem = title[: -len(extension)]
+
+        if (
+            _normalize_file_reference(stem)
+            != expected_stem
+        ):
+            continue
+
+        candidates.append(
+            (
+                extension_priority[extension],
+                title,
+            )
+        )
+
+    if not candidates:
+        return None
+
+    candidates.sort(
+        key=lambda item: (
+            item[0],
+            item[1].casefold(),
+        )
+    )
+
+    return candidates[0][1]
+
+
+
 def _detail_parts(raw: dict[str, Any]) -> tuple[str, str, str, dict[str, Any]]:
     parsed = raw.get("parse")
     if not isinstance(parsed, dict):
@@ -126,7 +261,23 @@ def _detail_parts(raw: dict[str, Any]) -> tuple[str, str, str, dict[str, Any]]:
     wikitext = wikitext_node.get("*") if isinstance(wikitext_node, dict) else None
     if not external_id or not page_title or not isinstance(wikitext, str) or not wikitext.strip():
         raise MalformedProviderPayloadError()
-    return external_id, page_title, wikitext, _build_creature_payload(page_title, wikitext)
+    image_reference = (
+        _select_exact_creature_image(
+            page_title,
+            parsed,
+        )
+    )
+
+    return (
+        external_id,
+        page_title,
+        wikitext,
+        _build_creature_payload(
+            page_title,
+            wikitext,
+            image_reference=image_reference,
+        ),
+    )
 
 
 class TibiaWikiCreatureAdapter:
@@ -146,8 +297,34 @@ class TibiaWikiCreatureAdapter:
                 raise ValueError("Creature catalog jobs require an explicit batch_limit between 1 and 50")
             if payload:
                 raise ValueError("Creature catalog jobs do not accept a payload")
-            if set(scope) != {"batch_limit"}:
-                raise ValueError("Manual creature catalog jobs accept only batch_limit")
+            if set(scope) - {"batch_limit", "entity_limit", "continuation", "members_seen"}:
+                raise ValueError("Creature catalog scope contains unsupported fields")
+            entity_limit = scope.get("entity_limit")
+            if entity_limit is not None and (
+                not isinstance(entity_limit, int)
+                or isinstance(entity_limit, bool)
+                or not 1 <= entity_limit <= MAX_CATALOG_ENTITY_LIMIT
+            ):
+                raise ValueError("Creature catalog entity_limit must be a positive bounded integer")
+            members_seen = scope.get("members_seen", 0)
+            if (
+                not isinstance(members_seen, int)
+                or isinstance(members_seen, bool)
+                or members_seen < 0
+                or (entity_limit is not None and members_seen >= entity_limit)
+                or (entity_limit is None and members_seen != 0)
+            ):
+                raise ValueError("Creature catalog members_seen is invalid")
+            continuation = scope.get("continuation")
+            if continuation is not None and (
+                not isinstance(continuation, str)
+                or not continuation
+                or len(continuation) > 512
+                or any(ord(character) < 32 for character in continuation)
+            ):
+                raise ValueError("Creature catalog continuation is invalid")
+            if members_seen and continuation is None:
+                raise ValueError("Creature catalog continuation is required after the first page")
             return
         allowed = {"external_id", "page_title"}
         if set(payload) - allowed or set(scope) - {"language"}:
@@ -193,8 +370,12 @@ class TibiaWikiCreatureAdapter:
 
     def _fetch_catalog(self, request: KnowledgeFetchRequest) -> KnowledgeFetchResult:
         continuation = str(request.scope.get("continuation") or "").strip() or None
-        limit = int(request.scope["batch_limit"])
-        raw = self.client.fetch_catalog(continuation=continuation, limit=limit)
+        batch_limit = int(request.scope["batch_limit"])
+        entity_limit = request.scope.get("entity_limit")
+        members_seen = int(request.scope.get("members_seen") or 0)
+        remaining = entity_limit - members_seen if entity_limit is not None else None
+        request_limit = min(batch_limit, remaining) if remaining is not None else batch_limit
+        raw = self.client.fetch_catalog(continuation=continuation, limit=request_limit)
         if _serialized_size(raw) > MAX_CREATURE_PAYLOAD_BYTES:
             raise OversizedProviderResponseError()
         if raw.get("error"):
@@ -204,6 +385,7 @@ class TibiaWikiCreatureAdapter:
             raise MalformedProviderPayloadError()
         children: list[KnowledgeChildJobRequest] = []
         invalid_members = 0
+        detail_jobs_added = 0
         for member in members:
             external_id = str(member.get("pageid") or "").strip() if isinstance(member, dict) else ""
             title = str(member.get("title") or "").strip() if isinstance(member, dict) else ""
@@ -215,6 +397,8 @@ class TibiaWikiCreatureAdapter:
             ):
                 invalid_members += 1
                 continue
+            if remaining is not None and detail_jobs_added >= remaining:
+                break
             children.append(
                 KnowledgeChildJobRequest(
                     job_type="creature_detail",
@@ -224,13 +408,21 @@ class TibiaWikiCreatureAdapter:
                     allow_completed_recreate=True,
                 )
             )
+            detail_jobs_added += 1
         next_token = str((raw.get("continue") or {}).get("cmcontinue") or "").strip() or None
-        if next_token:
+        next_members_seen = members_seen + detail_jobs_added
+        if next_token and (entity_limit is None or next_members_seen < entity_limit):
+            next_scope = {"batch_limit": batch_limit, "continuation": next_token}
+            if entity_limit is not None:
+                next_scope.update({
+                    "entity_limit": entity_limit,
+                    "members_seen": next_members_seen,
+                })
             children.append(
                 KnowledgeChildJobRequest(
                     job_type="creature_catalog",
                     entity_type="creature",
-                    scope={"batch_limit": limit, "continuation": next_token},
+                    scope=next_scope,
                     priority=90,
                     allow_completed_recreate=True,
                 )
@@ -240,11 +432,18 @@ class TibiaWikiCreatureAdapter:
             provider_document_id=f"catalog:creatures:{continuation or 'first'}",
             raw_json=raw,
             version="mediawiki-v1",
-            metadata={"document_kind": "creature_catalog", "batch_limit": limit},
+            metadata={
+                "document_kind": "creature_catalog",
+                "batch_limit": batch_limit,
+                "entity_limit": entity_limit,
+            },
         )
         return KnowledgeFetchResult(
             documents=(document,),
-            cursor={"continuation": next_token, "members_processed": len(children) - int(bool(next_token))},
+            cursor={
+                "continuation": next_token if entity_limit is None or next_members_seen < entity_limit else None,
+                "members_processed": next_members_seen,
+            },
             partial=invalid_members > 0,
             provider_metadata={"invalid_members": invalid_members},
             child_jobs=tuple(children),

@@ -334,9 +334,9 @@ def test_empty_database_upgrades_to_complete_postgresql_schema(pg_engine):
         }.issubset(constraints)
         assert {
             "uq_knowledge_external_mapping_identifier",
-            "uq_knowledge_external_mapping_entity",
             "fk_creatures_knowledge_entity",
         }.issubset(constraints)
+        assert "uq_knowledge_external_mapping_entity" not in constraints
         index_definitions = "\n".join(connection.execute(text(
             "SELECT indexdef FROM pg_indexes WHERE schemaname='public'"
         )).scalars())
@@ -583,12 +583,30 @@ def test_graph_migration_bridges_legacy_facts_once_without_inverse_rows(pg_engin
         ["venv/bin/alembic", "downgrade", "knowledge_quest_20260724"],
         cwd=BACKEND_ROOT, env=environment, check=True, capture_output=True, text=True,
     )
-    # Other PostgreSQL tests intentionally truncate seed rows between cases;
-    # recreate the pre-graph registry state that a real upgraded database has.
-    with Session(pg_engine) as registry_session:
-        EntityTypeRegistry.register_initial(registry_session)
-        ProviderRegistry.register_initial(registry_session)
-        registry_session.commit()
+    # Other PostgreSQL tests intentionally truncate seed rows between cases.
+    # Recreate the pre-graph provider/entity rows without querying columns that
+    # were introduced after this historical migration target.
+    try:
+        with Session(pg_engine) as registry_session:
+            EntityTypeRegistry.register_initial(registry_session)
+            registry_session.commit()
+        with pg_engine.begin() as connection:
+            connection.execute(text("""
+                INSERT INTO knowledge_providers
+                    (provider_id, provider_name, priority, enabled, version, rate_limit,
+                     health, supports_entities, supports_media, supports_search, consecutive_failures)
+                VALUES
+                    ('tibiawiki', 'TibiaWiki', 20, false, 'mediawiki-v1',
+                     '{"requests": 12, "window_seconds": 60}'::jsonb, 'disabled',
+                     '["creature", "item", "quest"]'::jsonb, true, true, 0)
+                ON CONFLICT (provider_id) DO NOTHING
+            """))
+    except Exception:
+        subprocess.run(
+            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            env=environment, check=True, capture_output=True, text=True,
+        )
+        raise
     creature_id, item_id, quest_id = uuid4(), uuid4(), uuid4()
     drop_id, quest_relation_id = uuid4(), uuid4()
     try:
@@ -655,7 +673,6 @@ def test_npc_location_backfill_resolves_only_unique_exact_historical_references(
     try:
         with Session(pg_engine) as session:
             EntityTypeRegistry.register_initial(session)
-            ProviderRegistry.register_initial(session)
             RelationshipTypeRegistry.register_initial(session)
             quest = KnowledgeEntityService.create(session, KnowledgeEntityCreate(
                 entity_type="quest", canonical_name="Backfill Quest",
@@ -1367,7 +1384,17 @@ def test_postgresql_item_fixture_normalizes_and_relationship_deduplicates(pg_ses
     assert item.knowledge_entity_id == applied.entity_uuid
     assert item.category == "Weapon" and item.data_version == 1
     assert stored.raw_json["future_envelope_field"] == "retained"
-    assert pg_session.query(KnowledgeRelationship).filter_by(source_entity_id=applied.entity_uuid, is_current=True).count() == 2
+    drops = pg_session.query(KnowledgeRelationship).filter(
+        KnowledgeRelationship.source_entity_id == applied.entity_uuid,
+        KnowledgeRelationship.relationship_type_code.in_(("drops", "dropped_by")),
+        KnowledgeRelationship.is_current.is_(True),
+    ).count()
+    trade = pg_session.query(KnowledgeRelationship).filter(
+        KnowledgeRelationship.source_entity_id == applied.entity_uuid,
+        KnowledgeRelationship.relationship_type_code.in_(("sold_by_npc", "bought_by_npc")),
+        KnowledgeRelationship.is_current.is_(True),
+    ).count()
+    assert drops == 2 and trade == 2
     assert pg_session.query(KnowledgeCreatureItemDrop).count() == 0
 
 
@@ -1565,7 +1592,7 @@ def test_postgresql_sync_job_claim_is_atomic_and_hold_is_durable(pg_engine, pg_s
         maintenance_requested=True, include_knowledge=True, include_guild_rosters=True,
         operation_label="PostgreSQL atomic claim integration",
     )
-    assert pg_session.query(SyncJobPhase).filter_by(job_id=job.id).count() == 8
+    assert pg_session.query(SyncJobPhase).filter_by(job_id=job.id).count() == 6
     assert pg_session.query(MaintenanceHold).filter_by(owner_job_id=job.id, released_at=None).count() == 1
 
     factory = sessionmaker(bind=pg_engine, expire_on_commit=False)

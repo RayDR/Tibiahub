@@ -158,9 +158,9 @@
 }
 
 .loot-rarity-chip[data-rarity*='epic'] {
-  border-color: rgb(168 85 247 / 0.62);
-  background: rgb(168 85 247 / 0.11);
-  color: rgb(196 138 255);
+  border-color: rgb(var(--ds-accent) / 0.62);
+  background: rgb(var(--ds-accent) / 0.11);
+  color: var(--accent);
 }
 
 .loot-rarity-chip[data-rarity*='rare'] {

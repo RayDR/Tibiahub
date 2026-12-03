@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import logging
 from datetime import timedelta
 from urllib.parse import parse_qs, urlparse
+
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.security import verify_password
 from app.models.auth_security import AuthOneTimeToken, AuthRequestEvent
@@ -157,3 +160,22 @@ def test_test_environment_never_opens_smtp(monkeypatch):
     message = EmailMessage()
     message["To"] = "nobody@example.test"
     assert EmailService.send_message(message).ok is True
+
+
+def test_login_database_failure_does_not_log_driver_details(client, db, monkeypatch, caplog):
+    make_user(db, username="login-db-failure")
+
+    def fail_commit():
+        raise SQLAlchemyError("private database detail")
+
+    monkeypatch.setattr(db, "commit", fail_commit)
+
+    with caplog.at_level(logging.ERROR, logger="app.api.v1.endpoints.auth"):
+        response = client.post(
+            "/api/v1/auth/login",
+            data={"username": "login-db-failure", "password": "password"},
+        )
+
+    assert response.status_code == 503
+    assert "private database detail" not in caplog.text
+    assert "error_type=SQLAlchemyError" in caplog.text

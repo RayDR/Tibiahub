@@ -163,11 +163,34 @@ const CreatureDetailPage: React.FC = () => {
     );
   }
 
-  const overview = creature.description || t("common.notAvailable");
+  const overview = creature.description?.trim() || "";
+  const behavior = creature.behavior?.trim() || "";
+  const strategy = creature.strategy?.trim() || "";
+  const notes = creature.notes?.trim() || "";
+
+  const normalizedOverview = overview
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase();
+
+  const normalizedNotes = notes
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLocaleLowerCase();
+
+  const notesIncludedInOverview =
+    Boolean(normalizedOverview) &&
+    Boolean(normalizedNotes) &&
+    normalizedOverview === normalizedNotes;
+
   const overviewNeedsToggle = overview.length > 300;
-  const overviewText = showFullOverview
-    ? overview
-    : `${overview.slice(0, 300)}${overviewNeedsToggle ? "..." : ""}`;
+
+  const overviewText = overview
+    ? showFullOverview
+      ? overview
+      : `${overview.slice(0, 300)}${overviewNeedsToggle ? "..." : ""}`
+    : t("creatureDetail.overviewUnavailable");
+
   const displayRequirements = creature.related_tasks || [];
 
   const backTarget = resolveCyclopediaReturnTarget(
@@ -338,27 +361,107 @@ const CreatureDetailPage: React.FC = () => {
       <div className="grid gap-8 lg:grid-cols-12">
         <div className="space-y-8 lg:col-span-8">
           <div className="rounded-2xl bg-surface-raised p-6 shadow-sm">
-            <h2 className="mb-4 flex items-center gap-2 text-xl font-serif font-bold text-primary">
-              <Info size={20} /> {t("creatureDetail.overview")}
+            <h2 className="mb-6 flex items-center gap-2 text-xl font-serif font-bold text-primary">
+              <Info size={20} /> {t("creatureDetail.knowledge")}
             </h2>
-            <p className="mb-2 text-lg leading-relaxed text-content-secondary">
-              {overviewText}
-            </p>
-            {overviewNeedsToggle && (
-              <button
-                onClick={() => setShowFullOverview((value) => !value)}
-                className="mb-4 text-sm font-medium text-primary transition hover:text-primary"
-              >
-                {t(
-                  showFullOverview
-                    ? "creatureDetail.showLess"
-                    : "creatureDetail.showMore",
+
+            <div className="space-y-6">
+              <section>
+                <h3 className="mb-2 text-base font-bold text-content-primary">
+                  {t("creatureDetail.overview")}
+                </h3>
+
+                <p
+                  className={`whitespace-pre-line leading-relaxed ${
+                    overview
+                      ? "text-lg text-content-secondary"
+                      : "text-sm italic text-content-muted"
+                  }`}
+                >
+                  {overviewText}
+                </p>
+
+                {overviewNeedsToggle && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setShowFullOverview(
+                        (value) => !value,
+                      )
+                    }
+                    className="mt-3 text-sm font-medium text-primary transition hover:text-primary"
+                    aria-expanded={showFullOverview}
+                  >
+                    {t(
+                      showFullOverview
+                        ? "creatureDetail.showLess"
+                        : "creatureDetail.showMore",
+                    )}
+                  </button>
                 )}
-              </button>
-            )}
-            <p className="text-sm leading-relaxed text-content-secondary">
-              {creature.behavior || t("creatureDetail.behaviorUnavailable")}
-            </p>
+              </section>
+
+              <section className="border-t border-line pt-6">
+                <h3 className="mb-2 text-base font-bold text-content-primary">
+                  {t("creatureDetail.behavior")}
+                </h3>
+
+                <p
+                  className={`whitespace-pre-line leading-relaxed ${
+                    behavior
+                      ? "text-sm text-content-secondary"
+                      : "text-sm italic text-content-muted"
+                  }`}
+                >
+                  {behavior ||
+                    t(
+                      "creatureDetail.behaviorUnavailable",
+                    )}
+                </p>
+              </section>
+
+              <section className="border-t border-line pt-6">
+                <h3 className="mb-2 text-base font-bold text-content-primary">
+                  {t("creatureDetail.strategy")}
+                </h3>
+
+                <p
+                  className={`whitespace-pre-line leading-relaxed ${
+                    strategy
+                      ? "text-sm text-content-secondary"
+                      : "text-sm italic text-content-muted"
+                  }`}
+                >
+                  {strategy ||
+                    t(
+                      "creatureDetail.strategyUnavailable",
+                    )}
+                </p>
+              </section>
+
+              <section className="border-t border-line pt-6">
+                <h3 className="mb-2 text-base font-bold text-content-primary">
+                  {t("creatureDetail.notes")}
+                </h3>
+
+                <p
+                  className={`whitespace-pre-line leading-relaxed ${
+                    notes && !notesIncludedInOverview
+                      ? "text-sm text-content-secondary"
+                      : "text-sm italic text-content-muted"
+                  }`}
+                >
+                  {notesIncludedInOverview
+                    ? t(
+                        "creatureDetail.notesIncludedInOverview",
+                      )
+                    : notes ||
+                      t(
+                        "creatureDetail.notesUnavailable",
+                      )}
+                </p>
+              </section>
+            </div>
           </div>
 
           <div className="rounded-2xl bg-surface-raised p-6 shadow-sm">

@@ -16,7 +16,7 @@ Backend API para el sistema de bestiario de Tibia construido con FastAPI y Postg
 
 ## 📋 Requisitos
 
-- Python 3.10+
+- Python 3.11+
 - pip
 
 ## 🛠️ Instalación

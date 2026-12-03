@@ -164,13 +164,21 @@ class KnowledgeFullSyncService:
         db: Session,
         *,
         batch_limit: int,
+        entity_limit: int | None = None,
         repair_existing: bool = False,
         provider_ids: set[str] | None = None,
+        entity_types: set[str] | None = None,
         enable_provider_ids: set[str] | None = None,
         adapters: KnowledgeAdapterRegistry | None = None,
     ) -> KnowledgeFullSyncResult:
         if not 1 <= batch_limit <= 50:
             raise ValueError("full_sync_batch_limit_invalid")
+        if entity_limit is not None and (
+            isinstance(entity_limit, bool)
+            or not isinstance(entity_limit, int)
+            or entity_limit < 1
+        ):
+            raise ValueError("full_sync_entity_limit_invalid")
         # Provider capability definitions are application configuration. Keep
         # durable rows aligned whenever the production Full Sync plans work,
         # rather than requiring a one-off data repair for a newly supported
@@ -182,6 +190,8 @@ class KnowledgeFullSyncService:
         created = skipped = 0
         for root in KNOWLEDGE_FULL_SYNC_ROOTS:
             if provider_ids is not None and root.provider_id not in provider_ids:
+                continue
+            if entity_types is not None and root.entity_type not in entity_types:
                 continue
             provider = db.get(KnowledgeProvider, root.provider_id)
             if provider is not None and root.provider_id in (enable_provider_ids or set()):
@@ -198,6 +208,13 @@ class KnowledgeFullSyncService:
                     root.provider_id == "tibiawiki" or root.entity_type in {"creature", "spell"}
                 )
             ) else {}
+            if (
+                entity_limit is not None
+                and root.provider_id == "tibiawiki"
+                and root.job_type == "creature_catalog"
+                and root.entity_type == "creature"
+            ):
+                scope["entity_limit"] = entity_limit
             registry.validate_enqueue(root.provider_id, root.job_type, root.entity_type, scope, {})
             result = KnowledgeJobService.enqueue(db, EnqueueKnowledgeJob(
                 provider_id=root.provider_id,

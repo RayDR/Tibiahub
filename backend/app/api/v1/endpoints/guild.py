@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session, selectinload
 from sqlalchemy.exc import SQLAlchemyError
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from sqlalchemy import func, or_
 
 from app.db.database import get_db
@@ -246,6 +246,10 @@ def read_announcements(
     limit: int = 100,
     include_deleted: bool = False,
     guild_name: Optional[str] = None,
+    announcement_type: Optional[AnnouncementType] = Query(None, alias="type"),
+    author_name: Optional[str] = Query(None, max_length=100),
+    date_from: Optional[date] = None,
+    date_to: Optional[date] = None,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_active_user)
 ) -> Any:
@@ -253,7 +257,27 @@ def read_announcements(
     query = db.query(Announcement).filter(Announcement.guild_name.ilike(scoped_guild))
     if not include_deleted:
         query = query.filter(Announcement.is_deleted == False)
-    announcements = query.order_by(Announcement.created_at.desc()).offset(skip).limit(limit).all()
+    if announcement_type is not None:
+        query = query.filter(Announcement.type == announcement_type)
+    if author_name:
+        query = query.filter(Announcement.author.has(User.username.ilike(f"%{author_name}%")))
+    if date_from is not None:
+        query = query.filter(
+            Announcement.created_at
+            >= datetime.combine(date_from, time.min, tzinfo=UTC)
+        )
+    if date_to is not None:
+        query = query.filter(
+            Announcement.created_at
+            < datetime.combine(date_to + timedelta(days=1), time.min, tzinfo=UTC)
+        )
+    announcements = (
+        query.options(selectinload(Announcement.author))
+        .order_by(Announcement.created_at.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
     return announcements
 
 

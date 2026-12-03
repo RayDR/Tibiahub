@@ -14,6 +14,7 @@ from app.services.creature_category_service import (
     creature_category_expression,
 )
 from app.services.entity_metadata_service import EntityMetadataService
+from app.services.bestiary_source import _is_semantic_empty_text
 from app.services.text_utils import normalize_search_text, slugify
 
 
@@ -150,6 +151,53 @@ def upsert_creature_payload(db: Session, payload: dict[str, Any]) -> Creature:
         ):
             setattr(creature, field, None)
 
+    source_clear_fields = set(
+        payload.get("source_clear_fields") or []
+    )
+    source_blank_fields = set(
+        payload.get("source_blank_fields") or []
+    )
+
+    for field in (
+        "behavior",
+        "strategy",
+        "description",
+        "notes",
+    ):
+        if field in protected:
+            continue
+
+        if field in source_clear_fields:
+            setattr(
+                creature,
+                field,
+                None,
+            )
+            continue
+
+        if (
+            field in source_blank_fields
+            and _is_semantic_empty_text(
+                getattr(creature, field)
+            )
+            and getattr(creature, field) is not None
+        ):
+            setattr(
+                creature,
+                field,
+                None,
+            )
+
+    # Repair only the exact historical strategy->behavior fingerprint.
+    parsed_strategy = payload.get("strategy")
+    if (
+        "behavior" not in protected
+        and payload.get("behavior") is None
+        and parsed_strategy not in (None, "")
+        and creature.behavior == parsed_strategy
+    ):
+        creature.behavior = None
+
     # Only overwrite image_url when not locked by admin
     if not getattr(creature, "image_locked", False):
         _copy_if_present(creature, payload, "image_url")
@@ -157,25 +205,168 @@ def upsert_creature_payload(db: Session, payload: dict[str, Any]) -> Creature:
     creature.data_sources = _merge_list(creature.data_sources, payload.get("data_sources"))
     creature.missing_fields = list(payload.get("missing_fields") or [])
     creature.related_tasks = _merge_list(creature.related_tasks, payload.get("related_tasks"))
-    creature.locations = _merge_list(creature.locations, payload.get("locations"))
+
+    missing_fields = set(
+        payload.get("missing_fields") or []
+    )
+
+    if "locations" not in protected:
+        if "locations" in source_clear_fields:
+            creature.locations = []
+        elif (
+            "locations" in source_blank_fields
+            and creature.locations
+            and all(
+                _is_semantic_empty_text(value)
+                for value in creature.locations
+            )
+        ):
+            creature.locations = []
+        elif (
+            "locations" in payload
+            and "locations" not in missing_fields
+        ):
+            # Current TibiaWiki evidence is authoritative here. Do not merge
+            # stale historical locations back into corrected source values.
+            creature.locations = list(
+                payload.get("locations") or []
+            )
+
     creature.raw_data = payload
     creature.last_synced_at = datetime.now(UTC)
 
-    existing_loot = {loot.normalized_name: loot for loot in creature.loot_items}
-    for loot_payload in payload.get("loot_items") or []:
-        normalized_loot_name = normalize_search_text(loot_payload.get("item_name"))
-        if not normalized_loot_name:
-            continue
-        loot = existing_loot.get(normalized_loot_name)
-        if not loot:
-            loot = Loot(creature_id=creature.id, item_name=loot_payload.get("item_name"))
+    from app.services.loot_occurrence_matching import (
+        match_loot_occurrences,
+    )
+
+    loot_payloads = [
+        loot_payload
+        for loot_payload in payload.get("loot_items") or []
+        if normalize_search_text(
+            loot_payload.get("item_name")
+        )
+    ]
+
+    def storage_loot_matches(loot, loot_payload) -> bool:
+        item_name = loot_payload.get("item_name")
+        normalized_name = normalize_search_text(item_name)
+
+        if item_name and loot.item_name != item_name:
+            return False
+
+        if (
+            normalized_name
+            and loot.normalized_name != normalized_name
+        ):
+            return False
+
+        if (
+            loot_payload.get("id") is not None
+            and loot.external_id != str(loot_payload["id"])
+        ):
+            return False
+
+        if (
+            loot_payload.get("rarity")
+            and loot.rarity != loot_payload["rarity"]
+        ):
+            return False
+
+        if (
+            loot_payload.get("percentage") is not None
+            and loot.percentage != loot_payload["percentage"]
+        ):
+            return False
+
+        if loot_payload.get("min_amount") is not None:
+            if loot.min_amount != loot_payload["min_amount"]:
+                return False
+        elif loot.min_amount is None:
+            return False
+
+        if loot_payload.get("max_amount") is not None:
+            if loot.max_amount != loot_payload["max_amount"]:
+                return False
+        elif loot.max_amount is None:
+            return False
+
+        if (
+            loot_payload.get("item_value") is not None
+            and loot.item_value != loot_payload["item_value"]
+        ):
+            return False
+
+        if (
+            loot_payload.get("item_type")
+            and loot.item_type != loot_payload["item_type"]
+        ):
+            return False
+
+        if (
+            not getattr(loot, "item_image_locked", False)
+            and loot_payload.get("item_image_url")
+            and loot.item_image_url
+            != loot_payload["item_image_url"]
+        ):
+            return False
+
+        if (
+            loot_payload.get("source_url")
+            and loot.source_url != loot_payload["source_url"]
+        ):
+            return False
+
+        return True
+
+    matches = match_loot_occurrences(
+        existing_rows=list(creature.loot_items),
+        incoming_rows=loot_payloads,
+        existing_key=lambda loot: (
+            loot.normalized_name
+            or normalize_search_text(loot.item_name)
+        ),
+        incoming_key=lambda loot_payload: normalize_search_text(
+            loot_payload.get("item_name")
+        ),
+        exact_match=storage_loot_matches,
+    )
+
+    for loot_payload, loot in matches:
+        normalized_loot_name = normalize_search_text(
+            loot_payload.get("item_name")
+        )
+
+        if loot is None:
+            loot = Loot(
+                creature_id=creature.id,
+                item_name=loot_payload.get("item_name"),
+            )
             db.add(loot)
             creature.loot_items.append(loot)
-        loot.item_name = loot_payload.get("item_name") or loot.item_name
+
+        loot.item_name = (
+            loot_payload.get("item_name")
+            or loot.item_name
+        )
         loot.normalized_name = normalized_loot_name
-        loot.external_id = str(loot_payload.get("id")) if loot_payload.get("id") is not None else loot.external_id
-        loot.rarity = loot_payload.get("rarity") or loot.rarity
-        loot.percentage = loot_payload.get("percentage") if loot_payload.get("percentage") is not None else loot.percentage
+
+        loot.external_id = (
+            str(loot_payload.get("id"))
+            if loot_payload.get("id") is not None
+            else loot.external_id
+        )
+
+        loot.rarity = (
+            loot_payload.get("rarity")
+            or loot.rarity
+        )
+
+        loot.percentage = (
+            loot_payload.get("percentage")
+            if loot_payload.get("percentage") is not None
+            else loot.percentage
+        )
+
         if loot_payload.get("min_amount") is not None:
             loot.min_amount = loot_payload["min_amount"]
         elif loot.min_amount is None:
@@ -185,11 +376,33 @@ def upsert_creature_payload(db: Session, payload: dict[str, Any]) -> Creature:
             loot.max_amount = loot_payload["max_amount"]
         elif loot.max_amount is None:
             loot.max_amount = 1
-        loot.item_value = loot_payload.get("item_value") if loot_payload.get("item_value") is not None else loot.item_value
-        loot.item_type = loot_payload.get("item_type") or loot.item_type
-        if not getattr(loot, "item_image_locked", False):
-            loot.item_image_url = loot_payload.get("item_image_url") or loot.item_image_url
-        loot.source_url = loot_payload.get("source_url") or loot.source_url
+
+        loot.item_value = (
+            loot_payload.get("item_value")
+            if loot_payload.get("item_value") is not None
+            else loot.item_value
+        )
+
+        loot.item_type = (
+            loot_payload.get("item_type")
+            or loot.item_type
+        )
+
+        if not getattr(
+            loot,
+            "item_image_locked",
+            False,
+        ):
+            loot.item_image_url = (
+                loot_payload.get("item_image_url")
+                or loot.item_image_url
+            )
+
+        loot.source_url = (
+            loot_payload.get("source_url")
+            or loot.source_url
+        )
+
         loot.raw_data = loot_payload
 
     existing_spawn_links = {spawn.hunt_zone.normalized_name: spawn for spawn in creature.spawn_locations if spawn.hunt_zone}

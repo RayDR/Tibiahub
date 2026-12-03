@@ -11,6 +11,13 @@ export interface Announcement {
     guild_name?: string;
 }
 
+export interface AnnouncementFilters {
+    type?: Announcement['type'] | '';
+    author?: string;
+    dateFrom?: string;
+    dateTo?: string;
+}
+
 export interface Event {
     id: number;
     title: string;
@@ -60,8 +67,16 @@ export interface GuildFeatureFlags {
 }
 
 export const guildApi = {
-    getAnnouncements: async (skip: number = 0, limit: number = 10, guildName?: string): Promise<Announcement[]> => {
-        const response = await api.get('/guild/announcements', { params: { skip, limit, guild_name: guildName || undefined } });
+    getAnnouncements: async (skip: number = 0, limit: number = 10, guildName?: string, filters?: AnnouncementFilters): Promise<Announcement[]> => {
+        const response = await api.get('/guild/announcements', { params: {
+            skip,
+            limit,
+            guild_name: guildName || undefined,
+            type: filters?.type || undefined,
+            author_name: filters?.author || undefined,
+            date_from: filters?.dateFrom || undefined,
+            date_to: filters?.dateTo || undefined,
+        } });
         return response.data;
     },
 

@@ -246,5 +246,5 @@ def test_backend_runtime_is_versioned_activated_and_rollback_safe():
     assert "TIBIAHUB_PYTHON_RUNTIME" in postgres
     assert "runtime-current/bin/python" in postgres
 
-    assert "PyJWT[crypto]==2.13.0" in requirements
+    assert "PyJWT[crypto]==2.15.1" in requirements
     assert "python-jose" not in requirements

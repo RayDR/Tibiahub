@@ -1,3 +1,8 @@
+import asyncio
+import logging
+from types import SimpleNamespace
+
+from app.models.external_data import APISync
 from app.knowledge.models import KnowledgeExternalMapping
 from app.knowledge.providers import INITIAL_PROVIDERS
 from app.knowledge.registry import EntityTypeRegistry, ProviderRegistry
@@ -7,6 +12,7 @@ from app.knowledge.storage import KnowledgeDocumentStore
 from app.models import Creature, HuntZone, SpawnLocation
 from app.services.bestiary_source import _build_creature_payload
 from app.services.creature_storage_service import upsert_creature_payload
+from app.services.external_sync_service import ExternalSyncService
 from app.services.recommendation_engine import RecommendationEngine
 
 
@@ -144,3 +150,148 @@ def test_legacy_tibiawiki_compatibility_reads_are_local_and_enriched(client, db,
     weekly = client.get("/api/v1/recommendations/weekly-bosses")
     assert weekly.status_code == 200
     assert weekly.json()["bosses"][0]["external_id"] == "4400"
+
+
+
+def test_legacy_storage_matches_duplicate_loot_occurrences_one_to_one(db):
+    initial = {
+        "id": 991050,
+        "external_id": "991050",
+        "name": "Duplicate Loot Beast",
+        "slug": "duplicate-loot-beast",
+        "locations": [],
+        "loot_items": [
+            {
+                "id": 1300997392,
+                "item_name": "Crystal Coin",
+                "rarity": "Common",
+                "percentage": None,
+                "min_amount": 1,
+                "max_amount": 1,
+            },
+            {
+                "id": 1300997392,
+                "item_name": "Crystal Coin",
+                "rarity": "Very Rare",
+                "percentage": None,
+                "min_amount": 500,
+                "max_amount": 500,
+            },
+        ],
+    }
+
+    creature = upsert_creature_payload(
+        db,
+        initial,
+    )
+    db.flush()
+
+    assert sorted(
+        (
+            loot.rarity,
+            loot.min_amount,
+            loot.max_amount,
+        )
+        for loot in creature.loot_items
+        if loot.normalized_name == "crystal coin"
+    ) == [
+        ("Common", 1, 1),
+        ("Very Rare", 500, 500),
+    ]
+
+    changed = {
+        **initial,
+        "loot_items": [
+            {
+                "id": 1300997392,
+                "item_name": "Crystal Coin",
+                "rarity": "Uncommon",
+                "percentage": None,
+                "min_amount": 2,
+                "max_amount": 2,
+            },
+            {
+                "id": 1300997392,
+                "item_name": "Crystal Coin",
+                "rarity": "Very Rare",
+                "percentage": None,
+                "min_amount": 500,
+                "max_amount": 500,
+            },
+        ],
+    }
+
+    creature = upsert_creature_payload(
+        db,
+        changed,
+    )
+    db.flush()
+
+    assert sorted(
+        (
+            loot.rarity,
+            loot.min_amount,
+            loot.max_amount,
+        )
+        for loot in creature.loot_items
+        if loot.normalized_name == "crystal coin"
+    ) == [
+        ("Uncommon", 2, 2),
+        ("Very Rare", 500, 500),
+    ]
+
+
+
+def test_live_sync_services_do_not_call_legacy_creature_writer():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+
+    live_sync_files = (
+        root / "app/services/sync_service.py",
+        root / "app/services/external_sync_service.py",
+    )
+
+    for path in live_sync_files:
+        source = path.read_text(
+            encoding="utf-8"
+        )
+
+        assert "upsert_creature_payload" not in source, path
+
+
+def test_external_sync_errors_do_not_expose_provider_details(db, monkeypatch, caplog):
+    secret_detail = "provider failure signed-token=must-not-leak"
+
+    async def provider_error(**_kwargs):
+        return SimpleNamespace(
+            source=SimpleNamespace(value="tibiawiki"),
+            success=lambda: False,
+            error=secret_detail,
+        )
+
+    monkeypatch.setattr(
+        "app.services.external_sync_service.get_items",
+        provider_error,
+    )
+    caplog.set_level(logging.ERROR)
+
+    provider_result = asyncio.run(ExternalSyncService.sync_items(db))
+    assert provider_result["error"] == "Item synchronization failed."
+    provider_log = db.query(APISync).filter_by(api_name="items").order_by(APISync.id.desc()).first()
+    assert provider_log is not None
+    assert provider_log.error_details == "Item synchronization failed."
+
+    async def provider_exception(**_kwargs):
+        raise RuntimeError(secret_detail)
+
+    monkeypatch.setattr(
+        "app.services.external_sync_service.get_items",
+        provider_exception,
+    )
+    exception_result = asyncio.run(ExternalSyncService.sync_items(db))
+    assert exception_result["error"] == "Item synchronization failed."
+    exception_log = db.query(APISync).filter_by(api_name="items").order_by(APISync.id.desc()).first()
+    assert exception_log is not None
+    assert exception_log.error_details == "Item synchronization failed."
+    assert secret_detail not in caplog.text

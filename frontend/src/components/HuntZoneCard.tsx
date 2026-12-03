@@ -1,5 +1,5 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { ArrowUpRight, Crown, Gauge, Map, Route, Skull, Users } from 'lucide-react';
+import { ArrowUpRight, Crown, Map, Route, Skull, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 

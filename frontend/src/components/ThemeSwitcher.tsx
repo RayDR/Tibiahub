@@ -10,7 +10,6 @@ import {
   type DensityMode,
   type LayoutMode,
   type MotionMode,
-  type ThemeId,
   useAppearance,
 } from '../context/AppearanceContext';
 import { useViewportPopover } from '../hooks/useViewportPopover';
