@@ -89,10 +89,10 @@ def get_own_guild_dashboard(
     guild_name = selected["guild_name"]
     announcements = db.query(Announcement).filter(
         Announcement.guild_name.ilike(guild_name), Announcement.is_deleted.is_(False),
-    ).order_by(Announcement.created_at.desc()).limit(3).all()
+    ).options(selectinload(Announcement.author)).order_by(Announcement.created_at.desc()).limit(3).all()
     events = db.query(GuildEvent).filter(
         GuildEvent.guild_name.ilike(guild_name), GuildEvent.is_deleted.is_(False),
-    ).order_by(GuildEvent.start_time.asc()).limit(3).all()
+    ).options(selectinload(GuildEvent.author)).order_by(GuildEvent.start_time.asc()).limit(3).all()
     return {
         "guild_name": guild_name,
         "world_name": selected.get("world_name"),
@@ -362,7 +362,13 @@ def read_events(
     query = db.query(GuildEvent).filter(GuildEvent.guild_name.ilike(scoped_guild))
     if not include_deleted:
         query = query.filter(GuildEvent.is_deleted == False)
-    events = query.order_by(GuildEvent.start_time.asc()).offset(skip).limit(limit).all()
+    events = (
+        query.options(selectinload(GuildEvent.author))
+        .order_by(GuildEvent.start_time.asc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
     return events
 
 

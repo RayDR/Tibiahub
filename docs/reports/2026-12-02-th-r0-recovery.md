@@ -6,11 +6,11 @@
 
 ## A. Executive summary
 
-An isolated recovery candidate was established from verified `origin/develop`. Valuable creature hardening and local work were recovered without changing the original checkout; master-only guild-announcement filtering was implemented selectively rather than merging the older master tree. The candidate passes the complete backend suite (699 passed, 28 skipped), frontend quality checks, frontend production build, and the PostgreSQL integration module (28 passed on a disposable local cluster). The Alembic graph has one head. Dependency advisories were remediated in the candidate; the backend support floor is now Python 3.11 because the selected Pillow 13 release requires it.
+An isolated recovery candidate was established from verified `origin/develop`. Creature hardening, local work, dependency remediations, and a normal history-preserving merge of `origin/master` were retained without changing the original checkout. The master-side announcement filters are present in the merged API/UI; compatible author eager loading was retained while newer guild authorization and private-event protections remain intact. The candidate passes the complete backend suite (699 passed, 28 skipped), frontend quality checks, and frontend production build. PostgreSQL integration previously passed (28 tests on a disposable local cluster); no migration files were changed by the merge. The Alembic graph has one head. The backend support floor is Python 3.11 because the selected Pillow 13 release requires it.
 
 The candidate is not release-ready. Production's application source is not provably immutable because PM2 uses the mutable repository checkout, the checkout is dirty, and the active backend runtime symlink identifies a Python environment rather than a source snapshot. The deployed process list is missing the configured email and sync workers. A private disposable PostgreSQL cluster validated integration and migration paths, but no managed DEV-like backup/restore rehearsal has been performed. The new Python 3.11 minimum has not been tested locally because that interpreter is unavailable; the complete local suite ran on Python 3.12.
 
-The candidate remains isolated from the original checkout. No push, merge, deployment, or production data operation occurred. This report and the roadmap entry in `docs/PRODUCT_BACKLOG.md` are the authoritative TH-R0 record.
+The candidate remains isolated from the original checkout. The merge is local only; no push, deployment, or production data operation occurred. This report and the roadmap entry in `docs/PRODUCT_BACKLOG.md` are the authoritative TH-R0 record.
 
 ## B. Initial repository and runtime state
 
@@ -19,7 +19,7 @@ The candidate remains isolated from the original checkout. No push, merge, deplo
 | Resource | Observed state |
 |---|---|
 | Original checkout | `/forge/tibiahub`, branch `feat/creature-detail-semantic-sections`, HEAD `1d679fc0356b447af40250b5181c647c8d302dc2`; dirty before and after this work |
-| Recovery candidate | `/forge/tibiahub-recovery-candidate`, branch `recovery/th-r0-candidate`, HEAD `f45c813c90de6ec8ed97bceca9f024fdc3e05a4f` |
+| Recovery candidate | `/forge/tibiahub-recovery-candidate`, branch `recovery/th-r0-candidate`, based on `f45c813c90de6ec8ed97bceca9f024fdc3e05a4f`; includes recovery commit `f6d35ac` and local merge of `origin/master` |
 | Remote `develop` | `f45c813c90de6ec8ed97bceca9f024fdc3e05a4f` |
 | Remote `master` | `6bf20e7c461c5e0f14fd2e6e29240b294ba23b1a`; `develop` has 513 exclusive commits and `master` has 3 exclusive commits |
 | Other worktrees | `/forge/tibiahub-wt-popular-fix` at `574df1135421b81b5bafa8599a3c0a562ad15519`; `/tmp/tibiahub-assistant-runtime-hardening` is marked prunable because its target is absent |
@@ -59,8 +59,8 @@ The existing creature hardening report at `docs/reports/2026-09-14-creature-sema
 | Branch/source | Purpose and evidence | Candidate disposition |
 |---|---|---|
 | `develop` (`f45c813...`) | Expected baseline; current remote tip verified | Used as candidate HEAD. |
-| `master` (`6bf20e7...`) | Three master-only commits; `6bf20e7` adds guild announcement filtering, alongside two historical merge commits | Recovered the relevant filter behavior selectively in the guild API/UI. No merge of master. |
-| `fix/creature-semantic-media-hardening` (`1d679fc...`) | Creature semantic normalization, media/source hardening, tests, and prior report | Recovered into the candidate as uncommitted changes. Preserved provenance; no commit cherry-pick or production data repair. |
+| `master` (`6bf20e7...`) | Three master-only commits; the July 25 feature commit bundles PostgreSQL/Knowledge platform work, UI changes, and guild announcement filtering | Merged with a normal two-parent history merge. The 173 shared conflicts retained later `develop` implementations; nine obsolete page removals were preserved where current routes replace or redirect them. Announcement type/author/date filtering and safe author eager-loading are present; newer authorization, ownership, and worker configuration remain intact. |
+| `fix/creature-semantic-media-hardening` (`1d679fc...`) | Creature semantic normalization, media/source hardening, tests, and prior report | Recovered into candidate commit `f6d35ac`. Preserved provenance; no cherry-pick or production data repair. |
 | Dirty original checkout | Local creature hardening, loot occurrence matching, backend/frontend changes and tests | Tracked work and `loot_occurrence_matching.py` copied to candidate. Two untracked Nginx backups were intentionally excluded and remain in the original checkout. |
 | `fix/mobile-map-overlays` (`f45c813...`) | Mobile map overlays | Same tip as `develop`; no separate merge needed. The candidate's local `TibiaMapPage`/layout changes replace that overlay behavior with a stacked narrow-screen layout. This is preserved local work, but needs owner/browser review before calling mobile parity complete. |
 | `feature/character-scoped-progress` (`9c4e870...`) | Character-scoped progress | `git log --cherry` showed no patch-unique commits compared with `develop`; no duplicate changes imported. |
@@ -158,11 +158,11 @@ An additional tooling deviation: ripgrep was used read-only during exploration d
 5. PR #92 is still draft with failing recorded CI and an untested migration; it must not be merged or enabled.
 6. External sync logging has been hardened in the touched paths, but a repository-wide safe-logging and rate-limit review remains.
 7. Cyclopedia NPC commerce, broader public readiness/compliance, player-contributed Hunt Intelligence, and the conditional Black Market are future work.
-8. The deploy dry-run's dirty-tree refusal is expected for this uncommitted candidate; a clean reviewed branch is required for a useful preflight.
+8. The deploy dry-run's dirty-tree refusal was expected while recovery changes were uncommitted; rerun preflight only from a clean reviewed branch.
 
 ## J. Candidate provenance and owner-run integration sequence
 
-The candidate is an isolated worktree based on `origin/develop` at `f45c813c90de6ec8ed97bceca9f024fdc3e05a4f`. It contains uncommitted recovered changes. No commit, push, merge, production deploy, production restart, or persistent production database write was performed.
+The candidate is an isolated worktree based on `origin/develop` at `f45c813c90de6ec8ed97bceca9f024fdc3e05a4f`. It contains recovery commit `f6d35ac` and a local history-preserving merge of `origin/master` at `6bf20e7`. The merge has not been pushed or integrated into a remote branch. No production deploy, restart, or persistent production database write was performed.
 
 Recommended owner sequence:
 
@@ -181,9 +181,10 @@ Recommended owner sequence:
 | Production configuration changes | **NO** |
 | Production service restarts | **NO** |
 | Production deployment or migration | **NO** |
-| Git commits created | **NO** |
+| Local candidate commits created | **YES** |
 | Git pushes performed | **NO** |
-| Merge into `master` or `develop` | **NO** |
+| Local history-preserving merge of `origin/master` | **YES** |
+| Remote `master` or `develop` updated | **NO** |
 | Existing user changes preserved | **YES** |
 | Existing branches and stashes preserved | **YES** |
 
