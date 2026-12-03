@@ -55,11 +55,13 @@ A rollback-only preview of the existing full `creature_renormalize` path showed 
 
 Added the durable `creature_modifiers_renormalize` job type. It loads only stored TibiaWiki documents, requires the stable external ID to resolve to the exact canonical mapping and legacy bridge, then reuses the same parser and damage-association helper. It updates modifier relations and their source-state mapping metadata only, increments Creature `data_version` only when canonical modifier relations change, and emits the existing domain event. It does not rewrite other Creature fields, entity visibility/status, Loot, Hunt Zone relationships, sync timestamps, or search metadata. The focused worker test verifies those invariants and repeat-run idempotency.
 
+The canary also exposed source records with all nine exact `DmgMod` parameters set to `0%` (for example, Rampaging Beer Elemental). The stored source explicitly says `0%`; the platform currently projects that as immunity. This is source-observed but not independently cross-verified, so these all-zero profiles remain suspicious review candidates rather than inferred or corrected values.
+
 ### Validation
 
 - Creature adapter/normalization and browser API tests: **70 passed**.
 - After adding the isolated durable replay path, the Creature adapter and browser API regression files: **71 passed**.
-- Full backend suite from the repository root: **702 passed, 28 skipped**.
+- Full backend suite from the repository root after the replay-path change: **703 passed, 28 skipped**.
 - Frontend `npm run check`: passed; zero lint errors, 41 existing lint warnings, and six existing brand-system migration warnings.
 - Frontend production build: passed; existing large-chunk warnings remain.
 - `git diff --check`: passed.
@@ -68,8 +70,16 @@ Added the durable `creature_modifiers_renormalize` job type. It loads only store
 - A second preview exercised the new durable worker job inside one rollback-only outer transaction. It exceeded the 900-second limit after 627 succeeded, 396 partially succeeded, and 1,179 remained pending; the outer transaction rolled back. A fresh DEV query confirmed zero element/weakness/resistance rows, zero new `creature_modifiers_renormalize` jobs, and zero active jobs. This preview is not counted as a persistent replay.
 - The dedicated job's focused regression test passed, including preserved unrelated fields and a repeated job that left `data_version` unchanged.
 
+### Persistent DEV replay
+
+After the protected backup, the new job type processed the 2,202 exact bridge-matched source documents in 12 batches of at most 200. The 25-document non-baseline canary was repeated as a separate idempotency check. Across 2,202 unique documents, **1,253 jobs succeeded and 949 partially succeeded; none failed or were cancelled**. The partial state reflects source documents marked partial; all attempts have null error codes, and the active queue is empty. The durable job table contains 2,227 rows because it also records the 25 repeated canary jobs.
+
+Persisted coverage now contains **9 elements, 1,716 weakness rows, and 4,931 resistance rows** (6,647 total, matching the exact non-baseline candidates). The 25-document canary produced 31 weakness and 118 resistance rows; its repeat left associations, mapping metadata, and `data_version` unchanged. The candidate API preview function returned the expected modifiers for Zoralurk and Ghazbaran, including exact 0% immunity values. No provider network request was used.
+
 ## Data changes and current blockers
 
-No persistent DEV data repair, migrations, deployments, or pushes have been made. A protected custom-format DEV backup was created at `/forge/tibiahub-backups/deployments/th-r1-creature-modifiers-20261203T192146Z.dump` (119,309,333 bytes, mode 0600) and its archive listing was verified with PostgreSQL 18 tools. The system PostgreSQL 16 `pg_restore` could not read the newer archive format; this was a tool-version mismatch, not a backup error. The Knowledge worker remains stopped until the candidate worker finishes the scoped replay.
+The bounded modifier repair is persisted in verified DEV only. The protected pre-repair custom-format backup is `/forge/tibiahub-backups/deployments/th-r1-creature-modifiers-20261203T192146Z.dump` (119,309,333 bytes, mode 0600); its archive listing was verified with PostgreSQL 18 tools. The system PostgreSQL 16 `pg_restore` could not read the newer archive format; this was a tool-version mismatch, not a backup error.
 
-Next, run the new modifier-only durable jobs in bounded batches against the 2,202 exact bridge-matched documents, verify job outcomes and association counts, repeat a canary for idempotency, and confirm the API projection. Restart only the existing Knowledge worker after the candidate replay queue is terminal. Then proceed through Location mapping, Quest ingestion/projection, Hunt Zone recommendations, media binding, relationship projection, and bounded operational queue repair without creating competing pipelines.
+Only the existing TibiaHub Knowledge worker was stopped during the replay and then restarted; PM2 now reports it online, and the replay queue is terminal. API, frontend, and raffle scheduler were not restarted. The restarted worker still runs the older deployed source and cannot process a future `creature_modifiers_renormalize` job until candidate code is deployed. The candidate API/frontend changes are also not deployed. No production database, migration, deployment configuration, remote Git reference, or push was modified.
+
+The candidate is committed locally on `recovery/th-r0-candidate` at `9b3d32ac596831e97fdcb3d8ee0699165467e56c`; it has not been pushed. Deployment remains blocked by the deployer's local/remote branch-equality guard and the separate remote-integration checkpoint. Next proceed through Location mapping, Quest ingestion/projection, Hunt Zone recommendations, media binding, relationship projection, and bounded operational queue repair without creating competing pipelines.
