@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -28,7 +29,8 @@ from app.knowledge.services.entities import (
 )
 from app.knowledge.services.failures import InvalidNormalizationContractError
 from app.knowledge.services.item_relationships import link_creature_loot
-from app.models import Creature, Loot
+from app.models import Creature, Element, Loot
+from app.models.creature import creature_resistances, creature_weaknesses
 from app.services.entity_metadata_service import EntityMetadataService
 from app.services.bestiary_source import (
     _extract_wiki_section,
@@ -199,6 +201,97 @@ def _update_entity(
         changed = True
     refresh_search_metadata(entity)
     return changed, aliases_created, warnings
+
+
+def _apply_creature_damage_modifiers(
+    db: Session,
+    creature: Creature,
+    dto: CreatureKnowledgeDTO,
+    protected_fields: set[str],
+) -> bool:
+    if protected_fields.intersection(
+        {"elements", "damage_modifiers", "weaknesses", "resistances"}
+    ):
+        return False
+
+    states = dto.provider_metadata.get("damage_modifier_states")
+    if not isinstance(states, dict):
+        return False
+
+    changed = False
+    for element_name, state in states.items():
+        if (
+            not isinstance(element_name, str)
+            or not isinstance(state, str)
+            or state not in {"known", "unknown"}
+        ):
+            continue
+
+        element = db.query(Element).filter_by(name=element_name).one_or_none()
+        percentage = dto.elements.get(element_name)
+        if state == "known" and (
+            not isinstance(percentage, int)
+            or isinstance(percentage, bool)
+            or percentage < 0
+        ):
+            continue
+
+        if element is None:
+            if state == "unknown" or percentage == 100:
+                continue
+            element = Element(name=element_name)
+            db.add(element)
+            db.flush()
+
+        target_table = (
+            creature_weaknesses
+            if state == "known" and percentage > 100
+            else creature_resistances
+            if state == "known" and percentage < 100
+            else None
+        )
+
+        for table in (creature_weaknesses, creature_resistances):
+            if table is target_table:
+                continue
+            result = db.execute(
+                delete(table).where(
+                    table.c.creature_id == creature.id,
+                    table.c.element_id == element.id,
+                )
+            )
+            changed = changed or bool(result.rowcount)
+
+        if target_table is None:
+            continue
+
+        current = db.execute(
+            select(target_table.c.percentage).where(
+                target_table.c.creature_id == creature.id,
+                target_table.c.element_id == element.id,
+            )
+        ).first()
+        if current is None:
+            db.execute(
+                target_table.insert().values(
+                    creature_id=creature.id,
+                    element_id=element.id,
+                    percentage=percentage,
+                )
+            )
+            changed = True
+        elif current[0] != percentage:
+            db.execute(
+                update(target_table)
+                .where(
+                    target_table.c.creature_id == creature.id,
+                    target_table.c.element_id == element.id,
+                )
+                .values(percentage=percentage)
+            )
+            changed = True
+
+    return changed
 
 
 
@@ -433,6 +526,15 @@ def _bridge_creature(db: Session, entity: KnowledgeEntity, dto: CreatureKnowledg
         assign("image_url", dto.image_reference, provided="image_reference")
     assign("locations", list(dto.locations), provided="locations")
     assign("related_tasks", list(dto.task_references), provided="task_references")
+    canonical_changed = (
+        _apply_creature_damage_modifiers(
+            db,
+            creature,
+            dto,
+            protected,
+        )
+        or canonical_changed
+    )
 
     # Explicit source-empty values are authoritative evidence, not merely an
     # omitted field. Opaque/global partial documents remain conservative.

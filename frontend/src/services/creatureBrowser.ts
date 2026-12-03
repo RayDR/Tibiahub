@@ -37,7 +37,7 @@ export interface CreatureBrowseItem {
 
 export interface CreatureCombatModifier {
   name: string;
-  kind: 'weakness' | 'resistance';
+  kind: 'weakness' | 'resistance' | 'immunity';
   damage_percent?: number | null;
   delta_percent?: number | null;
 }

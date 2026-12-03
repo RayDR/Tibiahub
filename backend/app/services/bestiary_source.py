@@ -953,6 +953,65 @@ def _to_bool(value: Optional[str]) -> bool:
     return str(value or "").strip().lower() in {"yes", "true", "1"}
 
 
+_CREATURE_DAMAGE_MODIFIER_FIELDS = {
+    "physicaldmgmod": "Physical",
+    "firedmgmod": "Fire",
+    "icedmgmod": "Ice",
+    "energydmgmod": "Energy",
+    "earthdmgmod": "Earth",
+    "holydmgmod": "Holy",
+    "deathdmgmod": "Death",
+    "drowndmgmod": "Drown",
+    "hp" + "drain" + "dmg" + "mod": "Life Drain",
+}
+
+
+def _parse_creature_damage_modifiers(
+    params: Dict[str, str],
+) -> tuple[Dict[str, int], Dict[str, str]]:
+    values: Dict[str, int] = {}
+    states: Dict[str, str] = {}
+    unknown_values = {"?", "??", "--", "unknown", "unknown.", "n/a", "n.a.", "none"}
+
+    for parameter, element in _CREATURE_DAMAGE_MODIFIER_FIELDS.items():
+        if parameter not in params:
+            continue
+
+        raw_value = html.unescape(params[parameter]).strip()
+        normalized_value = raw_value.casefold()
+        if not raw_value:
+            states[element] = "blank"
+            continue
+        if normalized_value in unknown_values:
+            states[element] = "unknown"
+            continue
+
+        if re.fullmatch(r"-\d+\s*%.*", raw_value):
+            states[element] = "unsupported"
+            continue
+
+        match = re.fullmatch(r"(\d+)\s*%(.*)", raw_value)
+        if match is None:
+            states[element] = "invalid"
+            continue
+        suffix = match.group(2).strip()
+        if suffix and any(marker in suffix for marker in ("?", "<", ">", "~")):
+            states[element] = "uncertain"
+            continue
+        if suffix:
+            states[element] = "invalid"
+            continue
+
+        percentage = int(match.group(1))
+        if percentage > 2_147_483_647:
+            states[element] = "invalid"
+            continue
+        values[element] = percentage
+        states[element] = "known"
+
+    return values, states
+
+
 def _infer_classification(*, name: str, creature_class: Optional[str], bestiary_class: Optional[str]) -> Optional[str]:
     haystack = " ".join([name or "", creature_class or "", bestiary_class or ""]).lower()
     for label, keywords in CLASSIFICATION_KEYWORDS.items():
@@ -1242,6 +1301,12 @@ def _build_creature_payload(
 
     locations = _extract_links(raw_location or "")
     loot_items = _extract_loot_items(wikitext)
+    elements, damage_modifier_states = _parse_creature_damage_modifiers(params)
+    immunities = [
+        element
+        for element, percentage in elements.items()
+        if percentage == 0
+    ]
 
     # Source absence, blank source fields, and explicit semantic-empty source
     # values are three distinct contracts.
@@ -1425,6 +1490,9 @@ def _build_creature_payload(
         "spawn_locations": [],
         "weaknesses": [],
         "resistances": [],
+        "elements": elements,
+        "immunities": immunities,
+        "damage_modifier_states": damage_modifier_states,
         "locations": locations,
         "related_tasks": [],
         "bestiary_class": bestiary_class,

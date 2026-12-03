@@ -124,6 +124,7 @@ class CreatureKnowledgeDTO:
             "loot_items": "loot",
             "article": "article",
             "plural": "plural",
+            "elements": "elements",
         }
         provided = {
             target
@@ -179,6 +180,8 @@ class CreatureKnowledgeDTO:
             classification=payload.get("classification"),
             primary_type=payload.get("primary_type"),
             charm_points=payload.get("charm_points"),
+            elements=dict(payload.get("elements") or {}),
+            immunities=tuple(str(item) for item in payload.get("immunities") or []),
             behavior=payload.get("behavior"),
             strategy=payload.get("strategy"),
             description=payload.get("description"),
@@ -206,6 +209,9 @@ class CreatureKnowledgeDTO:
                 ),
                 "source_blank_fields": sorted(
                     set(payload.get("source_blank_fields") or [])
+                ),
+                "damage_modifier_states": dict(
+                    payload.get("damage_modifier_states") or {}
                 ),
                 "strategy_transclusion": (
                     dict(payload["strategy_transclusion"])

@@ -8,7 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -43,7 +43,8 @@ from app.knowledge.services import (
 from app.knowledge.services.entities import DuplicateKnowledgeEntityError
 from app.knowledge.services.normalization import KnowledgeNormalizationService
 from app.knowledge.workers.knowledge_worker import KnowledgeWorker
-from app.models import Creature
+from app.models import Creature, Element
+from app.models.creature import creature_resistances, creature_weaknesses
 from app.models.workspace_audit import WorkspaceAudit
 from app.services.bestiary_source import _build_creature_payload
 from app.services.text_utils import normalize_search_text
@@ -305,6 +306,72 @@ def _apply_detail(db, raw: dict):
         metadata={"document_kind": "creature_detail"},
     )
     return KnowledgeNormalizationService.apply(db, adapter.normalize(document, normalization_context()))
+
+
+def test_damage_modifier_normalization_preserves_source_states(db, creature_registry):
+    raw = fixture("tibiawiki_creature_detail.json")
+    wikitext = raw["parse"]["wikitext"]["*"]
+    raw["parse"]["wikitext"]["*"] = wikitext.replace(
+        "| isboss = no",
+        "\n".join(
+            (
+                "| fireDmgMod = 50%",
+                "| energyDmgMod = 120%",
+                "| iceDmgMod = 30%",
+                "| earthDmgMod = 80%",
+                "| isboss = no",
+            )
+        ),
+    )
+
+    _apply_detail(db, raw)
+    creature = db.query(Creature).one()
+
+    def percentage(table, name: str):
+        element = db.query(Element).filter_by(name=name).one_or_none()
+        if element is None:
+            return None
+        row = db.execute(
+            select(table.c.percentage).where(
+                table.c.creature_id == creature.id,
+                table.c.element_id == element.id,
+            )
+        ).first()
+        return row[0] if row is not None else None
+
+    assert percentage(creature_resistances, "Fire") == 50
+    assert percentage(creature_weaknesses, "Energy") == 120
+    assert percentage(creature_resistances, "Ice") == 30
+    assert percentage(creature_resistances, "Earth") == 80
+
+    updated = fixture("tibiawiki_creature_detail.json")
+    wikitext = updated["parse"]["wikitext"]["*"]
+    updated["parse"]["wikitext"]["*"] = wikitext.replace(
+        "| isboss = no",
+        "\n".join(
+            (
+                "| energyDmgMod = ?",
+                "| iceDmgMod = 30%?",
+                "| earthDmgMod = 100%",
+                "| fireDmgMod =",
+                "| holyDmgMod = 0%",
+                "| isboss = no",
+            )
+        ),
+    )
+
+    _apply_detail(db, updated)
+    assert percentage(creature_resistances, "Fire") == 50
+    assert percentage(creature_weaknesses, "Energy") is None
+    assert percentage(creature_resistances, "Ice") == 30
+    assert percentage(creature_resistances, "Earth") is None
+    assert percentage(creature_resistances, "Holy") == 0
+    mapping = db.query(KnowledgeExternalMapping).filter_by(external_id="321").one()
+    assert mapping.provider_metadata["damage_modifier_states"]["Energy"] == "unknown"
+
+    repeated = _apply_detail(db, updated)
+    assert repeated.status == "unchanged"
+    assert percentage(creature_resistances, "Holy") == 0
 
 
 def test_identity_mapping_bridge_reuses_uuid_and_versions_only_canonical_changes(db, creature_registry):
@@ -999,6 +1066,74 @@ def test_creature_source_deduplicates_and_sanitizes_locations():
     assert feroxa["locations"] == [
         "Behind the teleport",
     ]
+
+
+def test_creature_source_parses_damage_modifiers_without_guessing():
+    payload = _build_creature_payload(
+        "Elemental Test",
+        """
+{{Infobox Creature
+| name = Elemental Test
+| hp = 100
+| exp = 100
+| physicalDmgMod = 100%
+| fireDmgMod = 0%
+| energyDmgMod = 120%
+| drownDmgMod = 40%
+| hpDrainDmgMod = 20%
+| iceDmgMod = 100%?
+| earthDmgMod = ?
+| holyDmgMod =
+| deathDmgMod = unsupported
+}}
+""",
+    )
+    dto = CreatureKnowledgeDTO.from_tibiawiki_payload(
+        payload,
+        external_id="999",
+        page_title="Elemental Test",
+    )
+
+    assert payload["elements"] == {
+        "Physical": 100,
+        "Fire": 0,
+        "Energy": 120,
+        "Drown": 40,
+        "Life Drain": 20,
+    }
+    assert payload["immunities"] == ["Fire"]
+    assert payload["damage_modifier_states"] == {
+        "Physical": "known",
+        "Fire": "known",
+        "Energy": "known",
+        "Drown": "known",
+        "Life Drain": "known",
+        "Ice": "uncertain",
+        "Earth": "unknown",
+        "Holy": "blank",
+        "Death": "invalid",
+    }
+    assert dto.elements == payload["elements"]
+    assert dto.immunities == ("Fire",)
+
+    uncertain = _build_creature_payload(
+        "Uncertain Beast",
+        """
+{{Infobox Creature
+| name = Uncertain Beast
+| hp = 100
+| exp = 100
+| physicalDmgMod = 101%>?
+| fireDmgMod = -100%
+}}
+""",
+    )
+    assert uncertain["elements"] == {}
+    assert uncertain["damage_modifier_states"] == {
+        "Physical": "uncertain",
+        "Fire": "unsupported",
+    }
+
 
 def test_creature_parser_removes_visual_media_from_strategy():
     from app.services.bestiary_source import _build_creature_payload

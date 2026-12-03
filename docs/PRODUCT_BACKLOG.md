@@ -4,17 +4,19 @@ This file tracks product work that must not be lost between implementation passe
 
 ## Authoritative recovery roadmap (TH-R0–TH-R8)
 
-This section is TibiaHub's authoritative product sequence. The current recovery candidate covers TH-R0 only; future phases are roadmap, not authorization to implement or deploy those modules during recovery.
+This section is TibiaHub's authoritative product sequence. TH-R0 is recovered in the local candidate; CP-01 runtime closure remains open, and TH-R1 implementation is active under the owner's DEV authorization. Remote integration is still a separate checkpoint.
 
 ### TH-R0 — Project Recovery
 
-Status: candidate assembled; owner review required.
+Status: local recovery candidate assembled and validated; deployment remains blocked until remote integration is authorized.
 
-Recover valuable local and branch work into an isolated candidate based on verified `develop`. Reconcile runtime and repository state, preserve provenance, validate the code and migration graph, document blockers, and keep production untouched. The candidate is not a production release until the runtime/database discrepancies and security findings in its recovery report are resolved.
+Recover valuable local and branch work into an isolated candidate based on verified `develop`. Preserve provenance and history; the candidate is six commits ahead of `origin/develop` and includes `origin/master` through a normal merge. See the recovery report for runtime and deployment constraints.
 
 ### TH-R1 — Knowledge Integrity
 
-Next priority. Make canonical Knowledge the reliable source of truth for all consuming modules. Validate provider provenance, normalization, entity mappings, relationships, media bindings, idempotency, durable job recovery, and safe reconciliation against representative data in an isolated PostgreSQL environment before any production write.
+Status: implementation in progress. Make canonical Knowledge the reliable source of truth for all consuming modules. Validate provider provenance, normalization, entity mappings, relationships, media bindings, idempotency, durable job recovery, and safe reconciliation. The owner authorizes bounded repairs and synchronization against the verified TibiaHub DEV database; do not modify unrelated applications, bypass operating-system permissions, expose credentials, or perform remote Git integration without its checkpoint.
+
+The first source-backed Creature/Boss damage-modifier normalization increment and current evidence are tracked in [the consolidated TH-R1 implementation report](./reports/2026-12-03-th-r1-knowledge-implementation.md).
 
 ### TH-R2 — Complete Cyclopedia
 
