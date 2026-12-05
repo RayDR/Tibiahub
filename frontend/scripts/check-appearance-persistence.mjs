@@ -34,23 +34,23 @@ values.set(appearance.APPEARANCE_STORAGE_KEY, JSON.stringify({
   theme: 'default', motion: 'reduced', density: 'compact',
 }));
 let initialized = appearance.initializeAppearance();
-assert.deepEqual(initialized, { theme: 'tibia-stone', motion: 'reduced', density: 'compact' });
+assert.deepEqual(initialized, { theme: 'tibia-stone', motion: 'reduced', density: 'compact', layout: 'wide' });
 assert.deepEqual(JSON.parse(values.get(appearance.APPEARANCE_STORAGE_KEY)), initialized, 'stored default must migrate in place');
 
 values.set(appearance.APPEARANCE_STORAGE_KEY, JSON.stringify({
   theme: 'midnight-arcana', motion: 'enhanced', density: 'compact',
 }));
 initialized = appearance.initializeAppearance();
-assert.deepEqual(initialized, { theme: 'midnight-arcana', motion: 'enhanced', density: 'compact' });
+assert.deepEqual(initialized, { theme: 'midnight-arcana', motion: 'enhanced', density: 'compact', layout: 'wide' });
 assert.deepEqual(globalThis.document.documentElement.dataset, {
-  theme: 'midnight-arcana', motion: 'enhanced', density: 'compact',
+  theme: 'midnight-arcana', motion: 'enhanced', density: 'compact', layout: 'wide',
 });
 
 values.clear();
 globalThis.document.documentElement.dataset = {};
 values.set('theme', 'blood-moon');
 initialized = appearance.initializeAppearance();
-assert.deepEqual(initialized, { theme: 'blood-moon', motion: 'system', density: 'comfortable' });
+assert.deepEqual(initialized, { theme: 'blood-moon', motion: 'system', density: 'comfortable', layout: 'wide' });
 assert.equal(values.has('theme'), false, 'legacy theme storage must be retired');
 assert.deepEqual(JSON.parse(values.get(appearance.APPEARANCE_STORAGE_KEY)), initialized, 'migrated preferences must use the unified record');
 

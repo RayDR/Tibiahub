@@ -3,36 +3,20 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import ts from 'typescript';
-
-const translationFile = path.resolve(process.cwd(), 'src/i18n.ts');
-const sourceText = fs.readFileSync(translationFile, 'utf8');
-const sourceFile = ts.createSourceFile(translationFile, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
 const failures = [];
 
-function propertyName(property) {
-    const { name } = property;
-    if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
-        return name.text;
+function visitObject(object, locale, namespace, leaves, parentPath) {
+    for (const [name, value] of Object.entries(object)) {
+        const key = parentPath ? `${parentPath}.${name}` : name;
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+            visitObject(value, locale, namespace, leaves, key);
+        } else if (typeof value === 'string') {
+            leaves.set(`${namespace}.${key}`, value);
+        } else {
+            failures.push(`${locale}:${namespace}.${key} must be a string or nested object`);
+        }
     }
-    failures.push(`Unsupported computed translation property at ${sourceFile.getLineAndCharacterOfPosition(name.getStart()).line + 1}`);
-    return null;
-}
-
-function objectProperty(object, expectedName, context) {
-    if (!ts.isObjectLiteralExpression(object)) {
-        failures.push(`${context} must be an object literal`);
-        return null;
-    }
-    const matches = object.properties.filter(
-        (property) => ts.isPropertyAssignment(property) && propertyName(property) === expectedName,
-    );
-    if (matches.length !== 1) {
-        failures.push(`${context} must contain exactly one ${expectedName} property; found ${matches.length}`);
-        return null;
-    }
-    return matches[0].initializer;
 }
 
 function readNamespaceLocale(locale) {
@@ -51,15 +35,7 @@ function readNamespaceLocale(locale) {
             failures.push(`${locale}/${file} is invalid JSON: ${error.message}`);
             continue;
         }
-        function visit(object, parentPath) {
-            for (const [name, value] of Object.entries(object)) {
-                const key = parentPath ? `${parentPath}.${name}` : name;
-                if (value && typeof value === 'object' && !Array.isArray(value)) visit(value, key);
-                else if (typeof value === 'string') leaves.set(`${namespace}.${key}`, value);
-                else failures.push(`${locale}:${namespace}.${key} must be a string or nested object`);
-            }
-        }
-        visit(parsed, '');
+        visitObject(parsed, locale, namespace, leaves, '');
     }
     return leaves;
 }

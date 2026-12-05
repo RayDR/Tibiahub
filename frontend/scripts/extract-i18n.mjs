@@ -2,31 +2,8 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import ts from 'typescript';
 
 const frontend = path.resolve(process.cwd());
-const sourcePath = path.join(frontend, 'src/i18n.ts');
-
-const sourceText = fs.readFileSync(sourcePath, 'utf8');
-const sourceFile = ts.createSourceFile(sourcePath, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-
-function propertyName(property) {
-  if (!property.name) return null;
-  if (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name) || ts.isNumericLiteral(property.name)) {
-    return property.name.text;
-  }
-  return null;
-}
-
-let resourcesNode = null;
-function findResources(node) {
-  if (ts.isPropertyAssignment(node) && propertyName(node) === 'resources' && ts.isObjectLiteralExpression(node.initializer)) {
-    if (!resourcesNode) resourcesNode = node.initializer;
-  }
-  ts.forEachChild(node, findResources);
-}
-findResources(sourceFile);
-
 function readLocaleFiles(locale) {
   const localeDir = path.join(frontend, 'src/locales', locale);
   if (!fs.existsSync(localeDir)) return null;
@@ -36,34 +13,6 @@ function readLocaleFiles(locale) {
     namespaces[name] = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
   }
   return namespaces;
-}
-
-function localeNode(locale) {
-  const property = resourcesNode.properties.find((item) => ts.isPropertyAssignment(item) && propertyName(item) === locale);
-  if (!property || !ts.isObjectLiteralExpression(property.initializer)) throw new Error(`Missing locale ${locale}`);
-  const translation = property.initializer.properties.find((item) => ts.isPropertyAssignment(item) && propertyName(item) === 'translation');
-  if (!translation || !ts.isObjectLiteralExpression(translation.initializer)) throw new Error(`Missing ${locale} translation`);
-  return translation.initializer;
-}
-
-function textValue(initializer) {
-  if (ts.isStringLiteral(initializer) || ts.isNoSubstitutionTemplateLiteral(initializer)) return initializer.text;
-  throw new Error('Translation values must be static strings or object literals');
-}
-
-function objectValue(node) {
-  if (!ts.isObjectLiteralExpression(node)) throw new Error('Translation namespaces must be object literals');
-  const value = {};
-  for (const property of node.properties) {
-    if (!ts.isPropertyAssignment(property)) throw new Error('Translation namespace contains a non-property entry');
-    const name = propertyName(property);
-    if (!name) throw new Error('Unsupported computed translation key');
-    if (Object.prototype.hasOwnProperty.call(value, name)) throw new Error(`Duplicate translation key ${name}`);
-    value[name] = ts.isObjectLiteralExpression(property.initializer)
-      ? objectValue(property.initializer)
-      : textValue(property.initializer);
-  }
-  return value;
 }
 
 const replacements = [
@@ -140,7 +89,7 @@ if (!en || !es) throw new Error('Could not find inline or extracted i18n resourc
 
 function ptNamespaces() {
   const pt = {};
-  for (const [name, value] of Object.entries(es)) {
+  for (const name of Object.keys(es)) {
     pt[name] = {};
   }
   function transform(value) {
