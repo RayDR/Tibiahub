@@ -1,0 +1,24 @@
+{
+  "dataValue": {
+    "known": "Valor conocido",
+    "zero": "Cero real",
+    "verifiedNone": "Ninguno verificado",
+    "notAvailable": "No Disponível",
+    "missingReason": "El motivo Ainda no está confirmado.",
+    "notYetRecovered": "Ainda no recuperado",
+    "conflicting": "Evidencia contradictoria",
+    "notApplicable": "No aplicable",
+    "loading": "Carregando",
+    "error": "Datos no Disponívels",
+    "viewEvidence": "Ver evidencia"
+  },
+  "provenance": {
+    "summary": "Procedencia",
+    "origin": "Origen",
+    "verification": "Verificación",
+    "publication": "Publicación",
+    "freshness": "Actualidad y confianza",
+    "confidence": "Confianza",
+    "notRecorded": "No registrado en los metadatos Disponívels"
+  }
+}

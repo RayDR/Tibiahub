@@ -1,0 +1,24 @@
+{
+  "dataValue": {
+    "known": "Known value",
+    "zero": "Real zero",
+    "verifiedNone": "Verified none",
+    "notAvailable": "Not available",
+    "missingReason": "The reason is not yet confirmed.",
+    "notYetRecovered": "Not yet recovered",
+    "conflicting": "Conflicting evidence",
+    "notApplicable": "Not applicable",
+    "loading": "Loading",
+    "error": "Data unavailable",
+    "viewEvidence": "View evidence"
+  },
+  "provenance": {
+    "summary": "Provenance",
+    "origin": "Origin",
+    "verification": "Verification",
+    "publication": "Publication",
+    "freshness": "Freshness and confidence",
+    "confidence": "Confidence",
+    "notRecorded": "Not recorded in the available metadata"
+  }
+}

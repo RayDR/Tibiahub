@@ -27,9 +27,10 @@ interface StateProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'>
   title?: React.ReactNode;
   description?: React.ReactNode;
   action?: React.ReactNode;
+  technicalMessage?: React.ReactNode;
 }
 
-export const EmptyState: React.FC<StateProps> = ({ icon, title, description, action, className, ...props }) => (
+export const EmptyState: React.FC<StateProps> = ({ icon, title, description, action, technicalMessage, className, ...props }) => (
   <div className={cn('ds-empty-state', className)} {...props}>
     <div>
       {icon ? <div className="mb-3 text-3xl text-content-muted">{icon}</div> : null}
@@ -37,15 +38,17 @@ export const EmptyState: React.FC<StateProps> = ({ icon, title, description, act
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
     </div>
     {action}
+    {technicalMessage ? <p className="mt-2 text-xs text-content-muted">{technicalMessage}</p> : null}
   </div>
 );
 
-export const LoadingState: React.FC<StateProps> = ({ icon, title, description, className, ...props }) => (
+export const LoadingState: React.FC<StateProps> = ({ icon, title, description, technicalMessage, className, ...props }) => (
   <div className={cn('ds-loading-state', className)} role="status" aria-live="polite" {...props}>
     {icon ?? <span className="size-6 animate-spin rounded-full border-2 border-line border-t-primary" />}
     <div>
       {title ? <p className="font-medium text-content-primary">{title}</p> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
+      {technicalMessage ? <p className="mt-1 text-xs text-content-muted">{technicalMessage}</p> : null}
     </div>
   </div>
 );
@@ -58,12 +61,13 @@ export const Skeleton: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({ class
  * ErrorState — distinct from EmptyState. Use for network/backend failures,
  * permission problems, and retryable error conditions.
  */
-export const ErrorState: React.FC<StateProps> = ({ icon, title, description, action, className, ...props }) => (
+export const ErrorState: React.FC<StateProps> = ({ icon, title, description, action, technicalMessage, className, ...props }) => (
   <div className={cn('ds-empty-state border border-danger/30 bg-danger-subtle', className)} role="alert" {...props}>
     <div>
       {icon ? <div className="mb-3 text-3xl text-danger">{icon}</div> : null}
       {title ? <h3 className="text-lg font-semibold text-danger">{title}</h3> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
+      {technicalMessage ? <p className="mt-1 text-xs text-content-muted">{technicalMessage}</p> : null}
     </div>
     {action}
   </div>
@@ -73,13 +77,14 @@ export const ErrorState: React.FC<StateProps> = ({ icon, title, description, act
  * DegradedState — for when an external dependency is unavailable but the
  * page can still show cached/partial data. Warning tone, informational.
  */
-export const DegradedState: React.FC<StateProps> = ({ icon, title, description, action, className, ...props }) => (
+export const DegradedState: React.FC<StateProps> = ({ icon, title, description, action, technicalMessage, className, ...props }) => (
   <div className={cn('ds-alert border-warning/40 bg-warning-subtle', className)} role="status" aria-live="polite" {...props}>
     {icon ? <div className="text-xl text-warning">{icon}</div> : null}
     <div className="min-w-0">
       {title ? <p className="font-semibold text-warning">{title}</p> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
+      {technicalMessage ? <p className="mt-2 text-xs text-content-muted">{technicalMessage}</p> : null}
     </div>
   </div>
 );

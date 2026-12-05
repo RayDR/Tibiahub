@@ -115,6 +115,7 @@ for (const key of [...englishKeys].sort()) {
 
 console.log(`English translation keys: ${english.size}`);
 console.log(`Spanish translation keys: ${spanish.size}`);
+console.log(`Portuguese (Brazil) translation keys: ${portuguese.size}`);
 console.log(`English keys missing in Spanish: ${missingInSpanish.length}`);
 console.log(`Spanish keys missing in English: ${missingInEnglish.length}`);
 

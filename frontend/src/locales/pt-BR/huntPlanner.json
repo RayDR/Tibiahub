@@ -84,7 +84,7 @@
   "form": {
     "createTitle": "Crear Caçada de Guild",
     "editTitle": "Editar Caçada de Guild",
-    "discordFuture": "Los campos de Discord y voz se guardan solo como metadatos de planificación; la Sincronização está desativad$1 intencionalmente."
+    "discordFuture": "Los campos de Discord y voz se guardan solo como metadatos de planificación; la Sincronização está desativada intencionalmente."
   },
   "fields": {
     "scheduled_at": "Fecha y hora",

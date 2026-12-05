@@ -15,7 +15,7 @@
     "healthy": "Saludable",
     "degraded": "Degradado",
     "unavailable": "No Disponível",
-    "disabled": "desativad$1",
+    "disabled": "desativado",
     "unknown": "Desconocido",
     "pending": "Pendiente",
     "claimed": "Asignado",
@@ -48,7 +48,7 @@
   },
   "workers": {
     "title": "Señal del proceso",
-    "empty": "Ningún proceso de conocimiento se ha registrado. El proceso de producción sigue desativad$1 hasta su activación explícita.",
+    "empty": "Ningún proceso de conocimiento se ha registrado. El proceso de producción sigue desativado hasta su activación explícita.",
     "lastSeen": "Última señal: {{value}}"
   },
   "enqueue": {

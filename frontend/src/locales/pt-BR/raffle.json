@@ -181,7 +181,7 @@
     "confirmCreation": "Confirmo que esta es una Sorteio de prueba aislada que usa únicamente Contas locales existentes.",
     "deliveryNotice": "Los premios de prueba usan el mismo plazo de entrega de 24 horas que las Sorteios reales.",
     "enabled": "ativad$1",
-    "disabled": "desativad$1",
+    "disabled": "desativado",
     "unavailable": "No Disponível",
     "scheduler": "Planificador",
     "heartbeat": "Último latido: {{value}}",
@@ -252,7 +252,7 @@
   "console": {
     "title": "Consola de Sorteios del Gremio",
     "subtitle": "Gestión de Sorteios con roster de Guild, unicidad de Conta y ponderación controladas por el gestor.",
-    "disabled": "Las Sorteios del gremio están desativad$1s en la Configuração.",
+    "disabled": "Las Sorteios del gremio están desativadas en la Configuração.",
     "noAccess": "Acceso de Administrador Requerido",
     "noAccessDesc": "Necesitas permisos de administrador global o líder para gestionar Sorteios."
   },
@@ -434,7 +434,7 @@
     "open": "Abierta",
     "closed": "Cerrada",
     "active": "Activa",
-    "disabled": "desativad$1",
+    "disabled": "desativada",
     "completed": "Completada",
     "archived": "Archivada",
     "cancelled": "Cancelada",

@@ -68,7 +68,8 @@
   "states": {
     "empty": "Aún no hay contenido",
     "emptyHelp": "Los estados vacíos permanecen legibles y útiles en todos los temas.",
-    "loading": "Cargando datos locales"
+    "loading": "Cargando datos locales",
+    "dataValues": "Presentación de datos en nueve estados"
   },
   "table": {
     "component": "Componente",

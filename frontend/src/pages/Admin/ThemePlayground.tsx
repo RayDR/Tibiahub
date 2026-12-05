@@ -14,6 +14,7 @@ import {
   Badge,
   Card,
   DataRegion,
+  DataValue,
   DegradedState,
   Dialog,
   DialogBody,
@@ -26,6 +27,7 @@ import {
   Input,
   LoadingState,
   Panel,
+  ProvenancePanel,
   Section,
   Select,
   Skeleton,
@@ -189,6 +191,30 @@ export default function ThemePlayground() {
 
       {activeTab === 'states' ? (
         <div className="grid gap-4 xl:grid-cols-2">
+          <Card className="space-y-3 p-4 sm:p-6">
+            <h2 className="text-lg font-semibold">{t('themePlayground.states.dataValues')}</h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <DataValue value={42} />
+              <DataValue value={0} />
+              <DataValue state="verified-none" />
+              <DataValue state="missing-at-source" reason={t('dataValue.missingReason')} />
+              <DataValue state="not-yet-recovered" />
+              <DataValue state="conflicting" evidence={['Source A differs', 'Source B differs']} />
+              <DataValue state="not-applicable" />
+              <DataValue state="loading" />
+              <DataValue state="error" action={<AppButton size="sm" variant="secondary">{t('common.retry')}</AppButton>} />
+              <DataValue value={false} />
+            </div>
+            <ProvenancePanel
+              metadata={{
+                origin: 'TibiaWiki',
+                verification: 'No explicit verification metadata',
+                publication: 'Public',
+                freshness: 'No source timestamp recorded',
+                confidence: 'Not recorded',
+              }}
+            />
+          </Card>
           <Card className="space-y-3 p-4 sm:p-6">
             <Alert tone="success">{t('themePlayground.alerts.success')}</Alert>
             <Alert tone="warning">{t('themePlayground.alerts.warning')}</Alert>

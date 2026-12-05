@@ -22,7 +22,7 @@
     "secondary": "Secundario",
     "ghost": "Sutil",
     "danger": "Peligro",
-    "disabled": "desativad$1"
+    "disabled": "desativado"
   },
   "tones": {
     "neutral": "Neutral",
@@ -34,7 +34,7 @@
   },
   "forms": {
     "name": "Nombre",
-    "help": "El foco, placeholder y estados desativad$1s usan tokens semánticos.",
+    "help": "El foco, placeholder y estados desativados usan tokens semánticos.",
     "placeholder": "Ingresa un nombre",
     "category": "Categoría",
     "creature": "criatura",
@@ -68,7 +68,8 @@
   "states": {
     "empty": "Ainda Não há contenido",
     "emptyHelp": "Los estados vacíos permanecen legibles y útiles en todos los temas.",
-    "loading": "Carregando datos locales"
+    "loading": "Carregando datos locales",
+    "dataValues": "Presentación de datos en nueve estados"
   },
   "table": {
     "component": "Componente",
@@ -76,7 +77,7 @@
     "token": "Token principal",
     "button": "Botón",
     "dialog": "Diálogo",
-    "disabled": "Control desativad$1",
+    "disabled": "Control desativado",
     "ready": "Listo",
     "layered": "En capas",
     "visible": "Visible"

@@ -69,7 +69,7 @@ function objectValue(node) {
 const replacements = [
   [/¿/g, ''], [/¡/g, ''],
   [/esta\s+función/gi, 'este recurso'], [/Esta\s+función/gi, 'Este recurso'],
-  [/deshabilitad[oa]/gi, 'desativad$1'], [/deshabilitar/gi, 'desativar'],
+  [/deshabilitado/gi, 'desativado'], [/deshabilitada/gi, 'desativada'], [/deshabilitar/gi, 'desativar'],
   [/habilitad[oa]/gi, 'ativad$1'], [/habilitar/gi, 'ativar'],
   [/Configuración/gi, 'Configuração'], [/configuración/gi, 'configuração'],
   [/Misiones/gi, 'Missões'], [/misiones/gi, 'missões'], [/Misión/gi, 'Missão'], [/misión/gi, 'missão'],

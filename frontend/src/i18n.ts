@@ -13,7 +13,7 @@ const localeModules = {
 function namespaceResources(modules: Record<string, unknown>): TranslationNamespace {
   const resources: TranslationNamespace = {};
   for (const [modulePath, namespace] of Object.entries(modules)) {
-    const name = modulePath.split('/').at(-1)?.replace(/\.json$/, '');
+    const name = modulePath.split('/').pop()?.replace(/\.json$/, '');
     if (name) resources[name] = namespace as TranslationNamespace;
   }
   return resources;

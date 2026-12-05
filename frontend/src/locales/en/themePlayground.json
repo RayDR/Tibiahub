@@ -68,7 +68,8 @@
   "states": {
     "empty": "Nothing here yet",
     "emptyHelp": "Empty states remain readable and actionable in every theme.",
-    "loading": "Loading local data"
+    "loading": "Loading local data",
+    "dataValues": "Nine-state data presentation"
   },
   "table": {
     "component": "Component",
