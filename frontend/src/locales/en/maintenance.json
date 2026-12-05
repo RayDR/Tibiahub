@@ -1,0 +1,72 @@
+{
+  "eyebrow": "Controlled administration",
+  "title": "Maintenance",
+  "subtitle": "Inspect integrity first, then retire records through the same business rules used by TibiaHub.",
+  "categoriesLabel": "Maintenance categories",
+  "categories": {
+    "guilds": "Guilds",
+    "users": "Users",
+    "characters": "Characters",
+    "raffles": "Raffles",
+    "leadership": "Leadership",
+    "events": "Events",
+    "hunts": "Hunts",
+    "knowledge": "Knowledge"
+  },
+  "safety": {
+    "title": "Preflight is mandatory",
+    "help": "Nothing is removed from this screen without a fresh integrity check, exact-name confirmation, reason, and audit record. Guild aggregates are inspected only."
+  },
+  "search": "Search this category",
+  "loading": "Loading maintenance records…",
+  "error": "Maintenance records unavailable",
+  "errorHelp": "No action was performed. Try loading this category again.",
+  "empty": "No records found",
+  "emptyHelp": "Change the category or search term.",
+  "ready": "Ready",
+  "review": "Blocked",
+  "preflight": "Review preflight",
+  "success": "Maintenance action completed and audited.",
+  "executeError": "The maintenance action was refused or could not be completed.",
+  "actions": {
+    "inspect_only": "Integrity inspection",
+    "deactivate": "Deactivate account",
+    "unlink": "Unlink legacy character",
+    "soft_delete": "Soft delete",
+    "archive": "Archive",
+    "cancel": "Cancel",
+    "retire": "Retire from public knowledge"
+  },
+  "confirm": {
+    "title": "Confirm maintenance action",
+    "help": "You are about to {{action}} “{{label}}”. Integrity will be checked again before the transaction commits.",
+    "typeLabel": "Type “{{label}}” exactly",
+    "reason": "Audited reason",
+    "execute": "Execute safely"
+  },
+  "blockers": {
+    "guild_aggregate": "Guilds are aggregates; retire dependent records through each official service.",
+    "user_inactive": "This user is already inactive.",
+    "final_global_admin": "The final active global administrator cannot be deactivated.",
+    "character_ownership_workflow": "Verified, disputed, or claim-backed characters must use the ownership resolution workflow.",
+    "raffle_deleted": "This raffle is already deleted.",
+    "raffle_running": "A running raffle cannot be deleted.",
+    "leadership_active_applications": "Resolve active applications before archiving this opening.",
+    "leadership_archived": "This opening is already archived.",
+    "event_deleted": "This event is already deleted.",
+    "hunt_not_scheduled": "Only scheduled hunts can be cancelled through maintenance.",
+    "knowledge_retired": "This knowledge entity is already retired."
+  },
+  "counts": {
+    "active_users": "Active users",
+    "active_events": "Active events",
+    "active_raffles": "Active raffles",
+    "hunts": "Hunts",
+    "leadership_openings": "Leadership openings",
+    "owned_characters": "Characters",
+    "participants": "Participants",
+    "winners": "Winners",
+    "active_applications": "Active applications",
+    "relationships": "Relationships"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "loading": {
+    "title": "Verifying email",
+    "help": "Checking the single-use verification link…"
+  },
+  "success": {
+    "title": "Email verified",
+    "help": "Your email address is now verified."
+  },
+  "error": {
+    "title": "Link unavailable",
+    "help": "This verification link is invalid, expired, or already used."
+  }
+}

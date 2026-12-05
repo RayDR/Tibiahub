@@ -1,0 +1,18 @@
+{
+  "title": "Apariencia",
+  "open": "Abrir preferencias de apariencia",
+  "close": "Cerrar preferencias de apariencia",
+  "persisted": "Guardado en este dispositivo",
+  "theme": "Tema",
+  "motion": "Movimiento",
+  "density": "Densidad",
+  "motionOptions": {
+    "system": "Sistema",
+    "reduced": "Reducido",
+    "enhanced": "Mejorado"
+  },
+  "densityOptions": {
+    "comfortable": "Cómoda",
+    "compact": "Compacta"
+  }
+}

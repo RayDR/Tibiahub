@@ -1,0 +1,22 @@
+{
+  "medieval": {
+    "name": "Medieval",
+    "description": "Warm gold, parchment text, and deep blue steel."
+  },
+  "tibia-stone": {
+    "name": "Tibia Stone",
+    "description": "Weathered stone and metal with restrained gold."
+  },
+  "midnight-arcana": {
+    "name": "Midnight Arcana",
+    "description": "Arcane violet and cyan over a midnight sky."
+  },
+  "blood-moon": {
+    "name": "Blood Moon",
+    "description": "Crimson moonlight with ember accents."
+  },
+  "high-contrast": {
+    "name": "High Contrast",
+    "description": "Maximum separation, bright focus, and strong borders."
+  }
+}

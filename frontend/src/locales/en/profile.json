@@ -1,0 +1,107 @@
+{
+  "title": "Profile",
+  "subtitle": "Manage your account identity and review linked Tibia context.",
+  "actions": {
+    "edit": "Edit profile",
+    "save": "Save changes",
+    "cancel": "Cancel"
+  },
+  "states": {
+    "loading": "Loading profile…",
+    "error": "Profile unavailable",
+    "errorHelp": "Your profile could not be loaded safely."
+  },
+  "messages": {
+    "loadError": "Failed to load profile.",
+    "passwordMismatch": "New password and confirmation do not match.",
+    "currentRequired": "Current password is required to set a new password.",
+    "passwordPolicy": "Password must be 8–128 characters and include at least one letter and one number. Spaces and symbols are allowed.",
+    "saved": "Profile updated successfully.",
+    "saveError": "Failed to update profile."
+  },
+  "account": {
+    "title": "Account information",
+    "editing": "Update editable account fields.",
+    "readOnly": "Review account fields or choose Edit profile."
+  },
+  "fields": {
+    "avatarAlt": "Profile avatar",
+    "displayName": "Display name",
+    "title": "Title or bio line",
+    "email": "Email",
+    "avatar": "Avatar URL",
+    "username": "Username",
+    "usernameHelp": "The username cannot be changed.",
+    "character": "Tibia character",
+    "characterHelp": "Contact an administrator to change the linked character.",
+    "vocation": "Vocation",
+    "guild": "Guild",
+    "rank": "Guild rank",
+    "world": "World",
+    "residence": "Residence",
+    "status": "Tibia status",
+    "achievementPoints": "Achievement points",
+    "memberSince": "Member since"
+  },
+  "placeholders": {
+    "displayName": "How other members see you",
+    "title": "Guild role or short bio",
+    "email": "you@example.com",
+    "avatar": "https://…/avatar.png"
+  },
+  "values": {
+    "notSet": "Not set",
+    "noTitle": "No profile title",
+    "unknown": "Unknown",
+    "vocationLevel": "{{vocation}} · level {{level}}"
+  },
+  "tibia": {
+    "title": "Linked Tibia context"
+  },
+  "emailVerification": {
+    "verified": "Verified",
+    "pending": "Verification pending",
+    "send": "Send verification",
+    "queued": "If verification is needed, instructions will be sent.",
+    "error": "Verification instructions could not be requested."
+  },
+  "ownership": {
+    "title": "Character ownership",
+    "help": "Create a one-time challenge, publish it in the character's public Tibia comment, then request verification.",
+    "commentInstruction": "Copy this exact challenge into the public character comment before requesting verification:",
+    "characterPlaceholder": "Exact Tibia character name",
+    "create": "Create challenge",
+    "verify": "Check public comment",
+    "approve": "Approve transfer",
+    "dispute": "Dispute",
+    "disputeReason": "The current owner disputes this transfer request.",
+    "updated": "Ownership request updated.",
+    "error": "The ownership request could not be updated.",
+    "status": {
+      "pending": "Awaiting comment",
+      "queued": "Queued",
+      "processing": "Checking",
+      "verified": "Verified",
+      "transfer_pending": "Transfer approval pending",
+      "disputed": "Disputed",
+      "failed": "Failed",
+      "expired": "Expired",
+      "rejected": "Rejected"
+    },
+    "failure": {
+      "challenge_not_visible": "The current public comment does not contain the challenge.",
+      "character_not_found": "The character could not be found.",
+      "provider_unavailable": "TibiaData is temporarily unavailable.",
+      "challenge_expired": "The challenge expired.",
+      "worker_interrupted": "Verification could not finish after the retry limit."
+    }
+  },
+  "password": {
+    "title": "Change password",
+    "help": "Leave these fields empty to keep the current password.",
+    "policy": "8–128 characters with at least one letter and one number. Spaces and symbols are allowed.",
+    "current": "Current password",
+    "new": "New password",
+    "confirm": "Confirm new password"
+  }
+}

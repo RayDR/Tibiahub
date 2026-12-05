@@ -1,0 +1,16 @@
+{
+  "title": "Mapa",
+  "help": "Posiciones, áreas relacionadas, rutas y exploración cercana.",
+  "preview": "Contexto del mapa de Tibia",
+  "previewHelp": "Aquí se muestran las coordenadas y los pasos de ruta disponibles.",
+  "nearby": "Ubicaciones cercanas",
+  "noNearby": "Aún no hay entidades cercanas vinculadas a esta coordenada.",
+  "distance": "{{distance}} casillas",
+  "unavailable": "Datos del mapa no disponibles",
+  "placeholder": "Las coordenadas, regiones y rutas aparecerán aquí cuando estén disponibles.",
+  "coordinates": "Coordenadas de Tibia: {{x}}, {{y}}, piso {{z}}",
+  "bounds": "Límites: {{min_x}}, {{min_y}} a {{max_x}}, {{max_y}}",
+  "unresolved": "Pendiente de resolución espacial exacta",
+  "routeEndpoints": "{{start}} → {{end}}",
+  "routeMapAlt": "Mapa {{index}} de {{route}}"
+}

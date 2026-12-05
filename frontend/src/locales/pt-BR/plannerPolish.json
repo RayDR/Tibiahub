@@ -1,0 +1,10 @@
+{
+  "partyCoverage": "Cobertura del equipo",
+  "vocationCoverage": "Según {{count}} vocaciones únicas",
+  "distinct": "{{unique}}/{{total}} distintas",
+  "recordedExp": "Promedio de EXP registrado",
+  "recordedProfit": "Promedio de ganancia registrado",
+  "localAverages": "Promedios locales de la comunidad",
+  "viewDetails": "Ver detalles",
+  "openMap": "Abrir en el mapa"
+}

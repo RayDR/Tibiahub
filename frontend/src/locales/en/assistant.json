@@ -1,0 +1,66 @@
+{
+  "newConversation": "New conversation",
+  "conversation": "Guide Thaisano conversation",
+  "starters": {
+    "hunt": "Where can I hunt Werewolves?",
+    "item": "How can I get Ice Flower Seeds?",
+    "quest": "What do I need to start The Inquisition Quest?",
+    "zone": "How do I get to Roshamuul?"
+  },
+  "loading": "Looking for a reliable answer…",
+  "inputLabel": "Ask Guide Thaisano",
+  "placeholder": "Ask about your next Tibia goal…",
+  "send": "Ask",
+  "close": "Close",
+  "unknown": "Unknown",
+  "completion": "Press Tab to complete: {{suggestion}}",
+  "prerequisites": "Prerequisites",
+  "errors": {
+    "assistant_disabled": "The guide is currently unavailable.",
+    "assistant_not_configured": "The guide is currently unavailable.",
+    "assistant_rate_limited": "Too many questions. Please wait a moment and try again.",
+    "assistant_timeout": "The answer took too long. Please try again.",
+    "assistant_provider_unavailable": "The guide is temporarily unavailable.",
+    "assistant_grounding_rejected": "I couldn’t answer that with enough certainty.",
+    "assistant_message_too_long": "That question is too long.",
+    "assistant_history_too_long": "This conversation is too long. Start a new conversation.",
+    "unavailable": "The guide is temporarily unavailable."
+  },
+  "entity": {
+    "inspect": "Inspect {{name}}",
+    "cards": "Related Tibia entities",
+    "noCompactDetails": "No additional compact details are available.",
+    "openFull": "Open full details",
+    "types": {
+      "creature": "Creature",
+      "boss": "Boss",
+      "item": "Item",
+      "npc": "NPC",
+      "quest": "Quest",
+      "location": "Location",
+      "area": "Area",
+      "town": "Town",
+      "hunt_zone": "Hunt zone"
+    },
+    "metadata": {
+      "hitpoints": "HP",
+      "experience": "EXP",
+      "difficulty": "Difficulty",
+      "city": "City",
+      "min_level": "Min. level",
+      "item_type": "Type",
+      "category": "Category",
+      "level": "Level",
+      "occupation": "Occupation",
+      "location": "Location",
+      "kind": "Kind",
+      "region": "Region",
+      "premium": "Premium"
+    }
+  },
+  "route": {
+    "endpoints": "{{start}} → {{end}}",
+    "unresolvedStep": "This route step is not available yet.",
+    "noSteps": "Route steps are not available yet."
+  }
+}

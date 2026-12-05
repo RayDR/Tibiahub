@@ -1,0 +1,18 @@
+{
+  "homeLabel": "Open TibiaHub home",
+  "primaryNavigation": "Primary navigation",
+  "mobileNavigation": "Mobile navigation",
+  "profile": "Profile",
+  "breadcrumbs": "Page context",
+  "context": {
+    "admin": "Administration workspace",
+    "guild": "Guild workspace",
+    "creature": "Creature detail",
+    "item": "Item detail",
+    "quest": "Quest detail",
+    "huntZone": "Hunt zone detail",
+    "npc": "NPC detail",
+    "location": "Location detail",
+    "account": "Account"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Canonical directory",
+  "title": "NPC Directory",
+  "subtitle": "Browse locally normalized NPCs, their services, quests, travel links, and verified map evidence.",
+  "seoTitle": "Tibia NPC Directory",
+  "seoDescription": "Canonical local directory of Tibia NPCs, trade services, quests, travel, and map evidence.",
+  "searchLabel": "Search NPCs",
+  "searchPlaceholder": "Name, verified alias, occupation, or location…",
+  "locationFilter": "Filter by documented location",
+  "locationPlaceholder": "Location filter…",
+  "searchMinimum": "Enter at least two characters to search.",
+  "loading": "Loading NPC directory…",
+  "error": "NPC directory unavailable",
+  "errorHelp": "The local catalog could not be loaded. Try again.",
+  "empty": "No NPCs found",
+  "emptyHelp": "Try another exact name, alias, occupation, or location.",
+  "resultCount_one": "{{count}} canonical NPC",
+  "resultCount_other": "{{count}} canonical NPCs",
+  "card": {
+    "eyebrow": "NPC",
+    "mapped": "Mapped",
+    "mapPending": "Map pending",
+    "open": "Open details",
+    "openMapFor": "Open {{name}} on the map"
+  },
+  "count": {
+    "buys_one": "buys {{count}} item",
+    "buys_other": "buys {{count}} items",
+    "sells_one": "sells {{count}} item",
+    "sells_other": "sells {{count}} items",
+    "quests_one": "{{count}} quest",
+    "quests_other": "{{count}} quests",
+    "destinations_one": "{{count}} destination",
+    "destinations_other": "{{count}} destinations"
+  },
+  "none": {
+    "buys": "buys none",
+    "sells": "sells none",
+    "quests": "no quests"
+  },
+  "unknown": {
+    "location": "Location unknown",
+    "buys": "buy list unknown",
+    "sells": "sell list unknown",
+    "quests": "quests unknown"
+  }
+}

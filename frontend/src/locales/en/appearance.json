@@ -1,0 +1,18 @@
+{
+  "title": "Appearance",
+  "open": "Open appearance preferences",
+  "close": "Close appearance preferences",
+  "persisted": "Saved on this device",
+  "theme": "Theme",
+  "motion": "Motion",
+  "density": "Density",
+  "motionOptions": {
+    "system": "System",
+    "reduced": "Reduced",
+    "enhanced": "Enhanced"
+  },
+  "densityOptions": {
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  }
+}

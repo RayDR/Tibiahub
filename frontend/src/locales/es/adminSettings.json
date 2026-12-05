@@ -1,0 +1,49 @@
+{
+  "title": "Configuración del sistema",
+  "actions": {
+    "save": "Guardar cambios",
+    "saving": "Guardando…"
+  },
+  "states": {
+    "loading": "Cargando configuración del sistema…",
+    "error": "Configuración no disponible",
+    "errorHelp": "No se pudo cargar la configuración actual del sistema."
+  },
+  "messages": {
+    "saved": "Configuración guardada correctamente.",
+    "saveError": "No se pudo guardar la configuración.",
+    "imageUploaded": "Imagen cargada para {{category}}.",
+    "imageError": "Falló la carga para {{category}}."
+  },
+  "validation": {
+    "title": "Validación de personajes de Tibia",
+    "enabled": "Habilitar validación",
+    "enabledHelp": "Valida nombres de personajes con la API de Tibia durante el registro.",
+    "enabledAria": "Habilitar validación de personajes",
+    "strict": "Modo estricto",
+    "strictHelp": "Bloquea el registro si la API de Tibia no está disponible.",
+    "strictAria": "Habilitar modo de validación estricto"
+  },
+  "discord": {
+    "title": "Integración con Discord",
+    "webhook": "URL del webhook",
+    "webhookHelp": "Obtén la URL desde Configuración del servidor de Discord → Integraciones → Webhooks.",
+    "autoPost": "Publicar anuncios automáticamente",
+    "autoPostHelp": "Publica automáticamente los anuncios nuevos en Discord.",
+    "autoPostAria": "Publicar anuncios automáticamente"
+  },
+  "images": {
+    "title": "Imágenes de categorías de Cyclopedia",
+    "help": "Define una URL o carga un archivo local para cada tarjeta de categoría de criaturas.",
+    "upload": "Cargar imagen local"
+  },
+  "features": {
+    "title": "Funciones de Guild",
+    "raffles": "Rifas de Guild",
+    "rafflesHelp": "Habilita o deshabilita las vistas y registros de rifas.",
+    "rafflesAria": "Habilitar rifas de Guild",
+    "contests": "Concursos de Guild",
+    "contestsHelp": "Habilita o deshabilita referencias a concursos en eventos de Guild.",
+    "contestsAria": "Habilitar concursos de Guild"
+  }
+}

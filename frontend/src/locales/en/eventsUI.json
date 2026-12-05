@@ -1,0 +1,156 @@
+{
+  "title": "Events and raffles",
+  "contestsTitle": "Guild contests",
+  "winner": "Winner: {{name}}",
+  "participants": "Participants ({{count}})",
+  "types": {
+    "raffle": "Raffle",
+    "contest": "Contest",
+    "hunt": "Hunt",
+    "quest": "Quest",
+    "custom": "Custom"
+  },
+  "filters": {
+    "all": "All events",
+    "raffles": "Raffles",
+    "contests": "Contests",
+    "hunts": "Hunts",
+    "quests": "Quests"
+  },
+  "actions": {
+    "create": "Create event",
+    "creating": "Creating…",
+    "details": "View details",
+    "join": "Join event",
+    "joined": "Joined",
+    "delete": "Delete event",
+    "refreshing": "Refreshing…",
+    "refreshParticipants": "Refresh Guild participants",
+    "add": "Add",
+    "hideLogs": "Hide logs",
+    "showLogs": "Show logs",
+    "copy": "Copy",
+    "drawing": "Drawing winner…",
+    "draw": "Draw winner",
+    "exclude": "Exclude permanently",
+    "remove": "Remove participant"
+  },
+  "states": {
+    "loading": "Loading events…",
+    "error": "Events unavailable",
+    "errorHelp": "The event service did not return a result.",
+    "empty": "No active events",
+    "emptyHelp": "No active events are available for this filter.",
+    "degraded": "Events could not be refreshed",
+    "degradedHelp": "Previously loaded events remain available."
+  },
+  "messages": {
+    "selectGuild": "Select a Guild before creating an event.",
+    "created": "Event created successfully.",
+    "createError": "Failed to create event.",
+    "joined": "Successfully joined the event.",
+    "joinError": "Failed to join event.",
+    "drawError": "Failed to draw a winner.",
+    "deleted": "Event deleted successfully.",
+    "deleteError": "Failed to delete event.",
+    "visibilityChanged": "Event is now {{visibility}}.",
+    "visibilityError": "Failed to update event visibility.",
+    "participantsUpdated": "Participants updated: {{count}} total.",
+    "participantsError": "Failed to refresh participants.",
+    "participantAdded": "{{name}} added successfully.",
+    "addError": "Failed to add participant.",
+    "excluded": "{{name}} was excluded from the event.",
+    "excludeError": "Failed to exclude participant.",
+    "removed": "{{name}} was removed from the event.",
+    "removeError": "Failed to remove participant."
+  },
+  "confirm": {
+    "delete": "Are you sure you want to delete this event?",
+    "exclude": "Exclude {{name}} permanently? They will not return in automatic updates.",
+    "remove": "Remove {{name}}? They may be added again by the next update."
+  },
+  "create": {
+    "title": "Create new event",
+    "error": "The event was not created. Your entries are still here; review them and try again.",
+    "publicConfiguration": "Public event configuration"
+  },
+  "fields": {
+    "type": "Event type",
+    "title": "Title",
+    "description": "Description",
+    "startDate": "Start date",
+    "endDate": "End date (optional)",
+    "drawDate": "Draw date (raffles)",
+    "drawDateOptional": "Draw date (optional)",
+    "rules": "Rules",
+    "reward": "Reward",
+    "totalSlots": "Total slots",
+    "entryCost": "Entry cost",
+    "publicEvent": "Public event",
+    "publicEventHelp": "Generate a public link for live viewing.",
+    "participantMode": "Participant mode",
+    "guildName": "Guild name",
+    "activeDays": "Active days limit",
+    "activeDaysHelp": "Only load members active within the last number of days.",
+    "guildWorld": "Guild world (optional)",
+    "guildWorldHelp": "Restrict participants to this world.",
+    "starts": "Starts",
+    "ends": "Ends",
+    "draw": "Draw",
+    "character": "Character name"
+  },
+  "placeholders": {
+    "title": "Enter event title",
+    "description": "Describe your event…",
+    "rules": "Define event rules and guidelines…",
+    "reward": "e.g. 500k gold, Demon Helmet",
+    "entryCost": "e.g. 100k gold",
+    "character": "Character name…"
+  },
+  "modes": {
+    "manual": "Manual — add participants manually",
+    "guildAuto": "Guild auto — load from the Guild automatically"
+  },
+  "visibility": {
+    "public": "public",
+    "private": "private",
+    "publicHelp": "🌐 Public — anyone can view",
+    "privateHelp": "🔒 Private — members only"
+  },
+  "admin": {
+    "title": "Admin controls",
+    "publicHelp": "Public events should be drawn from the public page. Participants update automatically.",
+    "visibility": "Event visibility",
+    "mode": "Mode",
+    "guild": "Guild",
+    "noLogs": "No logs yet. Perform an action to see logs.",
+    "publicUrl": "Public event URL"
+  },
+  "values": {
+    "tbd": "To be determined",
+    "notConfigured": "Not configured",
+    "unknownParticipant": "Unknown participant"
+  },
+  "logs": {
+    "visibilityChanging": "Changing event visibility to {{visibility}}…",
+    "visibilityChanged": "Event is now {{visibility}}.",
+    "refreshing": "Refreshing participant list…",
+    "loadingRoster": "Loading current Guild roster…",
+    "guild": "Guild: {{guild}}",
+    "updateCompleted": "Update completed.",
+    "loaded": "Loaded: {{count}} new participants",
+    "updated": "Updated: {{count}} existing participants",
+    "total": "Total: {{count}} participants",
+    "adding": "Adding manual participant: {{name}}…",
+    "validating": "Validating character…",
+    "added": "Participant added.",
+    "character": "Character: {{name}}",
+    "level": "Level: {{level}}",
+    "vocation": "Vocation: {{vocation}}",
+    "number": "Number: #{{number}}",
+    "excluding": "Excluding {{name}}…",
+    "excluded": "{{name}} excluded permanently.",
+    "removing": "Removing {{name}}…",
+    "removed": "{{name}} removed."
+  }
+}

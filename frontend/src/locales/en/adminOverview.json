@@ -1,0 +1,42 @@
+{
+  "title": "System overview",
+  "subtitle": "Local platform status, attention signals, and operational totals.",
+  "loading": "Loading system overview…",
+  "error": "System overview unavailable",
+  "errorHelp": "No operational summary could be loaded.",
+  "partialError": "Some operational summaries are unavailable; available local results are shown.",
+  "status": {
+    "api": "Tibia API",
+    "latency": "{{value}} ms",
+    "noMessage": "No status message",
+    "dataVersion": "Data version",
+    "dataVersionHelp": "Latest completed external synchronization version."
+  },
+  "values": {
+    "online": "Online",
+    "offline": "Offline",
+    "degraded": "Degraded"
+  },
+  "attention": {
+    "title": "Attention status",
+    "required": "Review required",
+    "clear": "No immediate alerts",
+    "help": "Open the related operational workspace for details."
+  },
+  "sections": {
+    "cyclopedia": "Cyclopedia",
+    "content": "Content",
+    "users": "Users"
+  },
+  "metrics": {
+    "totalCreatures": "Total creatures",
+    "visible": "Visible",
+    "hidden": "Hidden",
+    "quests": "Quests",
+    "zones": "Hunt zones",
+    "totalUsers": "Total users",
+    "active": "Active",
+    "inactive": "Inactive",
+    "admins": "Administrators"
+  }
+}

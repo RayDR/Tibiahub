@@ -1,0 +1,14 @@
+{
+  "loading": {
+    "title": "Verificando correo",
+    "help": "Comprobando el enlace de un solo uso…"
+  },
+  "success": {
+    "title": "Correo verificado",
+    "help": "Tu dirección de correo ya está verificada."
+  },
+  "error": {
+    "title": "Enlace no disponible",
+    "help": "Este enlace es inválido, venció o ya fue usado."
+  }
+}

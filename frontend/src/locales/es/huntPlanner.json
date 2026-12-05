@@ -1,0 +1,124 @@
+{
+  "eyebrow": "Coordinación de guild",
+  "title": "Planner de Cacerías",
+  "subtitle": "Forma equipos equilibrados, coordina horarios y registra asistencia en un solo espacio.",
+  "loading": "Cargando cacerías de la guild…",
+  "views": {
+    "upcoming": "Próximas",
+    "week": "Semana",
+    "month": "Mes"
+  },
+  "calendar": {
+    "label": "Vista del calendario de cacerías",
+    "previous": "Periodo anterior",
+    "next": "Periodo siguiente"
+  },
+  "actions": {
+    "create": "Crear cacería",
+    "edit": "Editar",
+    "join": "Unirme",
+    "leave": "Salir",
+    "start": "Iniciar cacería",
+    "finish": "Finalizar cacería",
+    "cancel": "Cancelar"
+  },
+  "status": {
+    "scheduled": "Programada",
+    "in_progress": "En curso",
+    "finished": "Finalizada",
+    "cancelled": "Cancelada"
+  },
+  "attendance": {
+    "registered": "Registrado",
+    "attended": "Asistió",
+    "absent": "Ausente",
+    "left": "Salió"
+  },
+  "zone": {
+    "title": "Zona de caza",
+    "help": "Enriquece la programación con Knowledge actual de TibiaHub o conserva una cacería totalmente manual.",
+    "modeLabel": "Tipo de ubicación de la cacería",
+    "modes": {
+      "canonical": "Zona TibiaHub",
+      "custom": "Cacería personalizada"
+    },
+    "customHelp": "La ubicación y el objetivo se conservan como los escribió la guild. No se inferirá una zona canónica desde ese texto.",
+    "searchLabel": "Buscar zonas canónicas",
+    "searchPlaceholder": "Busca por zona de caza o región…",
+    "searching": "Buscando zonas de caza canónicas…",
+    "searchFailed": "No se pudieron cargar las zonas canónicas. Los valores del formulario se conservan.",
+    "resultCount": "{{count}} zonas canónicas disponibles en este resultado",
+    "canonicalBadge": "Zona canónica",
+    "locationUnknown": "Ubicación no documentada",
+    "level": "Nvl {{level}}+",
+    "clear": "Quitar zona de caza seleccionada",
+    "creatures": "Criaturas",
+    "creatureCount": "{{count}} conocidas",
+    "boss": "Boss",
+    "viewAllCreatures": "Ver las {{count}} criaturas",
+    "accessRequired": "Acceso requerido",
+    "accessUnresolved": "Se conoce un requisito de acceso, pero la identidad de su Quest aún no está resuelta.",
+    "accessUnknown": "Requisito de acceso desconocido",
+    "details": "Detalles de la zona",
+    "viewMap": "Ver en el mapa",
+    "noGeometry": "La posición exacta en el mapa aún no está resuelta",
+    "noGeometryShort": "Mapa pendiente",
+    "mapPreview": "Vista del mapa de {{name}}",
+    "notCurrent": "Esta zona de caza ya no está vigente. Elige otra zona o cambia a una cacería personalizada antes de guardar.",
+    "notCurrentShort": "Ya no vigente"
+  },
+  "card": {
+    "level": "Nivel recomendado",
+    "party": "Equipo",
+    "vocations": "Vocaciones",
+    "attendance": "Asistencia",
+    "any": "Cualquiera",
+    "required": "Roles requeridos"
+  },
+  "participants": {
+    "title": "Equipo y asistencia",
+    "empty": "Aún no se ha unido ningún miembro.",
+    "attended": "Marcar asistencia",
+    "absent": "Marcar ausencia"
+  },
+  "form": {
+    "createTitle": "Crear cacería de guild",
+    "editTitle": "Editar cacería de guild",
+    "discordFuture": "Los campos de Discord y voz se guardan solo como metadatos de planificación; la sincronización está deshabilitada intencionalmente."
+  },
+  "fields": {
+    "scheduled_at": "Fecha y hora",
+    "server_name": "Servidor",
+    "location": "Ubicación",
+    "target": "Objetivo",
+    "recommended_level": "Nivel recomendado",
+    "recommended_vocations": "Vocaciones recomendadas",
+    "maximum_participants": "Máximo de participantes",
+    "required_roles": "Cupos de vocación requeridos",
+    "description": "Descripción",
+    "discord_channel": "Canal de Discord (futuro)",
+    "voice_channel": "Canal de voz (futuro)"
+  },
+  "empty": {
+    "title": "No hay cacerías en esta vista",
+    "help": "Elige otro periodo o crea la próxima cacería de la guild."
+  },
+  "error": {
+    "title": "Las cacerías de la guild no están disponibles"
+  },
+  "confirm": {
+    "cancelTitle": "Cancelar cacería de guild",
+    "cancelHelp": "Cancela {{target}} para todos los miembros registrados y conserva la cacería en el historial.",
+    "cancelReason": "Motivo de cancelación"
+  },
+  "feedback": {
+    "created": "Cacería creada.",
+    "updated": "Cacería actualizada.",
+    "join": "Te uniste a la cacería.",
+    "leave": "Saliste de la cacería.",
+    "start": "Cacería iniciada.",
+    "finish": "Cacería finalizada.",
+    "cancel": "Cacería cancelada.",
+    "error": "No se pudo actualizar la cacería."
+  }
+}

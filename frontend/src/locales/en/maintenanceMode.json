@@ -1,0 +1,51 @@
+{
+  "holdTypes": {
+    "sync": "Synchronization",
+    "manual": "Manual"
+  },
+  "common": {
+    "unknown": "Unknown"
+  },
+  "screen": {
+    "title": "Scheduled maintenance",
+    "defaultMessage": "TibiaHub is temporarily unavailable while game data is synchronized.",
+    "started": "Started",
+    "expected": "Estimated return",
+    "noEstimate": "No estimate available",
+    "refresh": "Check status",
+    "adminAccess": "Administrator access",
+    "status": "Service status: {{status}}"
+  },
+  "admin": {
+    "title": "Maintenance control",
+    "subtitle": "Durable manual and synchronization-scoped holds."
+  },
+  "defaultPublic": "TibiaHub is temporarily synchronizing game data. Please try again soon.",
+  "refresh": "Refresh",
+  "effective": "Effective maintenance state",
+  "onlineHelp": "No active maintenance hold.",
+  "active": "Maintenance active",
+  "online": "Online",
+  "manualTitle": "Manual maintenance hold",
+  "reason": "Audit reason",
+  "publicMessage": "Public message",
+  "plannedEnd": "Optional planned end",
+  "enable": "Enable manual maintenance",
+  "disable": "Disable manual maintenance",
+  "enableConfirm": "Enable a manual maintenance hold? It remains active until an administrator explicitly disables it.",
+  "disableConfirm": "Disable all active manual maintenance holds? Synchronization holds remain active.",
+  "enabled": "Manual maintenance enabled.",
+  "disabled": "Manual maintenance disabled.",
+  "holds": "Active holds",
+  "noHolds": "No active holds.",
+  "release": "Release hold",
+  "releaseConfirm": "Release this individual maintenance hold?",
+  "released": "Maintenance hold released.",
+  "dataTitle": "Data retirement tools",
+  "dataHelp": "Open the separate audited archive and deletion workflow.",
+  "openData": "Open data tools",
+  "errors": {
+    "load": "Maintenance state could not be loaded.",
+    "action": "Maintenance action could not be completed."
+  }
+}

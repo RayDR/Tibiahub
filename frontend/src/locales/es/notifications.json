@@ -1,0 +1,82 @@
+{
+  "title": "Notificaciones",
+  "subtitle": "{{count}} sin leer en tu espacio actual.",
+  "empty": "Aún no hay notificaciones.",
+  "emptyHelp": "Las novedades de guild y rifas aparecerán aquí cuando estén disponibles.",
+  "loading": "Cargando notificaciones…",
+  "error": "Notificaciones no disponibles",
+  "errorHelp": "No se pudieron cargar o actualizar las notificaciones.",
+  "unread": "Sin leer",
+  "markAll": "Marcar todas como leídas",
+  "indicator": "{{count}} notificaciones sin leer",
+  "types": {
+    "raffle_scheduled": {
+      "title": "Rifa programada",
+      "message": "{{raffle}} ha sido programada."
+    },
+    "raffle_completed": {
+      "title": "Rifa completada",
+      "message": "{{raffle}} está lista para revisión privada."
+    },
+    "raffle_execution_failed": {
+      "title": "Falló la ejecución",
+      "message": "{{raffle}} no pudo completarse de forma segura."
+    },
+    "raffle_winner_selected": {
+      "title": "Ganador privado seleccionado",
+      "message": "Un ganador de {{raffle}} espera publicación."
+    },
+    "raffle_rerun_performed": {
+      "title": "Repetición completada",
+      "message": "Los resultados actualizados de {{raffle}} son privados."
+    },
+    "raffle_result_published": {
+      "title": "Resultados publicados",
+      "message": "Los resultados de {{raffle}} ahora son públicos."
+    },
+    "raffle_result_unpublished": {
+      "title": "Resultados retirados",
+      "message": "Los resultados de {{raffle}} volvieron a revisión privada."
+    },
+    "raffle_prize_delivered": {
+      "title": "Premio entregado",
+      "message": "Un premio de {{raffle}} fue marcado como entregado."
+    },
+    "raffle_prize_disputed": {
+      "title": "Premio en disputa",
+      "message": "Un premio de {{raffle}} requiere revisión."
+    },
+    "raffle_delivery_overdue": {
+      "title": "Entrega atrasada",
+      "message": "Un premio de {{raffle}} superó su plazo de entrega."
+    },
+    "leadership_opening_published": {
+      "title": "Vacante de liderazgo publicada",
+      "message": "Hay una nueva oportunidad de liderazgo en la guild."
+    },
+    "leadership_application_received": {
+      "title": "Candidatura de liderazgo recibida",
+      "message": "{{character}} envió una candidatura privada de liderazgo."
+    },
+    "leadership_application_status_changed": {
+      "title": "Estado de candidatura actualizado",
+      "message": "Tu candidatura de liderazgo cambió a {{status}}."
+    },
+    "leadership_more_information_requested": {
+      "title": "Se solicitó más información",
+      "message": "Tu guild solicitó más información para tu candidatura."
+    },
+    "leadership_applicant_replied": {
+      "title": "El candidato respondió",
+      "message": "{{character}} respondió a la revisión de liderazgo."
+    },
+    "leadership_interview_scheduled": {
+      "title": "Entrevista de liderazgo programada",
+      "message": "Los detalles de la entrevista están disponibles en tu candidatura."
+    },
+    "leadership_application_accepted": {
+      "title": "Candidatura de liderazgo aceptada",
+      "message": "{{character}} fue aceptado en TibiaHub; la promoción dentro del juego sigue pendiente."
+    }
+  }
+}

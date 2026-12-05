@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Directorio canónico",
+  "title": "Directorio de NPCs",
+  "subtitle": "Explora NPCs normalizados localmente, sus servicios, Missões, viajes y evidencia verificada del mapa.",
+  "seoTitle": "Directorio de NPCs de Tibia",
+  "seoDescription": "Directorio local canónico de NPCs de Tibia, comercio, Missões, viajes y evidencia del mapa.",
+  "searchLabel": "buscar NPCs",
+  "searchPlaceholder": "Nombre, alias verificado, ocupación o ubicación…",
+  "locationFilter": "Filtrar por ubicación documentada",
+  "locationPlaceholder": "Filtro de ubicación…",
+  "searchMinimum": "Escribe al menos dos caracteres para buscar.",
+  "loading": "Carregando directorio de NPCs…",
+  "error": "El directorio de NPCs no está Disponível",
+  "errorHelp": "No se pudo cargar el catálogo local. Inténtalo de nuevo.",
+  "empty": "No se encontraron NPCs",
+  "emptyHelp": "Prueba con otro nombre exacto, alias, ocupación o ubicación.",
+  "resultCount_one": "{{count}} NPC canónico",
+  "resultCount_other": "{{count}} NPCs canónicos",
+  "card": {
+    "eyebrow": "NPC",
+    "mapped": "En mapa",
+    "mapPending": "Mapa pendiente",
+    "open": "Abrir detalle",
+    "openMapFor": "Abrir a {{name}} en el mapa"
+  },
+  "count": {
+    "buys_one": "compra {{count}} objeto",
+    "buys_other": "compra {{count}} objetos",
+    "sells_one": "vende {{count}} objeto",
+    "sells_other": "vende {{count}} objetos",
+    "quests_one": "{{count}} missão",
+    "quests_other": "{{count}} Missões",
+    "destinations_one": "{{count}} destino",
+    "destinations_other": "{{count}} destinos"
+  },
+  "none": {
+    "buys": "no compra objetos",
+    "sells": "no vende objetos",
+    "quests": "sin Missões"
+  },
+  "unknown": {
+    "location": "Ubicación desconocida",
+    "buys": "compras desconocidas",
+    "sells": "ventas desconocidas",
+    "quests": "Missões desconocidas"
+  }
+}

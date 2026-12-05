@@ -1,0 +1,51 @@
+{
+  "holdTypes": {
+    "sync": "Sincronización",
+    "manual": "Manual"
+  },
+  "common": {
+    "unknown": "Desconocido"
+  },
+  "screen": {
+    "title": "Mantenimiento programado",
+    "defaultMessage": "TibiaHub no está disponible temporalmente mientras se sincronizan los datos del juego.",
+    "started": "Inicio",
+    "expected": "Regreso estimado",
+    "noEstimate": "Sin estimación disponible",
+    "refresh": "Comprobar estado",
+    "adminAccess": "Acceso de administrador",
+    "status": "Estado del servicio: {{status}}"
+  },
+  "admin": {
+    "title": "Control de mantenimiento",
+    "subtitle": "Bloqueos duraderos manuales y asociados a sincronización."
+  },
+  "defaultPublic": "TibiaHub está sincronizando temporalmente los datos del juego. Inténtalo de nuevo pronto.",
+  "refresh": "Actualizar",
+  "effective": "Estado efectivo de mantenimiento",
+  "onlineHelp": "No hay bloqueos de mantenimiento activos.",
+  "active": "Mantenimiento activo",
+  "online": "En línea",
+  "manualTitle": "Bloqueo manual de mantenimiento",
+  "reason": "Motivo de auditoría",
+  "publicMessage": "Mensaje público",
+  "plannedEnd": "Fin previsto opcional",
+  "enable": "Activar mantenimiento manual",
+  "disable": "Desactivar mantenimiento manual",
+  "enableConfirm": "¿Activar un bloqueo manual? Permanecerá activo hasta que un administrador lo desactive explícitamente.",
+  "disableConfirm": "¿Desactivar todos los bloqueos manuales activos? Los bloqueos de sincronización seguirán activos.",
+  "enabled": "Mantenimiento manual activado.",
+  "disabled": "Mantenimiento manual desactivado.",
+  "holds": "Bloqueos activos",
+  "noHolds": "No hay bloqueos activos.",
+  "release": "Liberar bloqueo",
+  "releaseConfirm": "¿Liberar este bloqueo de mantenimiento?",
+  "released": "Bloqueo de mantenimiento liberado.",
+  "dataTitle": "Herramientas de retiro de datos",
+  "dataHelp": "Abre el flujo separado y auditado de archivo y eliminación.",
+  "openData": "Abrir herramientas de datos",
+  "errors": {
+    "load": "No se pudo cargar el estado de mantenimiento.",
+    "action": "No se pudo completar la acción de mantenimiento."
+  }
+}

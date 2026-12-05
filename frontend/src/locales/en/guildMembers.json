@@ -1,0 +1,42 @@
+{
+  "title": "Guild members",
+  "subtitle": "{{guild}} roster and current member context.",
+  "loading": "Loading guild members…",
+  "refresh": "Refresh roster",
+  "search": "Search members",
+  "searchPlaceholder": "Search character, vocation, or rank",
+  "error": "Guild roster unavailable",
+  "errorHelp": "The saved roster could not be loaded.",
+  "empty": "No members available",
+  "emptyHelp": "Members will appear after the guild roster is synchronized.",
+  "noMatches": "No members match",
+  "noMatchesHelp": "Change the search terms or sorting.",
+  "sources": {
+    "live": "Live roster",
+    "snapshot": "Saved snapshot"
+  },
+  "sort": {
+    "level": "Highest level",
+    "name": "Character name"
+  },
+  "fields": {
+    "character": "Character",
+    "level": "Level",
+    "vocation": "Vocation",
+    "rank": "Rank",
+    "lastLogin": "Last login"
+  },
+  "values": {
+    "member": "Member"
+  },
+  "levelValue": "Level {{level}}",
+  "detail": {
+    "title": "Member detail",
+    "close": "Close member detail",
+    "role": "Role",
+    "world": "World",
+    "snapshot": "Snapshot",
+    "username": "TibiaHub username",
+    "openProfile": "Open public profile"
+  }
+}

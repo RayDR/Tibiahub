@@ -1,0 +1,135 @@
+{
+  "categories": {
+    "all": "Todas",
+    "overview": "Vista general",
+    "browse": "Explorar",
+    "show": "Mostrar categorías",
+    "hide": "Ocultar categorías"
+  },
+  "helpers": {
+    "bosses": "Busca y explora encuentros de bosses."
+  },
+  "sort": {
+    "name": "Ordenar por nombre",
+    "experience": "Ordenar por experiencia",
+    "hitpoints": "Ordenar por vida",
+    "difficulty": "Ordenar por dificultad",
+    "ascending": "Ascendente",
+    "descending": "Descendente"
+  },
+  "filters": {
+    "clearSearch": "Limpiar búsqueda",
+    "clearCategory": "Limpiar categoría",
+    "categoryLabel": "Categoría: {{category}}",
+    "selectedResult": "Resultado seleccionado: {{value}}",
+    "clearSelectedResult": "Quitar resultado seleccionado",
+    "resultCount": "{{count}} resultados"
+  },
+  "cards": {
+    "recent": "Búsquedas recientes",
+    "yourRecent": "Continúa donde lo dejaste",
+    "mostVisited": "Más visitados por ti",
+    "visits": "{{count}} visitas",
+    "topGlobal": "Top 5 más buscados (global)",
+    "recentSearch": "Búsqueda reciente",
+    "searchWithQuery": "Búsqueda: {{query}}",
+    "experience": "{{value}} EXP",
+    "creature": "Criatura",
+    "boss": "Boss",
+    "quest": "Quest",
+    "npc": "NPC",
+    "huntZone": "Zona de caza",
+    "drops": "{{count}} drops"
+  },
+  "items": {
+    "creaturesMatched": "{{count}} criaturas encontradas",
+    "chance": "Probabilidad",
+    "rarity": "Rareza",
+    "zones": "Zonas",
+    "source": "Fuente",
+    "sourcePage": "Página fuente"
+  },
+  "quests": {
+    "group": "Grupo",
+    "levelRange": "Lvl {{min}} - {{max}}",
+    "noDetails": "Detalles aún no disponibles.",
+    "npc": "NPC",
+    "location": "Ubicación",
+    "openDetail": "Abrir detalle de quest"
+  },
+  "zones": {
+    "mapPreviewUnavailable": "Vista previa del mapa no disponible",
+    "usingPlaceholder": "Usando placeholder local",
+    "level": "Nivel {{level}}+",
+    "rawExp": "EXP base",
+    "profit": "Ganancia",
+    "suggested": "Sugerido",
+    "danger": "Peligro",
+    "notRecorded": "Sin registrar",
+    "needsAnalysis": "Requiere análisis de spawns",
+    "comparePlanner": "Comparar en el Planner"
+  },
+  "npcs": {
+    "searchPlaceholder": "Buscar NPCs por nombre, ocupación o ubicación conocida…",
+    "locationFilter": "Filtrar NPCs por ubicación documentada",
+    "locationPlaceholder": "Ubicación documentada…",
+    "locationHelp": "Opcionalmente limita esta lista acotada de NPCs por su ubicación documentada."
+  },
+  "states": {
+    "errorTitle": "Algo salió mal",
+    "errorSubtitle": "Inténtalo de nuevo en un momento.",
+    "bossErrorTitle": "Falló la búsqueda de bosses",
+    "bossErrorSubtitle": "No se pudieron cargar los bosses ahora. Inténtalo de nuevo en un momento.",
+    "creatureEmptyTitle": "No se encontraron criaturas.",
+    "creatureEmptySubtitle": "Prueba otra búsqueda o categoría.",
+    "bossEmptyTitle": "No se encontraron bosses.",
+    "bossEmptySubtitle": "Prueba otro nombre de boss o limpia la búsqueda.",
+    "npcErrorTitle": "No se pudieron cargar los NPCs",
+    "npcErrorSubtitle": "El directorio local de NPCs no está disponible temporalmente. Inténtalo de nuevo en un momento.",
+    "npcEmptyTitle": "No se encontraron NPCs.",
+    "npcEmptySubtitle": "Prueba otro nombre, ocupación o ubicación documentada.",
+    "unknown": "Desconocido",
+    "unknownRegion": "Región desconocida",
+    "notAvailable": "No disponible"
+  },
+  "actions": {
+    "loadMore": "Cargar más"
+  },
+  "discovery": {
+    "label": "Descubrimiento de Cyclopedia",
+    "mostPopularCreatures": "Criaturas más populares",
+    "popularBosses": "Bosses populares",
+    "popularHunts": "Cacerías populares",
+    "popularLoot": "Loot popular",
+    "trendingLoot": "Loot reciente y en tendencia",
+    "recentQuests": "Quests recientes",
+    "questLibrary": "Biblioteca de quests",
+    "allTimePopular": "Populares de siempre",
+    "forYou": "Continúa tu aventura",
+    "libraryPicks": "Selección de la biblioteca",
+    "questTrends": "Tendencias y conocimiento reciente",
+    "boostedCreature": "Criatura potenciada",
+    "boostedBoss": "Boss potenciado",
+    "latestKnowledge": "Conocimiento reciente",
+    "trending": "Tendencias",
+    "searches": "{{count}} búsquedas",
+    "empty": "Las entradas de conocimiento aparecerán aquí cuando estén disponibles.",
+    "types": {
+      "creature": "Criatura",
+      "boss": "Boss",
+      "item": "Objeto",
+      "quest": "Quest",
+      "npc": "NPC",
+      "location": "Ubicación",
+      "town": "Ciudad",
+      "area": "Área",
+      "access": "Acceso",
+      "mission": "Misión",
+      "hunt_zone": "Zona de caza",
+      "route": "Ruta"
+    },
+    "boostedState": {
+      "awaiting_official_sync": "La criatura potenciada oficial de hoy aún no está disponible."
+    }
+  }
+}

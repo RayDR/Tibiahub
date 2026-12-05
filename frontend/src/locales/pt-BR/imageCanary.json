@@ -1,0 +1,7 @@
+{
+  "passed": "La prueba canaria de producción tuvo éxito. Se permite un reintento dirigido solo de imágenes cuando la operación esté parcialmente completada.",
+  "run": "Ejecutar canario de 30 imágenes",
+  "success": "Canario de imágenes correcto: {{succeeded}}/{{total}}.",
+  "failure": "Falló el canario de imágenes: {{failed}}/{{total}} fallos.",
+  "error": "El canario de imágenes no pudo completarse de forma segura."
+}

@@ -1,0 +1,124 @@
+{
+  "eyebrow": "Guild coordination",
+  "title": "Guild Hunt Planner",
+  "subtitle": "Build balanced parties, coordinate times, and keep attendance in one guild workspace.",
+  "loading": "Loading guild hunts…",
+  "views": {
+    "upcoming": "Upcoming",
+    "week": "Week",
+    "month": "Month"
+  },
+  "calendar": {
+    "label": "Hunt calendar view",
+    "previous": "Previous period",
+    "next": "Next period"
+  },
+  "actions": {
+    "create": "Create hunt",
+    "edit": "Edit",
+    "join": "Join",
+    "leave": "Leave",
+    "start": "Start hunt",
+    "finish": "Finish hunt",
+    "cancel": "Cancel"
+  },
+  "status": {
+    "scheduled": "Scheduled",
+    "in_progress": "In progress",
+    "finished": "Finished",
+    "cancelled": "Cancelled"
+  },
+  "attendance": {
+    "registered": "Registered",
+    "attended": "Attended",
+    "absent": "Absent",
+    "left": "Left"
+  },
+  "zone": {
+    "title": "Hunting Zone",
+    "help": "Enrich this schedule with current TibiaHub Knowledge, or keep a fully manual hunt.",
+    "modeLabel": "Hunt location type",
+    "modes": {
+      "canonical": "TibiaHub zone",
+      "custom": "Custom hunt"
+    },
+    "customHelp": "Location and target stay as your guild entered them. No canonical zone will be inferred from this text.",
+    "searchLabel": "Search canonical zones",
+    "searchPlaceholder": "Search by Hunting Zone name or region…",
+    "searching": "Searching canonical Hunting Zones…",
+    "searchFailed": "Canonical zones could not be loaded. Your form values are unchanged.",
+    "resultCount": "{{count}} canonical zones available in this result",
+    "canonicalBadge": "Canonical zone",
+    "locationUnknown": "Location not documented",
+    "level": "Lvl {{level}}+",
+    "clear": "Clear selected Hunting Zone",
+    "creatures": "Creatures",
+    "creatureCount": "{{count}} known",
+    "boss": "Boss",
+    "viewAllCreatures": "View all {{count}} creatures",
+    "accessRequired": "Access required",
+    "accessUnresolved": "An access requirement is known, but its Quest identity is not resolved yet.",
+    "accessUnknown": "Access requirement unknown",
+    "details": "Zone details",
+    "viewMap": "View on map",
+    "noGeometry": "Exact map position not yet resolved",
+    "noGeometryShort": "Map pending",
+    "mapPreview": "Map preview for {{name}}",
+    "notCurrent": "This Hunting Zone is no longer current. Choose another zone or switch to a custom hunt before saving.",
+    "notCurrentShort": "No longer current"
+  },
+  "card": {
+    "level": "Recommended level",
+    "party": "Party",
+    "vocations": "Vocations",
+    "attendance": "Attendance",
+    "any": "Any",
+    "required": "Required roles"
+  },
+  "participants": {
+    "title": "Party and attendance",
+    "empty": "No members have joined yet.",
+    "attended": "Mark attended",
+    "absent": "Mark absent"
+  },
+  "form": {
+    "createTitle": "Create guild hunt",
+    "editTitle": "Edit guild hunt",
+    "discordFuture": "Discord and voice fields are stored as planning metadata only; synchronization is intentionally disabled."
+  },
+  "fields": {
+    "scheduled_at": "Date and time",
+    "server_name": "Server",
+    "location": "Location",
+    "target": "Target",
+    "recommended_level": "Recommended level",
+    "recommended_vocations": "Recommended vocations",
+    "maximum_participants": "Maximum participants",
+    "required_roles": "Required vocation slots",
+    "description": "Description",
+    "discord_channel": "Discord channel (future)",
+    "voice_channel": "Voice channel (future)"
+  },
+  "empty": {
+    "title": "No hunts in this view",
+    "help": "Choose another calendar period or create the next guild hunt."
+  },
+  "error": {
+    "title": "Guild hunts are unavailable"
+  },
+  "confirm": {
+    "cancelTitle": "Cancel guild hunt",
+    "cancelHelp": "Cancel {{target}} for every registered member. This keeps the hunt in history.",
+    "cancelReason": "Cancellation reason"
+  },
+  "feedback": {
+    "created": "Guild hunt created.",
+    "updated": "Guild hunt updated.",
+    "join": "You joined the hunt.",
+    "leave": "You left the hunt.",
+    "start": "Hunt started.",
+    "finish": "Hunt finished.",
+    "cancel": "Hunt cancelled.",
+    "error": "The hunt could not be updated."
+  }
+}

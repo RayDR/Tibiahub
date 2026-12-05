@@ -1,0 +1,42 @@
+{
+  "title": "Resumen del sistema",
+  "subtitle": "Estado local de la plataforma, señales de atención y totales operativos.",
+  "loading": "Carregando resumen del sistema…",
+  "error": "Resumen no Disponível",
+  "errorHelp": "No se pudo cargar ningún resumen operativo.",
+  "partialError": "Algunos resúmenes operativos no están Disponívels; se muestran los resultados locales Disponívels.",
+  "status": {
+    "api": "API de Tibia",
+    "latency": "{{value}} ms",
+    "noMessage": "Sin mensaje de estado",
+    "dataVersion": "Versión de datos",
+    "dataVersionHelp": "Última versión de Sincronização externa completada."
+  },
+  "values": {
+    "online": "En línea",
+    "offline": "Desconectada",
+    "degraded": "Degradada"
+  },
+  "attention": {
+    "title": "Estado de atención",
+    "required": "Revisión necesaria",
+    "clear": "Sin alertas inmediatas",
+    "help": "Abre el espacio operativo relacionado para ver detalles."
+  },
+  "sections": {
+    "cyclopedia": "Cyclopedia",
+    "content": "Contenido",
+    "users": "Usuários"
+  },
+  "metrics": {
+    "totalCreatures": "criaturas totales",
+    "visible": "Visibles",
+    "hidden": "Ocultas",
+    "quests": "Missões",
+    "zones": "Zonas de caza",
+    "totalUsers": "Usuários totales",
+    "active": "Ativos",
+    "inactive": "InAtivos",
+    "admins": "Administradores"
+  }
+}

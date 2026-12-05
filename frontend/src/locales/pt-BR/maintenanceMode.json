@@ -1,0 +1,51 @@
+{
+  "holdTypes": {
+    "sync": "Sincronização",
+    "manual": "Manual"
+  },
+  "common": {
+    "unknown": "Desconocido"
+  },
+  "screen": {
+    "title": "Mantenimiento programado",
+    "defaultMessage": "TibiaHub no está Disponível temporalmente mientras se sincronizan los datos del juego.",
+    "started": "Inicio",
+    "expected": "Regreso estimado",
+    "noEstimate": "Sin estimación Disponível",
+    "refresh": "Comprobar estado",
+    "adminAccess": "Acceso de administrador",
+    "status": "Estado del servicio: {{status}}"
+  },
+  "admin": {
+    "title": "Control de mantenimiento",
+    "subtitle": "Bloqueos duraderos manuales y asociados a Sincronização."
+  },
+  "defaultPublic": "TibiaHub está sincronizando temporalmente los datos del juego. Inténtalo de nuevo pronto.",
+  "refresh": "Atualizar",
+  "effective": "Estado efectivo de mantenimiento",
+  "onlineHelp": "Não há bloqueos de mantenimiento Ativos.",
+  "active": "Mantenimiento Ativo",
+  "online": "En línea",
+  "manualTitle": "Bloqueo manual de mantenimiento",
+  "reason": "Motivo de auditoría",
+  "publicMessage": "Mensaje público",
+  "plannedEnd": "Fin previsto opcional",
+  "enable": "Activar mantenimiento manual",
+  "disable": "Desactivar mantenimiento manual",
+  "enableConfirm": "Activar un bloqueo manual? Permanecerá Ativo hasta que un administrador lo desactive explícitamente.",
+  "disableConfirm": "Desactivar todos los bloqueos manuales Ativos? Los bloqueos de Sincronização seguirán Ativos.",
+  "enabled": "Mantenimiento manual activado.",
+  "disabled": "Mantenimiento manual desactivado.",
+  "holds": "Bloqueos Ativos",
+  "noHolds": "Não há bloqueos Ativos.",
+  "release": "Liberar bloqueo",
+  "releaseConfirm": "Liberar este bloqueo de mantenimiento?",
+  "released": "Bloqueo de mantenimiento liberado.",
+  "dataTitle": "Herramientas de retiro de datos",
+  "dataHelp": "Abre el flujo separado y auditado de archivo y eliminación.",
+  "openData": "Abrir herramientas de datos",
+  "errors": {
+    "load": "No se pudo cargar el estado de mantenimiento.",
+    "action": "No se pudo completar la Ação de mantenimiento."
+  }
+}

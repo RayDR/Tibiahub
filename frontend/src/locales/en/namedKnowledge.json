@@ -1,0 +1,26 @@
+{
+  "loading": "Loading local knowledge details",
+  "npcUnavailable": "NPC detail unavailable",
+  "locationUnavailable": "Location detail unavailable",
+  "notFound": "This local record was not found.",
+  "back": "Go back",
+  "noDescription": "No local description is available yet.",
+  "types": {
+    "npc": "NPC",
+    "location": "Location",
+    "area": "Area",
+    "town": "Town"
+  },
+  "occupation": "Occupation",
+  "sex": "Sex",
+  "location": "Location",
+  "region": "Region",
+  "minimumLevel": "Minimum level",
+  "premium": "Premium",
+  "yes": "Yes",
+  "no": "No",
+  "access": "Access",
+  "relationships": "Related local knowledge",
+  "updated": "Local data updated {{date}}",
+  "source": "Open source page"
+}

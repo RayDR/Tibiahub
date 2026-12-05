@@ -1,0 +1,66 @@
+{
+  "newConversation": "Nueva conversación",
+  "conversation": "Conversación con Guide Thaisano",
+  "starters": {
+    "hunt": "¿Dónde puedo cazar Werewolves?",
+    "item": "¿Cómo puedo conseguir Ice Flower Seeds?",
+    "quest": "¿Qué necesito para comenzar The Inquisition Quest?",
+    "zone": "¿Cómo llego a Roshamuul?"
+  },
+  "loading": "Buscando una respuesta confiable…",
+  "inputLabel": "Pregunta a Guide Thaisano",
+  "placeholder": "Pregunta por tu próximo objetivo…",
+  "send": "Preguntar",
+  "close": "Cerrar",
+  "unknown": "Desconocido",
+  "completion": "Pulsa Tab para completar: {{suggestion}}",
+  "prerequisites": "Requisitos",
+  "errors": {
+    "assistant_disabled": "La guía no está disponible actualmente.",
+    "assistant_not_configured": "La guía no está disponible actualmente.",
+    "assistant_rate_limited": "Demasiadas preguntas. Espera un momento e inténtalo de nuevo.",
+    "assistant_timeout": "La respuesta tardó demasiado. Inténtalo de nuevo.",
+    "assistant_provider_unavailable": "La guía no está disponible temporalmente.",
+    "assistant_grounding_rejected": "No pude responder con suficiente certeza.",
+    "assistant_message_too_long": "La pregunta es demasiado larga.",
+    "assistant_history_too_long": "La conversación es demasiado larga. Inicia una nueva.",
+    "unavailable": "La guía no está disponible temporalmente."
+  },
+  "entity": {
+    "inspect": "Ver {{name}}",
+    "cards": "Entidades de Tibia relacionadas",
+    "noCompactDetails": "No hay más detalles compactos disponibles.",
+    "openFull": "Abrir detalles completos",
+    "types": {
+      "creature": "Criatura",
+      "boss": "Boss",
+      "item": "Objeto",
+      "npc": "NPC",
+      "quest": "Quest",
+      "location": "Ubicación",
+      "area": "Área",
+      "town": "Ciudad",
+      "hunt_zone": "Zona de caza"
+    },
+    "metadata": {
+      "hitpoints": "HP",
+      "experience": "EXP",
+      "difficulty": "Dificultad",
+      "city": "Ciudad",
+      "min_level": "Nivel mín.",
+      "item_type": "Tipo",
+      "category": "Categoría",
+      "level": "Nivel",
+      "occupation": "Ocupación",
+      "location": "Ubicación",
+      "kind": "Clase",
+      "region": "Región",
+      "premium": "Premium"
+    }
+  },
+  "route": {
+    "endpoints": "{{start}} → {{end}}",
+    "unresolvedStep": "Este paso de la ruta aún no está disponible.",
+    "noSteps": "Los pasos de la ruta aún no están disponibles."
+  }
+}

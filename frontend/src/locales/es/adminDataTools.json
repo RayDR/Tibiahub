@@ -1,0 +1,22 @@
+{
+  "title": "Herramientas de datos",
+  "subtitle": "Monitoreo de API, trabajos duraderos de sincronización y operaciones de Conocimiento en un solo lugar.",
+  "tabs": {
+    "monitor": "Monitor de API",
+    "monitorHelp": "Comprobaciones de estado de API externas",
+    "sync": "Sincronización completa",
+    "syncHelp": "Ejecuta y revisa trabajos duraderos de sincronización"
+  },
+  "monitor": {
+    "loading": "Comprobando API externas…",
+    "error": "Monitor de API no disponible",
+    "errorHelp": "No se recibió ningún resultado de estado.",
+    "degraded": "No se pudo actualizar el estado de las API",
+    "degradedHelp": "La última comprobación correcta sigue visible.",
+    "apiCount": "{{value}} API",
+    "onlineCount": "{{value}} en línea",
+    "checked": "Comprobado a las {{time}}",
+    "showResponse": "Mostrar respuesta completa",
+    "hideResponse": "Ocultar respuesta completa"
+  }
+}
