@@ -1,0 +1,16 @@
+{
+  "title": "Map",
+  "help": "Positions, related areas, route previews, and nearby exploration.",
+  "preview": "Tibia map context",
+  "previewHelp": "Available coordinates and route steps are shown here.",
+  "nearby": "Nearby locations",
+  "noNearby": "No nearby entities are linked at this coordinate yet.",
+  "distance": "{{distance}} tiles",
+  "unavailable": "Map data unavailable",
+  "placeholder": "Coordinates, regions, and routes will appear here when available.",
+  "coordinates": "Tibia coordinates: {{x}}, {{y}}, floor {{z}}",
+  "bounds": "Bounds: {{min_x}}, {{min_y}} to {{max_x}}, {{max_y}}",
+  "unresolved": "Awaiting exact spatial resolution",
+  "routeEndpoints": "{{start}} → {{end}}",
+  "routeMapAlt": "{{route}} map {{index}}"
+}

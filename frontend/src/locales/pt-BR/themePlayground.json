@@ -1,0 +1,103 @@
+{
+  "title": "Laboratorio de Temas",
+  "subtitle": "Revisa componentes semánticos, contraste, movimiento, densidad y capas de superposición en todos los temas compatibles.",
+  "reset": "Restablecer apariencia",
+  "gallery": "Galería de temas",
+  "galleryHelp": "Cada vista previa está aislada con su propio conjunto completo de tokens.",
+  "selected": "Tema Selecionedo",
+  "tabs": {
+    "components": "Componentes",
+    "states": "Estados",
+    "data": "Datos",
+    "workspace": "Espacio de trabajo"
+  },
+  "components": {
+    "actions": "Botones e insignias",
+    "forms": "Formularios",
+    "overlays": "Menús y diálogos",
+    "motion": "Vista previa de movimiento"
+  },
+  "actions": {
+    "primary": "Primario",
+    "secondary": "Secundario",
+    "ghost": "Sutil",
+    "danger": "Peligro",
+    "disabled": "desativad$1"
+  },
+  "tones": {
+    "neutral": "Neutral",
+    "primary": "Primario",
+    "success": "Éxito",
+    "warning": "Advertencia",
+    "danger": "Peligro",
+    "info": "Informação"
+  },
+  "forms": {
+    "name": "Nombre",
+    "help": "El foco, placeholder y estados desativad$1s usan tokens semánticos.",
+    "placeholder": "Ingresa un nombre",
+    "category": "Categoría",
+    "creature": "criatura",
+    "quest": "Missão",
+    "notes": "Notas",
+    "notesPlaceholder": "Agrega una nota opcional"
+  },
+  "dropdown": {
+    "open": "Alternar menú",
+    "closed": "Abre el menú para revisar su elevación y nivel de capa.",
+    "profile": "Perfil",
+    "settings": "Configuração",
+    "signOut": "Cerrar Sessão"
+  },
+  "dialog": {
+    "open": "Abrir diálogo",
+    "title": "Diálogo adaptable al tema",
+    "description": "Este diálogo se muestra en un portal por encima de la navegación y los menús.",
+    "close": "Cerrar diálogo"
+  },
+  "motion": {
+    "play": "Repetir vista previa",
+    "description": "Preferencia actual de movimiento: {{mode}}. La reducción de movimiento del sistema operativo siempre tiene prioridad."
+  },
+  "alerts": {
+    "success": "La operación se completó correctamente.",
+    "warning": "Revisa esta advertencia antes de continuar.",
+    "danger": "La operación no pudo completarse.",
+    "info": "Hay Informação adicional Disponível."
+  },
+  "states": {
+    "empty": "Ainda Não há contenido",
+    "emptyHelp": "Los estados vacíos permanecen legibles y útiles en todos los temas.",
+    "loading": "Carregando datos locales"
+  },
+  "table": {
+    "component": "Componente",
+    "state": "Estado",
+    "token": "Token principal",
+    "button": "Botón",
+    "dialog": "Diálogo",
+    "disabled": "Control desativad$1",
+    "ready": "Listo",
+    "layered": "En capas",
+    "visible": "Visible"
+  },
+  "workspace": {
+    "headings": "Jerarquía de títulos del espacio",
+    "shellHeading": "↑ WorkspaceHeader (h1, nivel del shell — no se muestra aquí)",
+    "sectionTitle": "Título de sección (h2)",
+    "sectionHelp": "WorkspaceContentHeader genera un h2 dentro de las páginas del espacio de trabajo.",
+    "action": "Ação",
+    "subSection": "Título de subsección (h3)",
+    "subSectionHelp": "Usa h3 para secciones dentro del título de contenido de la página.",
+    "dataRegion": "Región de datos acotada",
+    "dataRegionHelp": "La región de datos tiene desplazamiento interno y mantiene visibles los encabezados.",
+    "character": "Personagem {{number}}",
+    "errorStates": "Estados del espacio",
+    "errorTitle": "Espacio no Disponível",
+    "errorDesc": "La solicitud inicial no devolvió resultados.",
+    "degradedTitle": "No se pudo Atualizar el espacio",
+    "degradedDesc": "El último contenido correcto sigue visible.",
+    "structuredDialog": "Diálogo estructurado",
+    "dialogHelp": "Aquí se muestran DialogHeader, DialogBody y DialogFooter. El encabezado y el pie permanecen visibles mientras el cuerpo se desplaza."
+  }
+}

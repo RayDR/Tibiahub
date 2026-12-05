@@ -1,0 +1,18 @@
+{
+  "viewMore": "View more",
+  "retryMore": "Retry loading more",
+  "emptyHelp": "Check back later for new announcements.",
+  "titlePlaceholder": "Enter the announcement title…",
+  "contentPlaceholder": "Enter the announcement content…",
+  "created": "Announcement created successfully.",
+  "deleted": "Announcement deleted successfully.",
+  "confirmDelete": "Delete “{{title}}”? This removes it from the active Guild feed.",
+  "errors": {
+    "initial": "Unable to load announcements",
+    "initialHelp": "The announcement service did not return a result. Try the request again.",
+    "more": "Unable to load more announcements",
+    "moreHelp": "The announcements already shown are still available.",
+    "create": "The announcement could not be created. Your entries remain available.",
+    "delete": "The announcement could not be deleted."
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "title": "Perfil",
+  "subtitle": "Administra la identidad de tu Conta y revisa el contexto de Tibia vinculado.",
+  "actions": {
+    "edit": "Editar perfil",
+    "save": "Salvar cambios",
+    "cancel": "Cancelar"
+  },
+  "states": {
+    "loading": "Carregando perfil…",
+    "error": "Perfil no Disponível",
+    "errorHelp": "Tu perfil no pudo cargarse de forma segura."
+  },
+  "messages": {
+    "loadError": "No se pudo cargar el perfil.",
+    "passwordMismatch": "La nueva Senha y su confirmación no coinciden.",
+    "currentRequired": "La Senha actual es obligatoria para establecer una nueva.",
+    "passwordPolicy": "La Senha debe tener entre 8 y 128 caracteres e incluir al menos una letra y un número. Se permiten espacios y Simmbolos.",
+    "saved": "Perfil Atualizado correctamente.",
+    "saveError": "No se pudo Atualizar el perfil."
+  },
+  "account": {
+    "title": "Informação de la Conta",
+    "editing": "Actualiza los campos editables de la Conta.",
+    "readOnly": "Revisa los campos o elige Editar perfil."
+  },
+  "fields": {
+    "avatarAlt": "Avatar del perfil",
+    "displayName": "Nombre visible",
+    "title": "Título o biografía breve",
+    "email": "Correo electrónico",
+    "avatar": "URL del avatar",
+    "username": "Usuário",
+    "usernameHelp": "El nombre de Usuário no se puede cambiar.",
+    "character": "Personagem de Tibia",
+    "characterHelp": "Contacta a un administrador para cambiar el Personagem vinculado.",
+    "vocation": "Vocación",
+    "guild": "Guild",
+    "rank": "Rango de Guild",
+    "world": "Mundo",
+    "residence": "Residencia",
+    "status": "Estado de Tibia",
+    "achievementPoints": "Puntos de logros",
+    "memberSince": "Miembro desde"
+  },
+  "placeholders": {
+    "displayName": "Cómo te ven otros miembros",
+    "title": "Rol de Guild o biografía breve",
+    "email": "tu@ejemplo.com",
+    "avatar": "https://…/avatar.png"
+  },
+  "values": {
+    "notSet": "Sin configurar",
+    "noTitle": "Sin título de perfil",
+    "unknown": "Desconocido",
+    "vocationLevel": "{{vocation}} · nivel {{level}}"
+  },
+  "tibia": {
+    "title": "Contexto de Tibia vinculado"
+  },
+  "emailVerification": {
+    "verified": "Verificado",
+    "pending": "Verificación pendiente",
+    "send": "Enviar verificación",
+    "queued": "Si se necesita verificación, se enviarán instrucciones.",
+    "error": "No se pudieron solicitar las instrucciones."
+  },
+  "ownership": {
+    "title": "Propiedad del Personagem",
+    "help": "Crea un desafío de un solo uso, publícalo en el comentario público del Personagem y solicita la verificación.",
+    "commentInstruction": "Copia este desafío exacto en el comentario público antes de verificar:",
+    "characterPlaceholder": "Nombre exacto del Personagem",
+    "create": "Crear desafío",
+    "verify": "Comprobar comentario",
+    "approve": "Aprobar transferencia",
+    "dispute": "Disputar",
+    "disputeReason": "El propietario actual disputa esta transferencia.",
+    "updated": "Solicitud de propiedad Atualizada.",
+    "error": "No se pudo Atualizar la solicitud.",
+    "status": {
+      "pending": "Esperando comentario",
+      "queued": "En cola",
+      "processing": "Comprobando",
+      "verified": "Verificado",
+      "transfer_pending": "Aprobación de transferencia pendiente",
+      "disputed": "En disputa",
+      "failed": "Fallida",
+      "expired": "Vencida",
+      "rejected": "Rechazada"
+    },
+    "failure": {
+      "challenge_not_visible": "El comentario público actual no contiene el desafío.",
+      "character_not_found": "No se encontró el Personagem.",
+      "provider_unavailable": "TibiaData no está Disponível temporalmente.",
+      "challenge_expired": "El desafío venció.",
+      "worker_interrupted": "La verificación no pudo finalizar después del límite de reintentos."
+    }
+  },
+  "password": {
+    "title": "Cambiar Senha",
+    "help": "Deja estos campos vacíos para conservar la Senha actual.",
+    "policy": "Entre 8 y 128 caracteres con al menos una letra y un número. Se permiten espacios y Simmbolos.",
+    "current": "Senha actual",
+    "new": "Nueva Senha",
+    "confirm": "Confirmar nueva Senha"
+  }
+}

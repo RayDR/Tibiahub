@@ -1,0 +1,152 @@
+{
+  "navigation": "Trabajos de conocimiento",
+  "title": "Operaciones de conocimiento",
+  "subtitle": "Supervisa trabajos duraderos de proveedores, reservas de ejecución, reintentos y salud sin exponer documentos sin procesar.",
+  "actions": {
+    "retryLoad": "ReTentar",
+    "refresh": "Atualizar",
+    "enqueue": "Encolar trabajo",
+    "details": "Ver intentos",
+    "retry": "ReTentar",
+    "cancel": "Cancelar",
+    "close": "Cerrar"
+  },
+  "status": {
+    "healthy": "Saludable",
+    "degraded": "Degradado",
+    "unavailable": "No Disponível",
+    "disabled": "desativad$1",
+    "unknown": "Desconocido",
+    "pending": "Pendiente",
+    "claimed": "Asignado",
+    "running": "En ejecución",
+    "retrying": "Reintentando",
+    "succeeded": "Completado",
+    "partially_succeeded": "Completado parcialmente",
+    "failed": "Fallido",
+    "cancelled": "Cancelado",
+    "idle": "InAtivo",
+    "stopping": "Deteniéndose",
+    "offline": "Desconectado",
+    "error": "Erro",
+    "lease_expired": "Reserva vencida"
+  },
+  "providers": {
+    "title": "Proveedores",
+    "failures": "{{count}} fallos consecutivos",
+    "entities": "Tipos de entidad: {{value}}",
+    "jobTypes": "Trabajos compatibles: {{value}}",
+    "freshness": "Última Sincronização correcta: {{value}}",
+    "neverSynced": "Ainda Não há sincronizaciones correctas"
+  },
+  "bootstrap": {
+    "title": "Carga canónica de TibiaWiki",
+    "help": "Habilita el proveedor registrado y encola seis catálogos reanudables. Sus trabajos derivados cargan criaturas y bosses, objetos, Missões y etapas, accesos, NPC, ciudades, áreas, ubicaciones y rutas documentadas sin coincidencias difusas.",
+    "confirmation": "Confirmación de carga",
+    "phrase": "Escribe ENABLE TIBIAWIKI FULL SYNC",
+    "action": "ativar e iniciar Sincronização"
+  },
+  "workers": {
+    "title": "Señal del proceso",
+    "empty": "Ningún proceso de conocimiento se ha registrado. El proceso de producción sigue desativad$1 hasta su activación explícita.",
+    "lastSeen": "Última señal: {{value}}"
+  },
+  "enqueue": {
+    "title": "Encolado controlado",
+    "help": "Solo se aceptan proveedores, tipos de entidad y trabajos registrados por un adaptador.",
+    "disabled": "Ningún proveedor ativad$1 ofrece un adaptador manual. No se iniciará una Sincronização de producción automáticamente.",
+    "catalogWarning": "Esto encola una página limitada del catálogo y sus trabajos de detalle vinculados. Nunca se inicia automáticamente."
+  },
+  "fields": {
+    "provider": "Proveedor",
+    "entityType": "Tipo de entidad",
+    "jobType": "Tipo de trabajo",
+    "canonicalName": "Nombre canónico",
+    "languageNeutralId": "ID neutral al idioma",
+    "externalId": "ID externo estable",
+    "creatureName": "Nombre oficial de la criatura",
+    "itemName": "Nombre oficial del objeto",
+    "questName": "Nombre oficial de la Missão",
+    "npcName": "Nombre oficial del NPC",
+    "locationName": "Nombre oficial de la ubicación",
+    "batchLimit": "Límite del lote de catálogo (1–50)"
+  },
+  "messages": {
+    "enqueued": "Trabajo de conocimiento encolado.",
+    "alreadyActive": "Ya existe un trabajo Ativo idéntico.",
+    "retry": "Trabajo programado para reintento.",
+    "cancel": "Trabajo de conocimiento cancelado.",
+    "bootstrap": "TibiaWiki está ativad$1; se encolaron {{count}} catálogos raíz."
+  },
+  "errors": {
+    "providers": "La salud de proveedores no está Disponível.",
+    "workers": "La señal del worker no está Disponível.",
+    "jobs": "Los trabajos de conocimiento no están Disponívels.",
+    "enqueue": "No se pudo encolar el trabajo de forma segura.",
+    "retry": "No se pudo reTentar el trabajo.",
+    "cancel": "No se pudo cancelar el trabajo.",
+    "details": "Los detalles de intentos no están Disponívels.",
+    "bootstrap": "No se pudo ativar o cargar TibiaWiki de forma segura."
+  },
+  "confirm": {
+    "retry": "ReTentar este trabajo fallido?",
+    "cancel": "Cancelar este trabajo Ativo?",
+    "catalog": "Encolar este lote limitado del catálogo de {{entity}} y sus trabajos de detalle?"
+  },
+  "filters": {
+    "provider": "Filtrar por proveedor",
+    "entity": "Filtrar por entidad",
+    "state": "Filtrar por estado",
+    "allProviders": "Todos los proveedores",
+    "allEntities": "Todos los tipos",
+    "allStates": "Todos los estados"
+  },
+  "jobs": {
+    "title": "Trabajos recientes",
+    "count": "{{count}} trabajos",
+    "attempts": "Intento {{current}} de {{max}}",
+    "empty": "Ningún trabajo coincide con estos filtros.",
+    "childOf": "Hijo de {{value}}"
+  },
+  "attempts": {
+    "title": "Intentos recientes",
+    "empty": "Este trabajo Ainda no tiene intentos.",
+    "number": "Intento {{value}}",
+    "worker": "Proceso: {{value}}",
+    "metrics": "Creadas {{created}} · Atualizadas {{updated}} · Sin cambios {{unchanged}} · Trabajos hijos {{children}} · Advertencias {{warnings}}",
+    "questMetrics": "Missões {{missions}} · Relaciones: {{resolved}} resueltas, {{unresolved}} sin resolver, {{ambiguous}} ambiguas"
+  },
+  "jobTypes": {
+    "reference_import": "Importación de referencia",
+    "creature_catalog": "Catálogo de criaturas",
+    "creature_detail": "Detalle de una criatura",
+    "creature_renormalize": "Renormalizar criatura almacenada",
+    "item_catalog": "Catálogo de objetos",
+    "item_detail": "Detalle de un objeto",
+    "item_renormalize": "Renormalizar objeto almacenado",
+    "quest_catalog": "Catálogo de Missões",
+    "quest_detail": "Detalle de una Missão",
+    "quest_renormalize": "Renormalizar Missão almacenada",
+    "npc_catalog": "Catálogo de NPC",
+    "npc_detail": "Detalle de un NPC",
+    "npc_renormalize": "Renormalizar NPC almacenado",
+    "location_catalog": "Catálogo de ubicaciones",
+    "location_detail": "Detalle de una ubicación",
+    "location_renormalize": "Renormalizar ubicación almacenada",
+    "route_catalog": "Catálogo de rutas",
+    "route_detail": "Detalle de una ruta",
+    "route_renormalize": "Renormalizar ruta almacenada"
+  },
+  "entities": {
+    "creature": "criaturas",
+    "item": "objetos",
+    "quest": "Missões",
+    "npc": "NPC",
+    "location": "ubicaciones",
+    "route": "rutas"
+  },
+  "common": {
+    "none": "Ninguno",
+    "providerWide": "Todo el proveedor"
+  }
+}

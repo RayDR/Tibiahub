@@ -1,0 +1,51 @@
+{
+  "title": "Bestiary management",
+  "subtitle": "Creature data and image fields. Search and paginate below.",
+  "searchPlaceholder": "Search creature…",
+  "searchAria": "Search creatures",
+  "perPageAria": "Creatures per page",
+  "range": "{{start}}–{{end}} of {{total}} creatures",
+  "columns": {
+    "creature": "Creature",
+    "class": "Class",
+    "difficulty": "Difficulty",
+    "status": "Status",
+    "action": "Action"
+  },
+  "values": {
+    "hidden": "Hidden",
+    "visible": "Visible"
+  },
+  "fields": {
+    "name": "Creature name",
+    "classification": "Classification",
+    "difficulty": "Difficulty",
+    "hide": "Hide creature",
+    "imageAlias": "Image alias",
+    "imageUrl": "Image URL override",
+    "imageSource": "Image source",
+    "lockImage": "Lock image fields"
+  },
+  "actions": {
+    "edit": "Edit",
+    "saving": "Saving…",
+    "save": "Save changes",
+    "saveAndClear": "Save and clear local image cache"
+  },
+  "states": {
+    "loading": "Loading creatures…",
+    "error": "Creatures unavailable",
+    "errorHelp": "The bestiary request failed before any results were loaded.",
+    "degraded": "Bestiary could not be refreshed",
+    "degradedHelp": "The last successful creature results remain visible.",
+    "empty": "No creatures found",
+    "emptyHelp": "Try a different search.",
+    "saveError": "The creature was not updated. Your edits remain available."
+  },
+  "messages": {
+    "loadError": "Failed to load creatures.",
+    "updated": "Creature updated.",
+    "cacheCleared": "Local image cache cleared for the creature.",
+    "updateError": "Failed to update creature."
+  }
+}

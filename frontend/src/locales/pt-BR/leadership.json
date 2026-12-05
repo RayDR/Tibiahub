@@ -1,0 +1,251 @@
+{
+  "title": "Liderança de la Guild",
+  "navigation": "Liderança",
+  "roles": {
+    "viceleader": "Viceleader",
+    "viceleaderDescription": "Apoya al Guild Leader y a los miembros de la Guild."
+  },
+  "warning": {
+    "title": "Aviso de capacidad del Liderança",
+    "belowMinimum": "La Guild está por debajo del mínimo recomendado de cuatro viceleaders.",
+    "explanation": "Contar con más líderes ayuda a distribuir la atención a los miembros y las responsabilidades operativas. Esta es una recomendación de TibiaHub, no una regla garantizada por Tibia.",
+    "metrics": "{{active}} Ativos · {{recommended}} recomendados · {{target}} objetivo · {{positions}} posiciones abiertas"
+  },
+  "summary": {
+    "active": "Viceleaders Ativos",
+    "recommended": "Mínimo recomendado",
+    "target": "Objetivo de la Guild",
+    "positions": "Posiciones abiertas",
+    "applicants": "Candidaturas activas",
+    "interviews": "Entrevistas pendientes",
+    "voting": "Candidaturas en votación",
+    "accepted": "Aceptados recientemente",
+    "promotions": "Promociones pendientes"
+  },
+  "dashboard": {
+    "health": "Estado del Liderança",
+    "attention": "Requiere atención",
+    "assignments": "Asignaciones actuales"
+  },
+  "recruitment": {
+    "title": "Reclutamiento de viceleaders",
+    "open": "Abrir reclutamiento",
+    "pipeline": "Flujo de candidaturas"
+  },
+  "openings": {
+    "create": "Crear Vaga",
+    "titleField": "Título de la Vaga",
+    "description": "Descripción",
+    "responsibilities": "Responsabilidades",
+    "requirements": "Requisitos",
+    "count": "Posiciones abiertas",
+    "empty": "Não há oportunidades abiertas",
+    "emptyHelp": "Não há Vagas de viceleader aceptando candidaturas.",
+    "defaultResponsibilities": "Apoyar a los miembros, coordinar actividades y ayudar a mantener una comunidad justa y positiva.",
+    "defaultRequirements": "Ser miembro Ativo, comunicarse con respeto y proteger las conversaciones confidenciales del Liderança.",
+    "available": "{{count}} posiciones Disponívels",
+    "deadline": "Fecha límite: {{date}}",
+    "noDeadline": "Sin fecha límite para postularse",
+    "votingEnabled": "Votación de revisores ativad$1",
+    "votingDisabled": "No se requiere votación",
+    "process": "Postulación, revisión, entrevista y votación opcionales, y decisión final del Guild Leader.",
+    "allowReview": "Permitir que los viceleaders Ativos revisen",
+    "enableVoting": "ativar la votación privada de revisores",
+    "sectionTitle": "Vagas de reclutamiento",
+    "sectionHelp": "Las oportunidades publicadas y los borradores de Liderança permanecen visibles durante todo su ciclo.",
+    "countVisible": "{{count}} visibles",
+    "actions": {
+      "open": "Publicar",
+      "pause": "Pausar",
+      "close": "Cerrar",
+      "archive": "Archivar"
+    }
+  },
+  "applications": {
+    "apply": "Postularme",
+    "yours": "Tu candidatura",
+    "formTitle": "Postulación a viceleader",
+    "profileNotice": "Este Personagem vinculado de la Guild se incluirá como perfil de solo lectura.",
+    "candidate": "Candidato",
+    "submitted": "Enviada",
+    "answers": "Respuestas de la candidatura",
+    "timeline": "Historial de estados",
+    "communication": "Comunicación con el candidato",
+    "internal": "Comentarios internos de revisión",
+    "interview": "Entrevista",
+    "voting": "Voto privado del revisor",
+    "decision": "Decisión final",
+    "withdraw": "Retirar candidatura",
+    "acceptedNotice": "Aceptado en TibiaHub. El Guild Leader todavía debe completar la promoción dentro del juego.",
+    "automaticProfile": "Informação automática del perfil",
+    "questions": "Preguntas de la candidatura",
+    "characterCount": "{{count}} de {{max}} caracteres",
+    "informationPending": "La Guild solicitó más Informação. Abre tu candidatura para responder.",
+    "summary": "Resumen del candidato",
+    "nextActions": "Ações Disponívels",
+    "sectionTitle": "Solicitudes",
+    "sectionHelp": "Revisa candidatos por separado de las Vagas a las que se postularon."
+  },
+  "questions": {
+    "why_apply": "Por qué quieres convertirte en viceleader?",
+    "contribution": "Qué aportarías a la Guild?",
+    "availability": "Cuánto tiempo puedes dedicar?",
+    "leadership_experience": "Has liderado antes una Guild o comunidad?"
+  },
+  "conduct": {
+    "text": "Me comprometo a actuar en beneficio de la Guild, tratar a los miembros con respeto, evitar conflictos innecesarios, proteger las conversaciones confidenciales del Liderança y tomar decisiones que favorezcan una comunidad positiva y justa.",
+    "accepted": "Código de conducta aceptado"
+  },
+  "status": {
+    "all": "Todas",
+    "applied": "Nuevas",
+    "under_review": "Revisión",
+    "more_information_requested": "Informação solicitada",
+    "interview": "Entrevista",
+    "voting": "Votación",
+    "accepted": "Aceptada",
+    "rejected": "Rechazada",
+    "withdrawn": "Retirada",
+    "cancelled": "Cancelada",
+    "active": "Activa",
+    "ended": "Finalizada"
+  },
+  "actions": {
+    "retry": "ReTentar",
+    "save": "Salvar",
+    "saving": "Salvando…",
+    "cancel": "Cancelar",
+    "submit": "Enviar candidatura",
+    "submitting": "Enviando…",
+    "send": "Enviar",
+    "requestInfo": "Solicitar Informação",
+    "startReview": "Iniciar revisión",
+    "scheduleInterview": "Programar entrevista",
+    "startVoting": "Iniciar votación",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "confirm": "Confirmar",
+    "reviewCandidates": "Revisar candidatos",
+    "createRecruitment": "Crear reclutamiento",
+    "viewApplication": "Ver mi candidatura",
+    "viewOpportunity": "Ver oportunidad",
+    "openPipeline": "Abrir flujo de candidaturas",
+    "backToPipeline": "Volver al flujo de candidaturas",
+    "updating": "Actualizando…",
+    "noneAvailable": "Não há Ações Disponívels para este estado."
+  },
+  "assignment": {
+    "manualTitle": "La promoción dentro del juego es manual",
+    "manualNotice": "TibiaHub registra la decisión de Liderança. El Guild Leader todavía debe promover al Personagem en Tibia.",
+    "pending": "Promoción dentro del juego pendiente",
+    "completed": "Promoción dentro del juego completada",
+    "empty": "Todavía Não há asignaciones de Liderança registradas.",
+    "started": "Iniciada el {{date}}",
+    "markCompleted": "Marcar promoción como completada",
+    "end": "Finalizar asignación",
+    "safeNote": "Nota segura opcional"
+  },
+  "fields": {
+    "message": "Mensaje",
+    "internalComment": "Comentario interno",
+    "reason": "Razón",
+    "dateTime": "Fecha y hora",
+    "timezone": "Zona horaria",
+    "location": "Canal de Discord o lugar de reunión",
+    "notes": "Notas internas de entrevista",
+    "vote": "Recomendación",
+    "character_name": "Personagem",
+    "level": "Nivel",
+    "vocation": "Vocación",
+    "guild_name": "Guild",
+    "guild_rank": "Rango de Guild",
+    "join_date": "Fecha de ingreso",
+    "last_activity": "Última actividad",
+    "discord_username": "Discord",
+    "world": "Mundo"
+  },
+  "votes": {
+    "support": "Apoyar",
+    "neutral": "Neutral",
+    "oppose": "Oponerse",
+    "participation": "Participaron {{count}} revisores",
+    "comment": "Comentario privado opcional sobre el voto",
+    "save": "Salvar recomendación",
+    "leaderAuthority": "Tu revisión es consultiva. Solo el Guild Leader o un administrador global que lo asista puede tomar la decisión final."
+  },
+  "pipeline": {
+    "search": "buscar candidatos",
+    "sort": "Ordenar",
+    "newest": "Más recientes primero",
+    "oldest": "Más antiguas primero",
+    "empty": "Não há candidatos que coincidan",
+    "emptyHelp": "Cambia el filtro de estado o el término de busca.",
+    "submitted": "Enviada el {{date}}",
+    "applicantMessage": "Mensaje del candidato",
+    "voteRequested": "Voto solicitado"
+  },
+  "helpers": {
+    "why_apply": "Explica tu motivación y las necesidades de los miembros que quieres atender.",
+    "contribution": "Describe habilidades concretas, tu disponibilidad o el trabajo comunitario que aportarías.",
+    "availability": "Incluye tus días y horarios habituales, además de tu zona horaria.",
+    "leadership_experience": "La experiencia en Guilds, comunidades de juego u otros ámbitos relacionados es útil."
+  },
+  "nextActions": {
+    "withdraw": "Retirar candidatura",
+    "reply": "Responder la solicitud del candidato",
+    "comment": "Adicionar comentario interno",
+    "vote": "Enviar recomendación",
+    "start_review": "Pasar a revisión",
+    "request_information": "Solicitar más Informação",
+    "schedule_interview": "Programar entrevista",
+    "start_voting": "Iniciar votación",
+    "accept": "Aceptar candidato",
+    "reject": "Rechazar candidato",
+    "cancel": "Cancelar candidatura",
+    "return_to_review": "Volver a revisión"
+  },
+  "timeline": {
+    "adminAssistance": "Asistencia administrativa"
+  },
+  "interview": {
+    "scheduled": "Programada",
+    "completed": "Completada",
+    "reschedule": "Reprogramar entrevista"
+  },
+  "onboarding": {
+    "title": "Incorporación al Liderança",
+    "message": "Tu candidatura fue aceptada en TibiaHub. El Guild Leader todavía debe completar la promoción dentro del juego antes de que cambie tu rango en Tibia.",
+    "role": "Rol asignado",
+    "acceptedAt": "Aceptada el",
+    "promotion": "Promoción dentro del juego",
+    "completedAt": "Promoción completada el"
+  },
+  "confirmations": {
+    "accept": "Aceptar a este candidato? TibiaHub creará una asignación pendiente, pero la promoción dentro del juego seguirá siendo manual.",
+    "rejected": "Rechazar esta candidatura? La decisión y el motivo permanecerán en el historial.",
+    "rejectedReason": "Escribe el motivo del rechazo",
+    "cancelled": "Cancelar esta candidatura?",
+    "cancelledReason": "Escribe el motivo de la cancelación",
+    "promotion": "Confirmas que la promoción dentro del juego está completada?",
+    "endAssignment": "Finalizar esta asignación activa?",
+    "endAssignmentReason": "Escribe el motivo para finalizar la asignación"
+  },
+  "breadcrumbs": {
+    "label": "Ruta de navegación de Liderança",
+    "myGuild": "Mi Guild",
+    "assistedGuild": "Guild asistida"
+  },
+  "common": {
+    "unknown": "Desconocido"
+  },
+  "errors": {
+    "load": "No se pudieron cargar los datos de Liderança",
+    "retry": "Reintenta sin perder el resto de tu espacio de trabajo.",
+    "submit": "No se pudo enviar la candidatura.",
+    "action": "No se pudo completar la Ação.",
+    "section": "Esta sección no está Disponível",
+    "offline": "Comprueba tu conexión o vuelve a Tentar cargar esta sección."
+  },
+  "loading": "Carregando el espacio de Liderança…",
+  "assistance": "Estás asistiendo a {{guild}}. La Guild está fija y tus Ações quedan auditadas."
+}

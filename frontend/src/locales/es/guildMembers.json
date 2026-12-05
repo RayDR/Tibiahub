@@ -1,0 +1,42 @@
+{
+  "title": "Miembros de la guild",
+  "subtitle": "Lista y contexto actual de {{guild}}.",
+  "loading": "Cargando miembros de la guild…",
+  "refresh": "Actualizar lista",
+  "search": "Buscar miembros",
+  "searchPlaceholder": "Buscar personaje, vocación o rango",
+  "error": "Lista de la guild no disponible",
+  "errorHelp": "No se pudo cargar la lista guardada.",
+  "empty": "No hay miembros disponibles",
+  "emptyHelp": "Los miembros aparecerán después de sincronizar la lista.",
+  "noMatches": "Ningún miembro coincide",
+  "noMatchesHelp": "Cambia los términos de búsqueda o el orden.",
+  "sources": {
+    "live": "Lista en vivo",
+    "snapshot": "Snapshot guardado"
+  },
+  "sort": {
+    "level": "Mayor nivel",
+    "name": "Nombre del personaje"
+  },
+  "fields": {
+    "character": "Personaje",
+    "level": "Nivel",
+    "vocation": "Vocación",
+    "rank": "Rango",
+    "lastLogin": "Último acceso"
+  },
+  "values": {
+    "member": "Miembro"
+  },
+  "levelValue": "Nivel {{level}}",
+  "detail": {
+    "title": "Detalle del miembro",
+    "close": "Cerrar detalle del miembro",
+    "role": "Rol",
+    "world": "Mundo",
+    "snapshot": "Snapshot",
+    "username": "Usuario de TibiaHub",
+    "openProfile": "Abrir perfil público"
+  }
+}

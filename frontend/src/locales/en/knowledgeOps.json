@@ -1,0 +1,152 @@
+{
+  "navigation": "Knowledge Jobs",
+  "title": "Knowledge Operations",
+  "subtitle": "Monitor durable provider jobs, worker leases, retries, and health without exposing raw documents.",
+  "actions": {
+    "retryLoad": "Try again",
+    "refresh": "Refresh",
+    "enqueue": "Enqueue job",
+    "details": "View attempts",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "status": {
+    "healthy": "Healthy",
+    "degraded": "Degraded",
+    "unavailable": "Unavailable",
+    "disabled": "Disabled",
+    "unknown": "Unknown",
+    "pending": "Pending",
+    "claimed": "Claimed",
+    "running": "Running",
+    "retrying": "Retrying",
+    "succeeded": "Succeeded",
+    "partially_succeeded": "Partially succeeded",
+    "failed": "Failed",
+    "cancelled": "Cancelled",
+    "idle": "Idle",
+    "stopping": "Stopping",
+    "offline": "Offline",
+    "error": "Error",
+    "lease_expired": "Lease expired"
+  },
+  "providers": {
+    "title": "Providers",
+    "failures": "{{count}} consecutive failures",
+    "entities": "Entity types: {{value}}",
+    "jobTypes": "Supported jobs: {{value}}",
+    "freshness": "Last successful sync: {{value}}",
+    "neverSynced": "No successful sync yet"
+  },
+  "bootstrap": {
+    "title": "TibiaWiki canonical bootstrap",
+    "help": "Enables the registered provider and queues six resumable catalog roots. Child jobs populate creatures and bosses, items, quests and missions, access relationships, NPCs, towns, areas, locations, and source-authored routes without fuzzy matching.",
+    "confirmation": "Bootstrap confirmation",
+    "phrase": "Type ENABLE TIBIAWIKI FULL SYNC",
+    "action": "Enable and start full sync"
+  },
+  "workers": {
+    "title": "Worker heartbeat",
+    "empty": "No knowledge worker has registered yet. The production worker remains disabled until explicitly enabled.",
+    "lastSeen": "Last seen {{value}}"
+  },
+  "enqueue": {
+    "title": "Controlled enqueue",
+    "help": "Only registered providers, entity types, and adapter-supported job types are accepted.",
+    "disabled": "No enabled provider currently exposes a manual adapter. No production sync will start automatically.",
+    "catalogWarning": "This queues one bounded catalog page and linked detail jobs. It never starts automatically."
+  },
+  "fields": {
+    "provider": "Provider",
+    "entityType": "Entity type",
+    "jobType": "Job type",
+    "canonicalName": "Canonical name",
+    "languageNeutralId": "Language-neutral ID",
+    "externalId": "Stable external ID",
+    "creatureName": "Official creature name",
+    "itemName": "Official item name",
+    "questName": "Official quest name",
+    "npcName": "Official NPC name",
+    "locationName": "Official location name",
+    "batchLimit": "Catalog batch limit (1–50)"
+  },
+  "messages": {
+    "enqueued": "Knowledge job enqueued.",
+    "alreadyActive": "An identical active job already exists.",
+    "retry": "Knowledge job scheduled for retry.",
+    "cancel": "Knowledge job cancelled.",
+    "bootstrap": "TibiaWiki enabled; {{count}} catalog roots were queued."
+  },
+  "errors": {
+    "providers": "Provider health is unavailable.",
+    "workers": "Worker heartbeat is unavailable.",
+    "jobs": "Knowledge jobs are unavailable.",
+    "enqueue": "The knowledge job could not be enqueued safely.",
+    "retry": "The knowledge job could not be retried.",
+    "cancel": "The knowledge job could not be cancelled.",
+    "details": "Attempt details are unavailable.",
+    "bootstrap": "TibiaWiki could not be enabled or bootstrapped safely."
+  },
+  "confirm": {
+    "retry": "Retry this failed knowledge job?",
+    "cancel": "Cancel this active knowledge job?",
+    "catalog": "Queue this bounded {{entity}} catalog batch and its detail jobs?"
+  },
+  "filters": {
+    "provider": "Filter by provider",
+    "entity": "Filter by entity",
+    "state": "Filter by state",
+    "allProviders": "All providers",
+    "allEntities": "All entity types",
+    "allStates": "All states"
+  },
+  "jobs": {
+    "title": "Recent jobs",
+    "count": "{{count}} jobs",
+    "attempts": "Attempt {{current}} of {{max}}",
+    "empty": "No knowledge jobs match these filters.",
+    "childOf": "Child of {{value}}"
+  },
+  "attempts": {
+    "title": "Recent attempts",
+    "empty": "This job has no attempts yet.",
+    "number": "Attempt {{value}}",
+    "worker": "Worker: {{value}}",
+    "metrics": "Created {{created}} · Updated {{updated}} · Unchanged {{unchanged}} · Child jobs {{children}} · Warnings {{warnings}}",
+    "questMetrics": "Missions {{missions}} · Relations: {{resolved}} resolved, {{unresolved}} unresolved, {{ambiguous}} ambiguous"
+  },
+  "jobTypes": {
+    "reference_import": "Reference import",
+    "creature_catalog": "Creature catalog",
+    "creature_detail": "One creature detail",
+    "creature_renormalize": "Renormalize stored creature",
+    "item_catalog": "Item catalog",
+    "item_detail": "One item detail",
+    "item_renormalize": "Renormalize stored item",
+    "quest_catalog": "Quest catalog",
+    "quest_detail": "One quest detail",
+    "quest_renormalize": "Renormalize stored quest",
+    "npc_catalog": "NPC catalog",
+    "npc_detail": "One NPC detail",
+    "npc_renormalize": "Renormalize stored NPC",
+    "location_catalog": "Location catalog",
+    "location_detail": "One location detail",
+    "location_renormalize": "Renormalize stored location",
+    "route_catalog": "Route catalog",
+    "route_detail": "One route detail",
+    "route_renormalize": "Renormalize stored route"
+  },
+  "entities": {
+    "creature": "creature",
+    "item": "item",
+    "quest": "quest",
+    "npc": "NPC",
+    "location": "location",
+    "route": "route"
+  },
+  "common": {
+    "none": "None",
+    "providerWide": "Provider-wide"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "admin": {
+    "title": "Administración de TibiaHub",
+    "badge": "Admin global",
+    "navigation": "Secciones de administración",
+    "loading": "Carregando administración...",
+    "context": "Sessão iniciada como {{username}}",
+    "controlCenter": "Centro de control operativo"
+  },
+  "adminNav": {
+    "overview": "Resumen",
+    "guilds": "Guilds",
+    "users": "Usuários",
+    "assistance": "Asistencia",
+    "knowledge": "Conocimiento",
+    "sync": "Sincronização",
+    "audits": "Auditorías",
+    "maintenance": "Mantenimiento",
+    "activities": "Actividades globales",
+    "cyclopedia": "Datos de Cyclopedia",
+    "operations": "Operaciones del sistema",
+    "appearance": "Laboratorio de Temas",
+    "settings": "Configuração"
+  },
+  "guild": {
+    "badge": "Mi Guild",
+    "navigation": "Secciones de la Guild",
+    "context": "{{character}} · operaciones de Guild",
+    "commandCenter": "Centro de comando de Guild",
+    "selectGuild": "Guild activa"
+  },
+  "permission": {
+    "title": "Se requiere permiso",
+    "admin": "Este espacio operativo está Disponível solo para administradores globales.",
+    "return": "Volver al espacio de la Guild"
+  },
+  "noGuild": {
+    "title": "Não há una Guild vinculada",
+    "help": "Vincula tu Personagem de Tibia y tu membreSima desde el perfil para abrir el espacio de tu Guild.",
+    "profile": "Abrir perfil"
+  },
+  "assistance": {
+    "title": "Modo de asistencia administrativa",
+    "message": "Estás administrando {{guild}} como administrador global.",
+    "active": "Estás dentro de un espacio explícito de asistencia a una Guild.",
+    "auditNotice": "Las Ações se auditan y no cambian tu membreSima personal.",
+    "return": "Volver a Asistencia",
+    "badge": "Asistencia administrativa",
+    "publicView": "Abrir el espacio de mi Guild"
+  },
+  "assistanceHub": {
+    "title": "Cola de asistencia",
+    "subtitle": "Prioriza Guilds registradas con Configuração incompleta o alertas operativas abiertas.",
+    "allGuilds": "Ver todas las Guilds",
+    "clear": "Ninguna Guild requiere atención",
+    "clearHelp": "Las Guilds registradas tienen Configuração completa y no tienen alertas abiertas.",
+    "alerts": "{{count}} alertas",
+    "review": "Revisa el contexto de la Guild antes de realizar cambios auditados.",
+    "open": "Abrir espacio de asistencia"
+  },
+  "audits": {
+    "title": "Auditorías de asistencia",
+    "subtitle": "Elige una Guild registrada para revisar su historial existente de asistencia auditada.",
+    "error": "Ámbitos de auditoría no Disponívels",
+    "empty": "Não há ámbitos de auditoría",
+    "emptyHelp": "Las Guilds registradas aparecerán aquí cuando estén Disponívels.",
+    "guildHelp": "Consulta las Ações de asistencia auditadas más recientes de esta Guild.",
+    "open": "Abrir historial de auditoría",
+    "recent": "Ações recientes de asistencia",
+    "noEntries": "Ainda Não há Ações asistidas registradas para esta Guild.",
+    "action": "Ação",
+    "target": "Objetivo",
+    "date": "Fecha"
+  },
+  "adminGuilds": {
+    "title": "Guilds registradas",
+    "subtitle": "Abre un espacio de asistencia explícito y auditado.",
+    "empty": "Não há Guilds registradas",
+    "emptyHelp": "Las Guilds aparecen después de identificar un miembro o sincronizar su lista.",
+    "open": "Abrir espacio"
+  },
+  "adminUsers": {
+    "title": "Usuários y roles",
+    "subtitle": "Asigna roles de plataforma y permisos explícitos por módulo de Guild.",
+    "guildPermissions": "Permisos de gestión de Guild",
+    "guildPermissionsHelp": "Elige una Guild y concede o revoca sus permisos de Sorteios, eventos, Caçadas y anuncios como una sola operación auditada.",
+    "guild": "Guild administrada",
+    "noGuilds": "Não há Guilds administrables",
+    "selectedGuildPermissions": "Permisos de módulos de {{guild}}",
+    "loadingGrants": "Carregando permisos actuales…",
+    "activeGrantCount": "{{count}} de {{total}} permisos de módulo Ativos",
+    "grantAll": "Conceder todos los permisos de gestión",
+    "revokeAll": "Revocar todos",
+    "grantSuccess": "Se concedieron todos los permisos de gestión de {{guild}} a {{user}}.",
+    "grantFailed": "No se pudieron conceder estos permisos de Guild.",
+    "revokeConfirm": "Revocar a {{user}} todos los permisos de módulos de {{guild}}? El acceso terminará de inmediato.",
+    "revokeSuccess": "Se revocaron {{count}} permisos Ativos.",
+    "revokeFailed": "No se pudieron revocar estos permisos de Guild.",
+    "grantsLoadFailed": "No se pudieron cargar los permisos actuales de la Guild.",
+    "pagination": "Paginación de Usuários",
+    "columns": {
+      "user": "Usuário",
+      "status": "Estado",
+      "roles": "Roles",
+      "guildPermissions": "Permisos de Guild",
+      "actions": "Ações"
+    }
+  },
+  "users": {
+    "active": "Ativo",
+    "inactive": "InAtivo",
+    "guildRank": "Rango de Guild",
+    "admin": "Admin",
+    "moderator": "Moderador",
+    "writer": "Redactor",
+    "saved": "Permisos Atualizados",
+    "saveFailed": "No se pudo Atualizar este Usuário",
+    "saving": "Salvando…"
+  },
+  "errors": {
+    "guildDirectory": "Directorio de Guilds no Disponível",
+    "users": "Usuários no Disponívels",
+    "tryAgain": "Inténtalo de nuevo en un momento.",
+    "assistance": "Espacio de asistencia no Disponível"
+  },
+  "common": {
+    "unknownServer": "Servidor desconocido",
+    "noGuild": "Sin Guild",
+    "leader": "Líder",
+    "members": "Miembros",
+    "setup": "Configuração",
+    "alerts": "Alertas abiertas",
+    "loading": "Carregando espacio..."
+  },
+  "setup": {
+    "ready": "Listo",
+    "needs_attention": "Requiere atención"
+  },
+  "roles": {
+    "global_admin": "Admin global",
+    "guild_leader": "Líder de Guild",
+    "guild_viceleader": "Viceleader",
+    "guild_member": "Miembro de Guild",
+    "delegated_manager": "Gestor delegado"
+  },
+  "raffles": {
+    "title": "Sorteios",
+    "subtitle": "Administra sorteos programados y revisa el historial en un solo lugar.",
+    "tabs": {
+      "upcoming": "Próximas",
+      "participants": "Participantes",
+      "eligibility": "Elegibilidad",
+      "draw": "Sorteo",
+      "results": "Resultados",
+      "history": "Historial"
+    }
+  }
+}

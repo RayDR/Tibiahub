@@ -1,0 +1,82 @@
+{
+  "title": "Notifications",
+  "subtitle": "{{count}} unread in your current workspace.",
+  "empty": "No notifications yet.",
+  "emptyHelp": "Guild and raffle updates will appear here when available.",
+  "loading": "Loading notifications…",
+  "error": "Notifications unavailable",
+  "errorHelp": "Notifications could not be loaded or updated.",
+  "unread": "Unread",
+  "markAll": "Mark all as read",
+  "indicator": "{{count}} unread notifications",
+  "types": {
+    "raffle_scheduled": {
+      "title": "Raffle scheduled",
+      "message": "{{raffle}} has been scheduled."
+    },
+    "raffle_completed": {
+      "title": "Raffle completed",
+      "message": "{{raffle}} is ready for private review."
+    },
+    "raffle_execution_failed": {
+      "title": "Raffle execution failed",
+      "message": "{{raffle}} could not be completed safely."
+    },
+    "raffle_winner_selected": {
+      "title": "Private winner selected",
+      "message": "A winner for {{raffle}} is awaiting publication."
+    },
+    "raffle_rerun_performed": {
+      "title": "Raffle rerun completed",
+      "message": "Updated results for {{raffle}} are private."
+    },
+    "raffle_result_published": {
+      "title": "Results published",
+      "message": "Results for {{raffle}} are now public."
+    },
+    "raffle_result_unpublished": {
+      "title": "Results unpublished",
+      "message": "Results for {{raffle}} returned to private review."
+    },
+    "raffle_prize_delivered": {
+      "title": "Prize delivered",
+      "message": "A prize for {{raffle}} was marked delivered."
+    },
+    "raffle_prize_disputed": {
+      "title": "Prize disputed",
+      "message": "A prize for {{raffle}} requires review."
+    },
+    "raffle_delivery_overdue": {
+      "title": "Prize delivery overdue",
+      "message": "A prize for {{raffle}} passed its delivery deadline."
+    },
+    "leadership_opening_published": {
+      "title": "Leadership opening published",
+      "message": "A new guild leadership opportunity is available."
+    },
+    "leadership_application_received": {
+      "title": "Leadership application received",
+      "message": "{{character}} submitted a private leadership application."
+    },
+    "leadership_application_status_changed": {
+      "title": "Application status updated",
+      "message": "Your leadership application moved to {{status}}."
+    },
+    "leadership_more_information_requested": {
+      "title": "More information requested",
+      "message": "Your guild requested more information for your application."
+    },
+    "leadership_applicant_replied": {
+      "title": "Applicant replied",
+      "message": "{{character}} replied to the leadership review."
+    },
+    "leadership_interview_scheduled": {
+      "title": "Leadership interview scheduled",
+      "message": "Interview details are available in your application."
+    },
+    "leadership_application_accepted": {
+      "title": "Leadership application accepted",
+      "message": "{{character}} was accepted in TibiaHub; in-game promotion remains pending."
+    }
+  }
+}

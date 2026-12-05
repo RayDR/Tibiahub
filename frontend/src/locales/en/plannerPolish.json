@@ -1,0 +1,10 @@
+{
+  "partyCoverage": "Party coverage",
+  "vocationCoverage": "Based on {{count}} unique vocations",
+  "distinct": "{{unique}}/{{total}} distinct",
+  "recordedExp": "Recorded EXP average",
+  "recordedProfit": "Recorded profit average",
+  "localAverages": "Local community averages",
+  "viewDetails": "View details",
+  "openMap": "Open in Map"
+}

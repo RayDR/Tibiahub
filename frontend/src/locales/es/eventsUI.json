@@ -1,0 +1,156 @@
+{
+  "title": "Eventos y rifas",
+  "contestsTitle": "Concursos de Guild",
+  "winner": "Ganador: {{name}}",
+  "participants": "Participantes ({{count}})",
+  "types": {
+    "raffle": "Rifa",
+    "contest": "Concurso",
+    "hunt": "Cacería",
+    "quest": "Quest",
+    "custom": "Personalizado"
+  },
+  "filters": {
+    "all": "Todos los eventos",
+    "raffles": "Rifas",
+    "contests": "Concursos",
+    "hunts": "Cacerías",
+    "quests": "Quests"
+  },
+  "actions": {
+    "create": "Crear evento",
+    "creating": "Creando…",
+    "details": "Ver detalles",
+    "join": "Unirse al evento",
+    "joined": "Inscrito",
+    "delete": "Eliminar evento",
+    "refreshing": "Actualizando…",
+    "refreshParticipants": "Actualizar participantes de la Guild",
+    "add": "Agregar",
+    "hideLogs": "Ocultar registros",
+    "showLogs": "Mostrar registros",
+    "copy": "Copiar",
+    "drawing": "Sorteando ganador…",
+    "draw": "Sortear ganador",
+    "exclude": "Excluir permanentemente",
+    "remove": "Eliminar participante"
+  },
+  "states": {
+    "loading": "Cargando eventos…",
+    "error": "Eventos no disponibles",
+    "errorHelp": "El servicio de eventos no devolvió resultados.",
+    "empty": "No hay eventos activos",
+    "emptyHelp": "No hay eventos activos para este filtro.",
+    "degraded": "No se pudieron actualizar los eventos",
+    "degradedHelp": "Los eventos cargados anteriormente siguen disponibles."
+  },
+  "messages": {
+    "selectGuild": "Selecciona una Guild antes de crear un evento.",
+    "created": "Evento creado correctamente.",
+    "createError": "No se pudo crear el evento.",
+    "joined": "Te uniste al evento correctamente.",
+    "joinError": "No se pudo completar la inscripción.",
+    "drawError": "No se pudo sortear un ganador.",
+    "deleted": "Evento eliminado correctamente.",
+    "deleteError": "No se pudo eliminar el evento.",
+    "visibilityChanged": "El evento ahora es {{visibility}}.",
+    "visibilityError": "No se pudo actualizar la visibilidad del evento.",
+    "participantsUpdated": "Participantes actualizados: {{count}} en total.",
+    "participantsError": "No se pudieron actualizar los participantes.",
+    "participantAdded": "{{name}} se agregó correctamente.",
+    "addError": "No se pudo agregar al participante.",
+    "excluded": "{{name}} fue excluido del evento.",
+    "excludeError": "No se pudo excluir al participante.",
+    "removed": "{{name}} fue eliminado del evento.",
+    "removeError": "No se pudo eliminar al participante."
+  },
+  "confirm": {
+    "delete": "¿Seguro que quieres eliminar este evento?",
+    "exclude": "¿Excluir permanentemente a {{name}}? No volverá en las actualizaciones automáticas.",
+    "remove": "¿Eliminar a {{name}}? Podrá agregarse de nuevo en la próxima actualización."
+  },
+  "create": {
+    "title": "Crear evento",
+    "error": "No se creó el evento. Tus datos siguen aquí; revísalos e intenta de nuevo.",
+    "publicConfiguration": "Configuración del evento público"
+  },
+  "fields": {
+    "type": "Tipo de evento",
+    "title": "Título",
+    "description": "Descripción",
+    "startDate": "Fecha de inicio",
+    "endDate": "Fecha de fin (opcional)",
+    "drawDate": "Fecha del sorteo (rifas)",
+    "drawDateOptional": "Fecha del sorteo (opcional)",
+    "rules": "Reglas",
+    "reward": "Premio",
+    "totalSlots": "Cupos totales",
+    "entryCost": "Costo de entrada",
+    "publicEvent": "Evento público",
+    "publicEventHelp": "Genera un enlace público para verlo en vivo.",
+    "participantMode": "Modo de participantes",
+    "guildName": "Nombre de la Guild",
+    "activeDays": "Límite de días activos",
+    "activeDaysHelp": "Carga solo miembros activos dentro del número de días indicado.",
+    "guildWorld": "Mundo de la Guild (opcional)",
+    "guildWorldHelp": "Restringe los participantes a este mundo.",
+    "starts": "Inicio",
+    "ends": "Fin",
+    "draw": "Sorteo",
+    "character": "Nombre del personaje"
+  },
+  "placeholders": {
+    "title": "Escribe el título del evento",
+    "description": "Describe el evento…",
+    "rules": "Define las reglas del evento…",
+    "reward": "p. ej., 500k gold, Demon Helmet",
+    "entryCost": "p. ej., 100k gold",
+    "character": "Nombre del personaje…"
+  },
+  "modes": {
+    "manual": "Manual — agregar participantes manualmente",
+    "guildAuto": "Guild automática — cargar miembros de la Guild"
+  },
+  "visibility": {
+    "public": "público",
+    "private": "privado",
+    "publicHelp": "🌐 Público — cualquiera puede verlo",
+    "privateHelp": "🔒 Privado — solo miembros"
+  },
+  "admin": {
+    "title": "Controles administrativos",
+    "publicHelp": "Los eventos públicos deben sortearse desde la página pública. Los participantes se actualizan automáticamente.",
+    "visibility": "Visibilidad del evento",
+    "mode": "Modo",
+    "guild": "Guild",
+    "noLogs": "Aún no hay registros. Realiza una acción para verlos.",
+    "publicUrl": "URL pública del evento"
+  },
+  "values": {
+    "tbd": "Por determinar",
+    "notConfigured": "Sin configurar",
+    "unknownParticipant": "Participante desconocido"
+  },
+  "logs": {
+    "visibilityChanging": "Cambiando la visibilidad del evento a {{visibility}}…",
+    "visibilityChanged": "El evento ahora es {{visibility}}.",
+    "refreshing": "Actualizando la lista de participantes…",
+    "loadingRoster": "Cargando la lista actual de la Guild…",
+    "guild": "Guild: {{guild}}",
+    "updateCompleted": "Actualización completada.",
+    "loaded": "Cargados: {{count}} participantes nuevos",
+    "updated": "Actualizados: {{count}} participantes existentes",
+    "total": "Total: {{count}} participantes",
+    "adding": "Agregando participante manual: {{name}}…",
+    "validating": "Validando personaje…",
+    "added": "Participante agregado.",
+    "character": "Personaje: {{name}}",
+    "level": "Nivel: {{level}}",
+    "vocation": "Vocación: {{vocation}}",
+    "number": "Número: #{{number}}",
+    "excluding": "Excluyendo a {{name}}…",
+    "excluded": "{{name}} excluido permanentemente.",
+    "removing": "Eliminando a {{name}}…",
+    "removed": "{{name}} eliminado."
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "eyebrow": "Current guild operations",
+  "title": "Command center",
+  "subtitle": "Compact member context, leadership health, announcements, and operational shortcuts.",
+  "commandSubtitle": "Live operations for {{guild}}, organized around what needs attention now.",
+  "loading": "Loading guild command center…",
+  "partialError": "Some guild summaries are temporarily unavailable.",
+  "characterSummary": "Character summary",
+  "fields": {
+    "role": "Role",
+    "level": "Level",
+    "vocation": "Vocation",
+    "world": "World"
+  },
+  "values": {
+    "unranked": "Unranked"
+  },
+  "leadershipSummary": "{{active}} active viceleaders · {{openings}} open positions",
+  "announcementsHelp": "Latest real guild announcements.",
+  "noAnnouncementsHelp": "New guild announcements will appear here.",
+  "published": "{{author}} · {{date}}",
+  "announcementDetail": "Announcement detail",
+  "actions": {
+    "events": "Open events",
+    "members": "View members",
+    "planHunt": "Plan a hunt"
+  },
+  "quickActions": {
+    "title": "Operational shortcuts",
+    "help": "Move directly to focused guild work.",
+    "hunts": "Hunt planner",
+    "leadership": "Leadership",
+    "notifications": "Notifications"
+  },
+  "statusLabel": "Guild command signals",
+  "signals": {
+    "todayHunts": "Today's hunts",
+    "openRecruitment": "Open recruitment",
+    "pendingReviews": "Pending reviews",
+    "notifications": "Unread notifications"
+  },
+  "sections": {
+    "todayHunts": "Today's Hunts",
+    "upcomingHunts": "Upcoming Hunts",
+    "leadershipStatus": "Leadership Status",
+    "openRecruitment": "Open Recruitment",
+    "guildNews": "Guild News",
+    "recentEvents": "Recent Events",
+    "recentRaffles": "Recent Raffles",
+    "notifications": "Notifications",
+    "recentMembers": "Recent Members",
+    "recentActivity": "Recent Activity"
+  },
+  "empty": {
+    "todayHunts": "No hunt is scheduled for today. Use the calm window to plan the next one.",
+    "upcomingHunts": "The guild calendar is clear. Create a hunt when the party is ready.",
+    "leadership": "Leadership status will appear after the workspace initializes.",
+    "recruitment": "No published recruitment openings need member attention.",
+    "news": "No guild news yet. New announcements will land here.",
+    "events": "No recent events are on the guild calendar.",
+    "raffles": "No recent raffles are available.",
+    "notifications": "You're caught up; new operational alerts will appear here.",
+    "members": "The saved roster will populate after guild synchronization.",
+    "activity": "Your recent TibiaHub activity will appear here."
+  },
+  "activity": {
+    "search": "Cyclopedia search",
+    "view_creature": "Creature viewed",
+    "view_boss": "Boss viewed",
+    "view_item": "Item viewed",
+    "view_quest": "Quest viewed",
+    "view_zone": "Hunt zone viewed",
+    "hunt_search": "Hunt search"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "loading": "Cargando detalles del conocimiento local",
+  "npcUnavailable": "El detalle del NPC no está disponible",
+  "locationUnavailable": "El detalle de la ubicación no está disponible",
+  "notFound": "No se encontró este registro local.",
+  "back": "Volver",
+  "noDescription": "Aún no hay una descripción local disponible.",
+  "types": {
+    "npc": "NPC",
+    "location": "Ubicación",
+    "area": "Área",
+    "town": "Ciudad"
+  },
+  "occupation": "Ocupación",
+  "sex": "Sexo",
+  "location": "Ubicación",
+  "region": "Región",
+  "minimumLevel": "Nivel mínimo",
+  "premium": "Premium",
+  "yes": "Sí",
+  "no": "No",
+  "access": "Acceso",
+  "relationships": "Conocimiento local relacionado",
+  "updated": "Datos locales actualizados el {{date}}",
+  "source": "Abrir página de origen"
+}

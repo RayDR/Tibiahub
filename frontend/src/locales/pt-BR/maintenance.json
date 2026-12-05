@@ -1,0 +1,72 @@
+{
+  "eyebrow": "Administración controlada",
+  "title": "Mantenimiento",
+  "subtitle": "Valida la integridad primero y retira registros mediante las mismas reglas de negocio de TibiaHub.",
+  "categoriesLabel": "Categorías de mantenimiento",
+  "categories": {
+    "guilds": "Guilds",
+    "users": "Usuários",
+    "characters": "Personagens",
+    "raffles": "Sorteios",
+    "leadership": "Liderança",
+    "events": "eventos",
+    "hunts": "Caçadas",
+    "knowledge": "Conocimiento"
+  },
+  "safety": {
+    "title": "La validación previa es obligatoria",
+    "help": "Nada se elimina desde esta pantalla sin una validación nueva, confirmación exacta del nombre, motivo y auditoría. Los agregados de Guild solo se inspeccionan."
+  },
+  "search": "buscar en esta categoría",
+  "loading": "Carregando registros de mantenimiento…",
+  "error": "Registros de mantenimiento no Disponívels",
+  "errorHelp": "No se realizó ninguna Ação. Intenta cargar la categoría nuevamente.",
+  "empty": "No se encontraron registros",
+  "emptyHelp": "Cambia la categoría o el término de busca.",
+  "ready": "Lista",
+  "review": "Bloqueada",
+  "preflight": "Revisar validación",
+  "success": "Ação completada y auditada.",
+  "executeError": "La Ação fue rechazada o no pudo completarse.",
+  "actions": {
+    "inspect_only": "Inspección de integridad",
+    "deactivate": "Desactivar Conta",
+    "unlink": "Desvincular Personagem heredado",
+    "soft_delete": "Eliminación lógica",
+    "archive": "Archivar",
+    "cancel": "Cancelar",
+    "retire": "Retirar del conocimiento público"
+  },
+  "confirm": {
+    "title": "Confirmar Ação de mantenimiento",
+    "help": "Vas a {{action}} “{{label}}”. La integridad se validará otra vez antes de confirmar la transAção.",
+    "typeLabel": "Escribe “{{label}}” exactamente",
+    "reason": "Motivo auditado",
+    "execute": "Ejecutar de forma segura"
+  },
+  "blockers": {
+    "guild_aggregate": "Las Guilds son agregados; retira sus registros dependientes mediante cada servicio oficial.",
+    "user_inactive": "Este Usuário ya está inAtivo.",
+    "final_global_admin": "No se puede desactivar al último administrador global Ativo.",
+    "character_ownership_workflow": "Los Personagens verificados, disputados o con solicitud deben usar el flujo de resolución de propiedad.",
+    "raffle_deleted": "Esta Sorteio ya está Excluía.",
+    "raffle_running": "No se puede Excluir una Sorteio en ejecución.",
+    "leadership_active_applications": "Resuelve las solicitudes activas antes de archivar esta Vaga.",
+    "leadership_archived": "Esta Vaga ya está archivada.",
+    "event_deleted": "Este evento ya está Excluío.",
+    "hunt_not_scheduled": "Mantenimiento solo puede cancelar Caçadas programadas.",
+    "knowledge_retired": "Esta entidad de conocimiento ya está retirada."
+  },
+  "counts": {
+    "active_users": "Usuários Ativos",
+    "active_events": "eventos Ativos",
+    "active_raffles": "Sorteios activas",
+    "hunts": "Caçadas",
+    "leadership_openings": "Vagas de Liderança",
+    "owned_characters": "Personagens",
+    "participants": "Participantes",
+    "winners": "Ganadores",
+    "active_applications": "Solicitudes activas",
+    "relationships": "Relaciones"
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "categories": {
+    "all": "All",
+    "overview": "Overview",
+    "browse": "Browse",
+    "show": "Show categories",
+    "hide": "Hide categories"
+  },
+  "helpers": {
+    "bosses": "Search and browse boss encounters."
+  },
+  "sort": {
+    "name": "Sort by name",
+    "experience": "Sort by experience",
+    "hitpoints": "Sort by hitpoints",
+    "difficulty": "Sort by difficulty",
+    "ascending": "Ascending",
+    "descending": "Descending"
+  },
+  "filters": {
+    "clearSearch": "Clear search",
+    "clearCategory": "Clear category",
+    "categoryLabel": "Category: {{category}}",
+    "selectedResult": "Selected result: {{value}}",
+    "clearSelectedResult": "Clear selected result",
+    "resultCount": "{{count}} results"
+  },
+  "cards": {
+    "recent": "Recent searches",
+    "yourRecent": "Continue Where You Left Off",
+    "mostVisited": "Most visited by you",
+    "visits": "{{count}} visits",
+    "topGlobal": "Top 5 most searched (global)",
+    "recentSearch": "Recent search",
+    "searchWithQuery": "Search: {{query}}",
+    "experience": "{{value}} EXP",
+    "creature": "Creature",
+    "boss": "Boss",
+    "quest": "Quest",
+    "npc": "NPC",
+    "huntZone": "Hunt zone",
+    "drops": "{{count}} drops"
+  },
+  "items": {
+    "creaturesMatched": "{{count}} creatures matched",
+    "chance": "Chance",
+    "rarity": "Rarity",
+    "zones": "Zones",
+    "source": "Source",
+    "sourcePage": "Source page"
+  },
+  "quests": {
+    "group": "Group",
+    "levelRange": "Lvl {{min}} - {{max}}",
+    "noDetails": "Details not available yet.",
+    "npc": "NPC",
+    "location": "Location",
+    "openDetail": "Open quest detail"
+  },
+  "zones": {
+    "mapPreviewUnavailable": "Map preview unavailable",
+    "usingPlaceholder": "Using local placeholder",
+    "level": "Level {{level}}+",
+    "rawExp": "Raw EXP",
+    "profit": "Profit",
+    "suggested": "Suggested",
+    "danger": "Danger",
+    "notRecorded": "Not recorded",
+    "needsAnalysis": "Needs spawn analysis",
+    "comparePlanner": "Compare in Planner"
+  },
+  "npcs": {
+    "searchPlaceholder": "Search NPCs by name, occupation, or known location…",
+    "locationFilter": "Filter NPCs by documented location",
+    "locationPlaceholder": "Documented location…",
+    "locationHelp": "Optionally narrow this bounded NPC list by its documented location."
+  },
+  "states": {
+    "errorTitle": "Something went wrong",
+    "errorSubtitle": "Please try again in a moment.",
+    "bossErrorTitle": "Boss search failed",
+    "bossErrorSubtitle": "Unable to load bosses right now. Please try again in a moment.",
+    "creatureEmptyTitle": "No creatures found.",
+    "creatureEmptySubtitle": "Try another search or category.",
+    "bossEmptyTitle": "No bosses found.",
+    "bossEmptySubtitle": "Try another boss name or clear the search.",
+    "npcErrorTitle": "NPCs could not be loaded",
+    "npcErrorSubtitle": "The local NPC directory is temporarily unavailable. Try again in a moment.",
+    "npcEmptyTitle": "No NPCs found.",
+    "npcEmptySubtitle": "Try another name, occupation, or documented location.",
+    "unknown": "Unknown",
+    "unknownRegion": "Unknown region",
+    "notAvailable": "Not available"
+  },
+  "actions": {
+    "loadMore": "Load more"
+  },
+  "discovery": {
+    "label": "Cyclopedia discovery",
+    "mostPopularCreatures": "Most Popular Creatures",
+    "popularBosses": "Popular bosses",
+    "popularHunts": "Popular Hunts",
+    "popularLoot": "Popular Loot",
+    "trendingLoot": "Recent & trending loot",
+    "recentQuests": "Recent Quests",
+    "questLibrary": "Quest Library",
+    "allTimePopular": "All-time popular",
+    "forYou": "Continue your journey",
+    "libraryPicks": "Library picks",
+    "questTrends": "Trends and recent knowledge",
+    "boostedCreature": "Boosted Creature",
+    "boostedBoss": "Boosted Boss",
+    "latestKnowledge": "Latest Knowledge",
+    "trending": "Trending",
+    "searches": "{{count}} searches",
+    "empty": "Knowledge entries will appear here as they become available.",
+    "types": {
+      "creature": "Creature",
+      "boss": "Boss",
+      "item": "Item",
+      "quest": "Quest",
+      "npc": "NPC",
+      "location": "Location",
+      "town": "Town",
+      "area": "Area",
+      "access": "Access",
+      "mission": "Mission",
+      "hunt_zone": "Hunt zone",
+      "route": "Route"
+    },
+    "boostedState": {
+      "awaiting_official_sync": "Today's official boosted creature is not available yet."
+    }
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "title": "Gestión del bestiario",
+  "subtitle": "Datos de criaturas y campos de imagen. Busca y pagina los resultados.",
+  "searchPlaceholder": "Buscar criatura…",
+  "searchAria": "Buscar criaturas",
+  "perPageAria": "Criaturas por página",
+  "range": "{{start}}–{{end}} de {{total}} criaturas",
+  "columns": {
+    "creature": "Criatura",
+    "class": "Clase",
+    "difficulty": "Dificultad",
+    "status": "Estado",
+    "action": "Acción"
+  },
+  "values": {
+    "hidden": "Oculta",
+    "visible": "Visible"
+  },
+  "fields": {
+    "name": "Nombre de la criatura",
+    "classification": "Clasificación",
+    "difficulty": "Dificultad",
+    "hide": "Ocultar criatura",
+    "imageAlias": "Alias de imagen",
+    "imageUrl": "URL alternativa de imagen",
+    "imageSource": "Fuente de imagen",
+    "lockImage": "Bloquear campos de imagen"
+  },
+  "actions": {
+    "edit": "Editar",
+    "saving": "Guardando…",
+    "save": "Guardar cambios",
+    "saveAndClear": "Guardar y limpiar caché local de imagen"
+  },
+  "states": {
+    "loading": "Cargando criaturas…",
+    "error": "Criaturas no disponibles",
+    "errorHelp": "La solicitud del bestiario falló antes de cargar resultados.",
+    "degraded": "No se pudo actualizar el bestiario",
+    "degradedHelp": "Los últimos resultados correctos siguen visibles.",
+    "empty": "No se encontraron criaturas",
+    "emptyHelp": "Prueba con otra búsqueda.",
+    "saveError": "No se actualizó la criatura. Tus cambios siguen disponibles."
+  },
+  "messages": {
+    "loadError": "No se pudieron cargar las criaturas.",
+    "updated": "Criatura actualizada.",
+    "cacheCleared": "Se limpió la caché local de imagen de la criatura.",
+    "updateError": "No se pudo actualizar la criatura."
+  }
+}

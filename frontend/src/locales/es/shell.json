@@ -1,0 +1,18 @@
+{
+  "homeLabel": "Abrir inicio de TibiaHub",
+  "primaryNavigation": "Navegación principal",
+  "mobileNavigation": "Navegación móvil",
+  "profile": "Perfil",
+  "breadcrumbs": "Contexto de la página",
+  "context": {
+    "admin": "Espacio de administración",
+    "guild": "Espacio de la guild",
+    "creature": "Detalle de criatura",
+    "item": "Detalle de objeto",
+    "quest": "Detalle de quest",
+    "huntZone": "Detalle de zona de caza",
+    "npc": "Detalle de NPC",
+    "location": "Detalle de ubicación",
+    "account": "Cuenta"
+  }
+}

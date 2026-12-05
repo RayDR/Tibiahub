@@ -1,0 +1,155 @@
+{
+  "toolsLabel": "TibiaHub tools",
+  "boosted": {
+    "badge": "BOOSTED",
+    "today": "Today: {{name}}"
+  },
+  "assistantPreview": {
+    "identity": "Guide Thaisano",
+    "section": "Search section",
+    "searchLabel": "Search TibiaHub",
+    "placeholder": "Creature, boss, item, quest, hunting zone or NPC",
+    "search": "Explore",
+    "localOnly": "Find useful Tibia knowledge and continue with the smart guide.",
+    "quickFilters": "Available search sections",
+    "promptTitle": "Start with an example",
+    "promptHelp": "Choose a topic or ask in your own words.",
+    "futureHelp": "Later, this space will understand questions about hunts, equipment, quests and where to obtain items.",
+    "searchSuggestions": {
+      "listLabel": "Local knowledge suggestions",
+      "loading": "Searching local knowledge…",
+      "empty": "No direct suggestions yet. Explore to view the complete results.",
+      "open": "Open",
+      "creatureStats": "{{hp}} HP · {{exp}} EXP",
+      "zoneMeta": "{{place}} · Level {{level}}+",
+      "types": {
+        "creature": "Creature",
+        "boss": "Boss",
+        "item": "Item",
+        "quest": "Quest",
+        "zone": "Hunting zone",
+        "npc": "NPC"
+      }
+    },
+    "exploreTitle": "What TibiaHub can search",
+    "exploreHelp": "Open one of the currently available knowledge areas.",
+    "categories": {
+      "creatures": {
+        "title": "Creatures",
+        "help": "Stats, weaknesses, loot and known locations."
+      },
+      "bosses": {
+        "title": "Bosses",
+        "help": "Boss records, difficulty and related encounters."
+      },
+      "items": {
+        "title": "Loot and items",
+        "help": "Find items and the creatures that may drop them."
+      },
+      "quests": {
+        "title": "Quests",
+        "help": "Requirements, missions, NPCs and related places."
+      },
+      "zones": {
+        "title": "Hunting zones",
+        "help": "Explore hunting areas and recommended level ranges."
+      },
+      "npcs": {
+        "title": "NPCs",
+        "help": "Browse canonical NPCs, services, quests, travel, and known locations."
+      }
+    },
+    "prompts": {
+      "hunt": "Find creatures related to Dragon",
+      "huntQuery": "Dragon",
+      "item": "Find where Boots of Haste may appear",
+      "itemQuery": "Boots of Haste",
+      "quest": "Open Lion's Rock quest information",
+      "questQuery": "Lion's Rock Quest/Spoiler"
+    }
+  },
+  "questHistory": {
+    "title": "Continue your quests",
+    "help": "Your five most recently opened quests.",
+    "open": "Open quest",
+    "viewAll": "View quest history",
+    "clear": "Clear history",
+    "clearing": "Clearing…",
+    "unknownQuest": "Recently viewed quest"
+  },
+  "eyebrow": "Local knowledge and guild operations",
+  "welcomeBack": "Welcome back, {{username}}",
+  "guestTitle": "TibiaHub Home",
+  "subtitle": "Pick up where you left off, jump into the Cyclopedia, or build your next hunt route.",
+  "openCyclopedia": "Open Cyclopedia",
+  "openPlanner": "Open Planner",
+  "featured": "Featured",
+  "topSearched": "Top Searched",
+  "emptyFeatured": "No featured creatures available yet.",
+  "emptyTop": "No popular items or zones available yet.",
+  "creatureCount": "creatures",
+  "minLevel": "Min level",
+  "continueTitle": "Continue where you left off",
+  "clearHistory": "Clear history",
+  "loadingHistory": "Loading your activity...",
+  "emptyHistory": "No activity yet. Start by opening a creature, quest, or running a search.",
+  "emptyRecentGuest": "No recent creatures yet.",
+  "continueHelp": "Recent local activity and saved browsing context.",
+  "emptyActivityHelp": "Your next local search or detail view will appear here.",
+  "activityUnavailable": "Recent activity is temporarily unavailable; the rest of TibiaHub is still ready.",
+  "partialHighlights": "Some discovery sections could not be refreshed. Available local results are shown.",
+  "loadingHighlights": "Loading local highlights…",
+  "discovery": {
+    "section": "Search section",
+    "label": "Search the Cyclopedia",
+    "placeholder": "Search creatures, bosses, quests, or NPCs",
+    "search": "Discover",
+    "localOnly": "Search TibiaHub knowledge about creatures, quests, items, hunt zones, and NPCs."
+  },
+  "shortcuts": {
+    "title": "Choose your next action",
+    "cyclopedia": "Cyclopedia",
+    "cyclopediaHelp": "Browse creatures, bosses, items, quests, and locations.",
+    "planner": "Team Planner",
+    "plannerHelp": "Build a hunt recommendation from your party and goal.",
+    "quests": "Quest knowledge",
+    "questsHelp": "Review requirements, missions, NPCs, and locations.",
+    "guild": "Guild command center",
+    "guildHelp": "Open member, event, leadership, and hunt operations.",
+    "account": "Sign in",
+    "accountHelp": "Enable recent activity and your guild workspace."
+  },
+  "discoveryData": {
+    "title": "Popular and recent knowledge",
+    "help": "Explore entries players are visiting across TibiaHub.",
+    "emptyHelp": "Highlights will appear as knowledge becomes available.",
+    "creature": "Creature",
+    "item": "Item",
+    "zone": "Hunt zone",
+    "creatureStats": "{{hp}} HP · {{exp}} EXP",
+    "dropSources": "{{count}} known creature sources",
+    "minimumLevel": "Minimum level: {{level}}"
+  },
+  "profileCard": {
+    "title": "Quick Profile",
+    "subtitle": "Your account snapshot and quick access to profile settings.",
+    "manage": "Manage profile",
+    "character": "Character",
+    "world": "World",
+    "guild": "Guild",
+    "vocation": "Vocation",
+    "notSet": "Not set"
+  },
+  "activity": {
+    "creatureViewed": "Creature viewed",
+    "questViewed": "Quest viewed",
+    "openCreature": "Open creature",
+    "openQuest": "Open quest",
+    "search": "Search",
+    "searchWithQuery": "Search: {{query}}",
+    "searchNoQuery": "Search in Cyclopedia",
+    "repeatSearch": "Repeat search",
+    "huntPlan": "Hunt plan",
+    "openPlanner": "Open planner"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "viewMore": "Ver más",
+  "retryMore": "Reintentar carga",
+  "emptyHelp": "Vuelve más tarde para ver nuevos anuncios.",
+  "titlePlaceholder": "Escribe el título del anuncio…",
+  "contentPlaceholder": "Escribe el contenido del anuncio…",
+  "created": "Anuncio creado correctamente.",
+  "deleted": "Anuncio eliminado correctamente.",
+  "confirmDelete": "¿Eliminar “{{title}}”? Se quitará del feed activo de la Guild.",
+  "errors": {
+    "initial": "No se pudieron cargar los anuncios",
+    "initialHelp": "El servicio de anuncios no devolvió resultados. Intenta solicitarlo de nuevo.",
+    "more": "No se pudieron cargar más anuncios",
+    "moreHelp": "Los anuncios ya mostrados siguen disponibles.",
+    "create": "No se pudo crear el anuncio. Tus datos siguen disponibles.",
+    "delete": "No se pudo eliminar el anuncio."
+  }
+}

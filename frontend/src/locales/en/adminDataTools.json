@@ -1,0 +1,22 @@
+{
+  "title": "Data tools",
+  "subtitle": "API monitoring, durable synchronization jobs, and Knowledge operations in one place.",
+  "tabs": {
+    "monitor": "API monitor",
+    "monitorHelp": "External API health checks",
+    "sync": "Full synchronization",
+    "syncHelp": "Run and inspect durable synchronization jobs"
+  },
+  "monitor": {
+    "loading": "Checking external APIs…",
+    "error": "API monitor unavailable",
+    "errorHelp": "No health-check result was returned.",
+    "degraded": "API status could not be refreshed",
+    "degradedHelp": "The last successful health check remains visible.",
+    "apiCount": "{{value}} APIs",
+    "onlineCount": "{{value}} online",
+    "checked": "Checked {{time}}",
+    "showResponse": "Show full response",
+    "hideResponse": "Hide full response"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "title": "Theme Playground",
+  "subtitle": "Review semantic components, contrast, motion, density, and overlay layering across every supported theme.",
+  "reset": "Reset appearance",
+  "gallery": "Theme gallery",
+  "galleryHelp": "Each preview is isolated to its own complete theme token set.",
+  "selected": "Selected theme",
+  "tabs": {
+    "components": "Components",
+    "states": "States",
+    "data": "Data display",
+    "workspace": "Workspace"
+  },
+  "components": {
+    "actions": "Buttons and badges",
+    "forms": "Forms",
+    "overlays": "Dropdowns and dialogs",
+    "motion": "Motion preview"
+  },
+  "actions": {
+    "primary": "Primary",
+    "secondary": "Secondary",
+    "ghost": "Ghost",
+    "danger": "Danger",
+    "disabled": "Disabled"
+  },
+  "tones": {
+    "neutral": "Neutral",
+    "primary": "Primary",
+    "success": "Success",
+    "warning": "Warning",
+    "danger": "Danger",
+    "info": "Info"
+  },
+  "forms": {
+    "name": "Name",
+    "help": "Focus, placeholder, and disabled states use semantic tokens.",
+    "placeholder": "Enter a name",
+    "category": "Category",
+    "creature": "Creature",
+    "quest": "Quest",
+    "notes": "Notes",
+    "notesPlaceholder": "Add an optional note"
+  },
+  "dropdown": {
+    "open": "Toggle dropdown",
+    "closed": "Open the dropdown to inspect its elevation and stacking.",
+    "profile": "Profile",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "dialog": {
+    "open": "Open dialog",
+    "title": "Theme-aware dialog",
+    "description": "This dialog is rendered in a portal above navigation and dropdown layers.",
+    "close": "Close dialog"
+  },
+  "motion": {
+    "play": "Replay preview",
+    "description": "Current motion preference: {{mode}}. Operating-system reduced-motion remains authoritative."
+  },
+  "alerts": {
+    "success": "The operation completed successfully.",
+    "warning": "Review this warning before continuing.",
+    "danger": "The operation could not be completed.",
+    "info": "Additional information is available."
+  },
+  "states": {
+    "empty": "Nothing here yet",
+    "emptyHelp": "Empty states remain readable and actionable in every theme.",
+    "loading": "Loading local data"
+  },
+  "table": {
+    "component": "Component",
+    "state": "State",
+    "token": "Primary token",
+    "button": "Button",
+    "dialog": "Dialog",
+    "disabled": "Disabled control",
+    "ready": "Ready",
+    "layered": "Layered",
+    "visible": "Visible"
+  },
+  "workspace": {
+    "headings": "Workspace heading hierarchy",
+    "shellHeading": "↑ WorkspaceHeader (h1, shell level — not shown here)",
+    "sectionTitle": "Section title (h2)",
+    "sectionHelp": "WorkspaceContentHeader renders an h2 inside workspace page bodies.",
+    "action": "Action",
+    "subSection": "Subsection title (h3)",
+    "subSectionHelp": "Use h3 for sections nested under the page content heading.",
+    "dataRegion": "Bounded data region",
+    "dataRegionHelp": "The data region scrolls internally and keeps table headings visible.",
+    "character": "Character {{number}}",
+    "errorStates": "Workspace states",
+    "errorTitle": "Workspace unavailable",
+    "errorDesc": "The initial request did not return a result.",
+    "degradedTitle": "Workspace could not be refreshed",
+    "degradedDesc": "The last successful content remains visible.",
+    "structuredDialog": "Structured dialog",
+    "dialogHelp": "DialogHeader, DialogBody, and DialogFooter are shown here. The header and footer stay visible while the body scrolls."
+  }
+}

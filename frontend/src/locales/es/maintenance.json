@@ -1,0 +1,72 @@
+{
+  "eyebrow": "Administración controlada",
+  "title": "Mantenimiento",
+  "subtitle": "Valida la integridad primero y retira registros mediante las mismas reglas de negocio de TibiaHub.",
+  "categoriesLabel": "Categorías de mantenimiento",
+  "categories": {
+    "guilds": "Guilds",
+    "users": "Usuarios",
+    "characters": "Personajes",
+    "raffles": "Rifas",
+    "leadership": "Liderazgo",
+    "events": "Eventos",
+    "hunts": "Cacerías",
+    "knowledge": "Conocimiento"
+  },
+  "safety": {
+    "title": "La validación previa es obligatoria",
+    "help": "Nada se elimina desde esta pantalla sin una validación nueva, confirmación exacta del nombre, motivo y auditoría. Los agregados de guild solo se inspeccionan."
+  },
+  "search": "Buscar en esta categoría",
+  "loading": "Cargando registros de mantenimiento…",
+  "error": "Registros de mantenimiento no disponibles",
+  "errorHelp": "No se realizó ninguna acción. Intenta cargar la categoría nuevamente.",
+  "empty": "No se encontraron registros",
+  "emptyHelp": "Cambia la categoría o el término de búsqueda.",
+  "ready": "Lista",
+  "review": "Bloqueada",
+  "preflight": "Revisar validación",
+  "success": "Acción completada y auditada.",
+  "executeError": "La acción fue rechazada o no pudo completarse.",
+  "actions": {
+    "inspect_only": "Inspección de integridad",
+    "deactivate": "Desactivar cuenta",
+    "unlink": "Desvincular personaje heredado",
+    "soft_delete": "Eliminación lógica",
+    "archive": "Archivar",
+    "cancel": "Cancelar",
+    "retire": "Retirar del conocimiento público"
+  },
+  "confirm": {
+    "title": "Confirmar acción de mantenimiento",
+    "help": "Vas a {{action}} “{{label}}”. La integridad se validará otra vez antes de confirmar la transacción.",
+    "typeLabel": "Escribe “{{label}}” exactamente",
+    "reason": "Motivo auditado",
+    "execute": "Ejecutar de forma segura"
+  },
+  "blockers": {
+    "guild_aggregate": "Las guilds son agregados; retira sus registros dependientes mediante cada servicio oficial.",
+    "user_inactive": "Este usuario ya está inactivo.",
+    "final_global_admin": "No se puede desactivar al último administrador global activo.",
+    "character_ownership_workflow": "Los personajes verificados, disputados o con solicitud deben usar el flujo de resolución de propiedad.",
+    "raffle_deleted": "Esta rifa ya está eliminada.",
+    "raffle_running": "No se puede eliminar una rifa en ejecución.",
+    "leadership_active_applications": "Resuelve las solicitudes activas antes de archivar esta vacante.",
+    "leadership_archived": "Esta vacante ya está archivada.",
+    "event_deleted": "Este evento ya está eliminado.",
+    "hunt_not_scheduled": "Mantenimiento solo puede cancelar cacerías programadas.",
+    "knowledge_retired": "Esta entidad de conocimiento ya está retirada."
+  },
+  "counts": {
+    "active_users": "Usuarios activos",
+    "active_events": "Eventos activos",
+    "active_raffles": "Rifas activas",
+    "hunts": "Cacerías",
+    "leadership_openings": "Vacantes de liderazgo",
+    "owned_characters": "Personajes",
+    "participants": "Participantes",
+    "winners": "Ganadores",
+    "active_applications": "Solicitudes activas",
+    "relationships": "Relaciones"
+  }
+}

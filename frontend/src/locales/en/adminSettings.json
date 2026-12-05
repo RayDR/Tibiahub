@@ -1,0 +1,49 @@
+{
+  "title": "System settings",
+  "actions": {
+    "save": "Save changes",
+    "saving": "Saving…"
+  },
+  "states": {
+    "loading": "Loading system settings…",
+    "error": "Settings unavailable",
+    "errorHelp": "The current system settings could not be loaded."
+  },
+  "messages": {
+    "saved": "Settings saved successfully.",
+    "saveError": "Failed to save settings.",
+    "imageUploaded": "Image uploaded for {{category}}.",
+    "imageError": "Upload failed for {{category}}."
+  },
+  "validation": {
+    "title": "Tibia character validation",
+    "enabled": "Enable validation",
+    "enabledHelp": "Validate character names against the Tibia API during registration.",
+    "enabledAria": "Enable character validation",
+    "strict": "Strict mode",
+    "strictHelp": "Block registration if the Tibia API is unavailable.",
+    "strictAria": "Enable strict validation mode"
+  },
+  "discord": {
+    "title": "Discord integration",
+    "webhook": "Webhook URL",
+    "webhookHelp": "Get the webhook URL from Discord server settings → Integrations → Webhooks.",
+    "autoPost": "Auto-post announcements",
+    "autoPostHelp": "Automatically post new announcements to Discord.",
+    "autoPostAria": "Auto-post announcements"
+  },
+  "images": {
+    "title": "Cyclopedia category images",
+    "help": "Set a URL or upload a local file for each creature category card.",
+    "upload": "Upload local image"
+  },
+  "features": {
+    "title": "Guild feature toggles",
+    "raffles": "Guild raffles",
+    "rafflesHelp": "Enable or disable raffle views and registration flows.",
+    "rafflesAria": "Enable Guild raffles",
+    "contests": "Guild contests",
+    "contestsHelp": "Enable or disable contest references in Guild event flows.",
+    "contestsAria": "Enable Guild contests"
+  }
+}

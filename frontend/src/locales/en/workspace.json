@@ -1,0 +1,158 @@
+{
+  "admin": {
+    "title": "TibiaHub Administration",
+    "badge": "Global admin",
+    "navigation": "Administration sections",
+    "loading": "Loading administration...",
+    "context": "Signed in as {{username}}",
+    "controlCenter": "Operational control center"
+  },
+  "adminNav": {
+    "overview": "Overview",
+    "guilds": "Guilds",
+    "users": "Users",
+    "assistance": "Assistance",
+    "knowledge": "Knowledge",
+    "sync": "Sync",
+    "audits": "Audits",
+    "maintenance": "Maintenance",
+    "activities": "Global Activities",
+    "cyclopedia": "Cyclopedia Data",
+    "operations": "System Operations",
+    "appearance": "Theme Playground",
+    "settings": "Settings"
+  },
+  "guild": {
+    "badge": "My guild",
+    "navigation": "Guild sections",
+    "context": "{{character}} · guild operations",
+    "commandCenter": "Guild command center",
+    "selectGuild": "Active guild"
+  },
+  "permission": {
+    "title": "Permission required",
+    "admin": "This operational workspace is available only to global administrators.",
+    "return": "Return to guild workspace"
+  },
+  "noGuild": {
+    "title": "No guild is linked",
+    "help": "Link your Tibia character and guild membership from your profile to open your guild workspace.",
+    "profile": "Open profile"
+  },
+  "assistance": {
+    "title": "Admin assistance mode",
+    "message": "You are managing {{guild}} as a global administrator.",
+    "active": "You are inside an explicit guild-assistance workspace.",
+    "auditNotice": "Actions are audited and do not change your own guild membership.",
+    "return": "Return to Assistance",
+    "badge": "Admin assistance",
+    "publicView": "Open my guild workspace"
+  },
+  "assistanceHub": {
+    "title": "Assistance queue",
+    "subtitle": "Prioritize registered guilds with incomplete setup or open operational alerts.",
+    "allGuilds": "View all guilds",
+    "clear": "No guild needs attention",
+    "clearHelp": "Registered guilds have complete setup and no open operational alerts.",
+    "alerts": "{{count}} alerts",
+    "review": "Review the guild context before making audited changes.",
+    "open": "Open assistance workspace"
+  },
+  "audits": {
+    "title": "Assistance audits",
+    "subtitle": "Choose a registered guild to inspect its existing audited assistance history.",
+    "error": "Audit scopes unavailable",
+    "empty": "No audit scopes",
+    "emptyHelp": "Registered guilds will appear here when available.",
+    "guildHelp": "View the most recent audited assistance actions for this guild.",
+    "open": "Open audit history",
+    "recent": "Recent assistance actions",
+    "noEntries": "No assisted actions are recorded for this guild yet.",
+    "action": "Action",
+    "target": "Target",
+    "date": "Date"
+  },
+  "adminGuilds": {
+    "title": "Registered guilds",
+    "subtitle": "Open an explicit, audited assistance workspace.",
+    "empty": "No registered guilds",
+    "emptyHelp": "Guilds appear here after a member or synchronized roster identifies them.",
+    "open": "Open workspace"
+  },
+  "adminUsers": {
+    "title": "Users and roles",
+    "subtitle": "Assign platform roles and explicit guild-module permissions.",
+    "guildPermissions": "Guild management permissions",
+    "guildPermissionsHelp": "Choose a guild, then grant or revoke its raffle, event, hunt, and announcement permissions as one audited operation.",
+    "guild": "Managed guild",
+    "noGuilds": "No manageable guilds",
+    "selectedGuildPermissions": "{{guild}} module permissions",
+    "loadingGrants": "Loading current permissions…",
+    "activeGrantCount": "{{count}} of {{total}} module permissions active",
+    "grantAll": "Grant all management permissions",
+    "revokeAll": "Revoke all",
+    "grantSuccess": "All {{guild}} management permissions granted to {{user}}.",
+    "grantFailed": "Unable to grant these guild permissions.",
+    "revokeConfirm": "Revoke all {{guild}} module permissions from {{user}}? Access ends immediately.",
+    "revokeSuccess": "Revoked {{count}} active permissions.",
+    "revokeFailed": "Unable to revoke these guild permissions.",
+    "grantsLoadFailed": "Current guild permissions could not be loaded.",
+    "pagination": "User pagination",
+    "columns": {
+      "user": "User",
+      "status": "Status",
+      "roles": "Roles",
+      "guildPermissions": "Guild permissions",
+      "actions": "Actions"
+    }
+  },
+  "users": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "guildRank": "Guild rank",
+    "admin": "Admin",
+    "moderator": "Moderator",
+    "writer": "Writer",
+    "saved": "Permissions updated",
+    "saveFailed": "Unable to update this user",
+    "saving": "Saving…"
+  },
+  "errors": {
+    "guildDirectory": "Guild directory unavailable",
+    "users": "Users unavailable",
+    "tryAgain": "Try again in a moment.",
+    "assistance": "Assistance workspace unavailable"
+  },
+  "common": {
+    "unknownServer": "Unknown server",
+    "noGuild": "No guild",
+    "leader": "Leader",
+    "members": "Members",
+    "setup": "Setup",
+    "alerts": "Open alerts",
+    "loading": "Loading workspace..."
+  },
+  "setup": {
+    "ready": "Ready",
+    "needs_attention": "Needs attention"
+  },
+  "roles": {
+    "global_admin": "Global admin",
+    "guild_leader": "Guild leader",
+    "guild_viceleader": "Viceleader",
+    "guild_member": "Guild member",
+    "delegated_manager": "Delegated manager"
+  },
+  "raffles": {
+    "title": "Raffles",
+    "subtitle": "Manage scheduled draws and review historical raffles in one place.",
+    "tabs": {
+      "upcoming": "Upcoming",
+      "participants": "Participants",
+      "eligibility": "Eligibility",
+      "draw": "Draw",
+      "results": "Results",
+      "history": "History"
+    }
+  }
+}

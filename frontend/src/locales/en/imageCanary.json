@@ -1,0 +1,7 @@
+{
+  "passed": "The production canary passed. A targeted image-only retry is now permitted when the operation is partially complete.",
+  "run": "Run 30-image canary",
+  "success": "Image canary passed: {{succeeded}}/{{total}}.",
+  "failure": "Image canary failed: {{failed}}/{{total}} failures.",
+  "error": "The image canary could not be completed safely."
+}
