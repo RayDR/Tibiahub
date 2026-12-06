@@ -19,8 +19,9 @@ function conversationId(): string {
 }
 
 function initialContext(language: string): AssistantConversationContext {
+  const assistantLanguage = language.startsWith('es') ? 'es' : 'en';
   return {
-    conversation_id: conversationId(), language: language.startsWith('es') ? 'es' : 'en',
+    conversation_id: conversationId(), language: assistantLanguage,
     known_access_unlocks: [], completed_quests: [], owned_items: [], current_location: null,
     character: { vocation: null, level: null }, party_members: [],
   };

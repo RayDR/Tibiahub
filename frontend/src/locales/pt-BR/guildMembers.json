@@ -1,42 +1,42 @@
 {
-  "title": "Miembros de la Guild",
-  "subtitle": "Lista y contexto actual de {{guild}}.",
-  "loading": "Carregando miembros de la Guild…",
+  "title": "Membros da guilda",
+  "subtitle": "Lista e informações atuais de {{guild}}.",
+  "loading": "Carregando membros da guilda…",
   "refresh": "Atualizar lista",
-  "search": "buscar miembros",
-  "searchPlaceholder": "buscar Personagem, vocación o rango",
-  "error": "Lista de la Guild no Disponível",
-  "errorHelp": "No se pudo cargar la lista Salvada.",
-  "empty": "Não há miembros Disponívels",
-  "emptyHelp": "Los miembros aparecerán después de sincronizar la lista.",
-  "noMatches": "Ningún miembro coincide",
-  "noMatchesHelp": "Cambia los términos de busca o el orden.",
+  "search": "Pesquisar membros",
+  "searchPlaceholder": "Pesquisar personagem, vocação ou patente",
+  "error": "Lista da guilda indisponível",
+  "errorHelp": "Não foi possível carregar a lista salva.",
+  "empty": "Não há membros disponíveis",
+  "emptyHelp": "Os membros aparecerão após a sincronização da lista.",
+  "noMatches": "Nenhum membro correspondente",
+  "noMatchesHelp": "Altere os termos da pesquisa ou a ordem.",
   "sources": {
-    "live": "Lista en vivo",
-    "snapshot": "Snapshot Salvo"
+    "live": "Lista atual",
+    "snapshot": "Instantâneo salvo"
   },
   "sort": {
-    "level": "Mayor nivel",
-    "name": "Nombre del Personagem"
+    "level": "Maior nível",
+    "name": "Nome do personagem"
   },
   "fields": {
     "character": "Personagem",
-    "level": "Nivel",
-    "vocation": "Vocación",
-    "rank": "Rango",
-    "lastLogin": "Último acceso"
+    "level": "Nível",
+    "vocation": "Vocação",
+    "rank": "Patente",
+    "lastLogin": "Último acesso"
   },
   "values": {
-    "member": "Miembro"
+    "member": "Membro"
   },
   "levelValue": "Nivel {{level}}",
   "detail": {
-    "title": "Detalle del miembro",
-    "close": "Cerrar detalle del miembro",
-    "role": "Rol",
+    "title": "Detalhes do membro",
+    "close": "Fechar detalhes do membro",
+    "role": "Função",
     "world": "Mundo",
-    "snapshot": "Snapshot",
-    "username": "Usuário de TibiaHub",
+    "snapshot": "Instantâneo",
+    "username": "Usuário do TibiaHub",
     "openProfile": "Abrir perfil público"
   }
 }

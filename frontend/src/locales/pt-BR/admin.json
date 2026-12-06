@@ -1,7 +1,7 @@
 {
-  "adminPanel": "Panel de Admin",
+  "adminPanel": "Painel de administração",
   "administrator": "Administrador",
-  "management": "Gestión de Usuários",
-  "settings": "Configuração del Sistema",
-  "database": "Base de Datos"
+  "management": "Gerenciamento de usuários",
+  "settings": "Configurações do sistema",
+  "database": "Banco de dados"
 }

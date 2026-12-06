@@ -1,16 +1,16 @@
 {
   "title": "Mapa",
-  "help": "Posiciones, áreas relacionadas, rutas y exploración cercana.",
-  "preview": "Contexto del mapa de Tibia",
-  "previewHelp": "Aquí se muestran las coordenadas y los pasos de ruta Disponívels.",
-  "nearby": "Ubicaciones cercanas",
-  "noNearby": "Ainda Não há entidades cercanas vinculadas a esta coordenada.",
-  "distance": "{{distance}} casillas",
-  "unavailable": "Datos del mapa no Disponívels",
-  "placeholder": "Las coordenadas, regiones y rutas aparecerán aquí cuando estén Disponívels.",
-  "coordinates": "Coordenadas de Tibia: {{x}}, {{y}}, piso {{z}}",
-  "bounds": "Límites: {{min_x}}, {{min_y}} a {{max_x}}, {{max_y}}",
-  "unresolved": "Pendiente de resolución espacial exacta",
+  "help": "Posições, áreas relacionadas, rotas e exploração dos arredores.",
+  "preview": "Contexto do mapa de Tibia",
+  "previewHelp": "As coordenadas e etapas de rota disponíveis aparecem aqui.",
+  "nearby": "Locais próximos",
+  "noNearby": "Ainda não há entidades próximas vinculadas a estas coordenadas.",
+  "distance": "{{distance}} quadrados",
+  "unavailable": "Dados do mapa indisponíveis",
+  "placeholder": "As coordenadas, regiões e rotas aparecerão aqui quando estiverem disponíveis.",
+  "coordinates": "Coordenadas de Tibia: {{x}}, {{y}}, andar {{z}}",
+  "bounds": "Limites: {{min_x}}, {{min_y}} a {{max_x}}, {{max_y}}",
+  "unresolved": "Aguardando resolução espacial exata",
   "routeEndpoints": "{{start}} → {{end}}",
-  "routeMapAlt": "Mapa {{index}} de {{route}}"
+  "routeMapAlt": "Mapa {{index}} da rota {{route}}"
 }

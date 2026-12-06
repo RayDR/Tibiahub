@@ -13,7 +13,7 @@ const localeModules = {
 function namespaceResources(modules: Record<string, unknown>): TranslationNamespace {
   const resources: TranslationNamespace = {};
   for (const [modulePath, namespace] of Object.entries(modules)) {
-    const name = modulePath.split('/').at(-1)?.replace(/\.json$/, '');
+    const name = modulePath.split('/').pop()?.replace(/\.json$/, '');
     if (name) resources[name] = namespace as TranslationNamespace;
   }
   return resources;
@@ -59,7 +59,6 @@ i18n
       'pt-BR': { translation: namespaceResources(localeModules['pt-BR'] as Record<string, unknown>) },
     },
     supportedLngs: [...SUPPORTED_LOCALES],
-    nonExplicitSupportedLngs: true,
     fallbackLng: 'en',
     load: 'currentOnly',
     interpolation: { escapeValue: false },
@@ -67,6 +66,7 @@ i18n
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
+      convertDetectedLanguage: normalizeLocale,
     },
   });
 

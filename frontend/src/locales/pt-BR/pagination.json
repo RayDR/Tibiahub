@@ -1,10 +1,10 @@
 {
-  "label": "Paginación",
+  "label": "Paginação",
   "previous": "Anterior",
-  "next": "Siguiente",
+  "next": "Próxima",
   "status": "{{start}}–{{end}} de {{total}} · Página {{page}} de {{pageCount}}",
   "range": "{{start}}–{{end}}",
-  "perPage": "Por página:",
+  "perPage": "Itens por página:",
   "noResults": "Sin resultados",
   "pageShort": "{{page}} / {{pageCount}}"
 }

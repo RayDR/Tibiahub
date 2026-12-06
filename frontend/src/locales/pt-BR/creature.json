@@ -1,12 +1,12 @@
 {
-  "backToCyclopedia": "Volver a Cyclopedia",
+  "backToCyclopedia": "Voltar à Cyclopedia",
   "hp": "Vida",
   "exp": "Experiencia",
-  "max_dmg": "Daño Máx",
-  "summon": "Coste Invoc.",
-  "convince": "Coste Conv.",
-  "immune": "Inmune a",
-  "strong": "Fuerte contra",
-  "weak": "Débil a",
-  "loot": "Estadísticas de Botín"
+  "max_dmg": "Dano máximo",
+  "summon": "Custo de invocação",
+  "convince": "Custo de convencimento",
+  "immune": "Imune a",
+  "strong": "Forte contra",
+  "weak": "Fraco contra",
+  "loot": "Estatísticas de saque"
 }

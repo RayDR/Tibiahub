@@ -19,7 +19,8 @@ const metadataPanel = read('src/components/MapMetadataPanel.tsx');
 const questInsets = read('src/components/quest/QuestMapInsets.tsx');
 const huntDetail = read('src/pages/HuntZoneDetailPage.tsx');
 const styles = read('src/index.css');
-const translations = read('src/i18n.ts');
+const englishMapTranslations = JSON.parse(read('src/locales/en/map.json'));
+const spanishMapTranslations = JSON.parse(read('src/locales/es/map.json'));
 const mapWorkspaceStyles = read('src/styles/map-workspace.css');
 const api = read('../backend/app/api/v1/tibia_map.py');
 
@@ -74,7 +75,9 @@ requireText(api, '"role": "obtained_from"', 'Item map evidence lacks relationshi
 requireText(api, 'HuntZone.knowledge_entity_id.isnot(None)', 'Creature Spawn compatibility is not restricted to canonical HuntZones');
 
 for (const key of ['defaultLocations', 'spatialUnresolved', 'layerFailed', 'markerGroup', 'selectedEntity']) {
-  if ((translations.match(new RegExp(`"${key}"`, 'g')) || []).length < 2) fail(`translation parity is missing ${key}`);
+  if (typeof englishMapTranslations[key] !== 'string' || typeof spanishMapTranslations[key] !== 'string') {
+    fail(`English/Spanish map translations are missing map.${key}`);
+  }
 }
 
 if (!process.exitCode) {

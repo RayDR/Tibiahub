@@ -1,26 +1,26 @@
 {
-  "loading": "Carregando detalles del conocimiento local",
-  "npcUnavailable": "El detalle del NPC no está Disponível",
-  "locationUnavailable": "El detalle de la ubicación no está Disponível",
-  "notFound": "No se encontró este registro local.",
-  "back": "Volver",
-  "noDescription": "Ainda Não há una descripción local Disponível.",
+  "loading": "Carregando detalhes do conhecimento local",
+  "npcUnavailable": "Detalhes do NPC indisponíveis",
+  "locationUnavailable": "Detalhes do local indisponíveis",
+  "notFound": "Este registro local não foi encontrado.",
+  "back": "Voltar",
+  "noDescription": "Ainda não há uma descrição local disponível.",
   "types": {
     "npc": "NPC",
-    "location": "Ubicación",
+    "location": "Local",
     "area": "Área",
-    "town": "Ciudad"
+    "town": "Cidade"
   },
-  "occupation": "Ocupación",
+  "occupation": "Ocupação",
   "sex": "Sexo",
-  "location": "Ubicación",
-  "region": "Región",
-  "minimumLevel": "Nivel mínimo",
+  "location": "Local",
+  "region": "Região",
+  "minimumLevel": "Nível mínimo",
   "premium": "Premium",
   "yes": "Sim",
   "no": "No",
-  "access": "Acceso",
-  "relationships": "Conocimiento local relacionado",
-  "updated": "Datos locales Atualizados el {{date}}",
-  "source": "Abrir página de origen"
+  "access": "Acesso",
+  "relationships": "Conhecimento local relacionado",
+  "updated": "Dados locais atualizados em {{date}}",
+  "source": "Abrir página de origem"
 }

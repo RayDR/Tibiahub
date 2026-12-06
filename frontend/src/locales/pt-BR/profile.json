@@ -1,107 +1,107 @@
 {
   "title": "Perfil",
-  "subtitle": "Administra la identidad de tu Conta y revisa el contexto de Tibia vinculado.",
+  "subtitle": "Gerencie a identidade da sua conta e consulte as informações vinculadas do Tibia.",
   "actions": {
     "edit": "Editar perfil",
-    "save": "Salvar cambios",
+    "save": "Salvar alterações",
     "cancel": "Cancelar"
   },
   "states": {
     "loading": "Carregando perfil…",
-    "error": "Perfil no Disponível",
-    "errorHelp": "Tu perfil no pudo cargarse de forma segura."
+    "error": "Perfil indisponível",
+    "errorHelp": "Não foi possível carregar seu perfil com segurança."
   },
   "messages": {
-    "loadError": "No se pudo cargar el perfil.",
-    "passwordMismatch": "La nueva Senha y su confirmación no coinciden.",
-    "currentRequired": "La Senha actual es obligatoria para establecer una nueva.",
-    "passwordPolicy": "La Senha debe tener entre 8 y 128 caracteres e incluir al menos una letra y un número. Se permiten espacios y Simmbolos.",
-    "saved": "Perfil Atualizado correctamente.",
-    "saveError": "No se pudo Atualizar el perfil."
+    "loadError": "Não foi possível carregar o perfil.",
+    "passwordMismatch": "A nova senha e sua confirmação não correspondem.",
+    "currentRequired": "A senha atual é necessária para definir uma nova.",
+    "passwordPolicy": "A senha deve ter de 8 a 128 caracteres e incluir pelo menos uma letra e um número. Espaços e símbolos são permitidos.",
+    "saved": "Perfil atualizado.",
+    "saveError": "Não foi possível atualizar o perfil."
   },
   "account": {
-    "title": "Informação de la Conta",
-    "editing": "Actualiza los campos editables de la Conta.",
-    "readOnly": "Revisa los campos o elige Editar perfil."
+    "title": "Informações da conta",
+    "editing": "Atualize os campos editáveis da conta.",
+    "readOnly": "Revise os campos ou selecione Editar perfil."
   },
   "fields": {
-    "avatarAlt": "Avatar del perfil",
-    "displayName": "Nombre visible",
-    "title": "Título o biografía breve",
-    "email": "Correo electrónico",
-    "avatar": "URL del avatar",
+    "avatarAlt": "Imagem do perfil",
+    "displayName": "Nome de exibição",
+    "title": "Título ou breve biografia",
+    "email": "E-mail",
+    "avatar": "URL da imagem do perfil",
     "username": "Usuário",
-    "usernameHelp": "El nombre de Usuário no se puede cambiar.",
-    "character": "Personagem de Tibia",
-    "characterHelp": "Contacta a un administrador para cambiar el Personagem vinculado.",
-    "vocation": "Vocación",
-    "guild": "Guild",
-    "rank": "Rango de Guild",
+    "usernameHelp": "O nome de usuário não pode ser alterado.",
+    "character": "Personagem do Tibia",
+    "characterHelp": "Entre em contato com um administrador para alterar o personagem vinculado.",
+    "vocation": "Vocação",
+    "guild": "Guilda",
+    "rank": "Patente da guilda",
     "world": "Mundo",
-    "residence": "Residencia",
-    "status": "Estado de Tibia",
-    "achievementPoints": "Puntos de logros",
-    "memberSince": "Miembro desde"
+    "residence": "Residência",
+    "status": "Status no Tibia",
+    "achievementPoints": "Pontos de conquista",
+    "memberSince": "Membro desde"
   },
   "placeholders": {
-    "displayName": "Cómo te ven otros miembros",
-    "title": "Rol de Guild o biografía breve",
-    "email": "tu@ejemplo.com",
+    "displayName": "Como os outros membros veem você",
+    "title": "Função na guilda ou breve biografia",
+    "email": "voce@exemplo.com",
     "avatar": "https://…/avatar.png"
   },
   "values": {
-    "notSet": "Sin configurar",
-    "noTitle": "Sin título de perfil",
-    "unknown": "Desconocido",
-    "vocationLevel": "{{vocation}} · nivel {{level}}"
+    "notSet": "Não definido",
+    "noTitle": "Sem título no perfil",
+    "unknown": "Desconhecido",
+    "vocationLevel": "{{vocation}} · nível {{level}}"
   },
   "tibia": {
-    "title": "Contexto de Tibia vinculado"
+    "title": "Informações vinculadas do Tibia"
   },
   "emailVerification": {
     "verified": "Verificado",
-    "pending": "Verificación pendiente",
-    "send": "Enviar verificación",
-    "queued": "Si se necesita verificación, se enviarán instrucciones.",
-    "error": "No se pudieron solicitar las instrucciones."
+    "pending": "Verificação pendente",
+    "send": "Enviar verificação",
+    "queued": "As instruções serão enviadas caso a verificação seja necessária.",
+    "error": "Não foi possível solicitar as instruções."
   },
   "ownership": {
-    "title": "Propiedad del Personagem",
-    "help": "Crea un desafío de un solo uso, publícalo en el comentario público del Personagem y solicita la verificación.",
-    "commentInstruction": "Copia este desafío exacto en el comentario público antes de verificar:",
-    "characterPlaceholder": "Nombre exacto del Personagem",
-    "create": "Crear desafío",
-    "verify": "Comprobar comentario",
-    "approve": "Aprobar transferencia",
+    "title": "Propriedade do personagem",
+    "help": "Crie um desafio de uso único, publique-o no comentário público do personagem e solicite a verificação.",
+    "commentInstruction": "Copie este desafio exatamente no comentário público antes de verificar:",
+    "characterPlaceholder": "Nome exato do personagem",
+    "create": "Criar desafio",
+    "verify": "Verificar comentário",
+    "approve": "Aprovar transferência",
     "dispute": "Disputar",
-    "disputeReason": "El propietario actual disputa esta transferencia.",
-    "updated": "Solicitud de propiedad Atualizada.",
-    "error": "No se pudo Atualizar la solicitud.",
+    "disputeReason": "O proprietário atual contestou esta transferência.",
+    "updated": "Solicitação de propriedade atualizada.",
+    "error": "Não foi possível atualizar a solicitação.",
     "status": {
-      "pending": "Esperando comentario",
-      "queued": "En cola",
-      "processing": "Comprobando",
+      "pending": "Aguardando comentário",
+      "queued": "Na fila",
+      "processing": "Verificando",
       "verified": "Verificado",
-      "transfer_pending": "Aprobación de transferencia pendiente",
-      "disputed": "En disputa",
-      "failed": "Fallida",
-      "expired": "Vencida",
-      "rejected": "Rechazada"
+      "transfer_pending": "Aguardando aprovação da transferência",
+      "disputed": "Contestada",
+      "failed": "Falhou",
+      "expired": "Expirada",
+      "rejected": "Rejeitada"
     },
     "failure": {
-      "challenge_not_visible": "El comentario público actual no contiene el desafío.",
-      "character_not_found": "No se encontró el Personagem.",
-      "provider_unavailable": "TibiaData no está Disponível temporalmente.",
-      "challenge_expired": "El desafío venció.",
-      "worker_interrupted": "La verificación no pudo finalizar después del límite de reintentos."
+      "challenge_not_visible": "O comentário público atual não contém o desafio.",
+      "character_not_found": "Personagem não encontrado.",
+      "provider_unavailable": "O TibiaData está temporariamente indisponível.",
+      "challenge_expired": "O desafio expirou.",
+      "worker_interrupted": "Não foi possível concluir a verificação após o limite de tentativas."
     }
   },
   "password": {
-    "title": "Cambiar Senha",
-    "help": "Deja estos campos vacíos para conservar la Senha actual.",
-    "policy": "Entre 8 y 128 caracteres con al menos una letra y un número. Se permiten espacios y Simmbolos.",
-    "current": "Senha actual",
-    "new": "Nueva Senha",
-    "confirm": "Confirmar nueva Senha"
+    "title": "Alterar senha",
+    "help": "Deixe estes campos vazios para manter a senha atual.",
+    "policy": "De 8 a 128 caracteres, com pelo menos uma letra e um número. Espaços e símbolos são permitidos.",
+    "current": "Senha atual",
+    "new": "Nova senha",
+    "confirm": "Confirmar nova senha"
   }
 }

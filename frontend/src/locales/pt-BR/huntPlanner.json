@@ -1,124 +1,124 @@
 {
-  "eyebrow": "Coordinación de Guild",
-  "title": "Planner de Caçadas",
-  "subtitle": "Forma equipos equilibrados, coordina horarios y registra asistencia en un solo espacio.",
-  "loading": "Carregando Caçadas de la Guild…",
+  "eyebrow": "Coordenação da guilda",
+  "title": "Planejador de caçadas",
+  "subtitle": "Monte equipes equilibradas, coordene horários e registre presenças em um só lugar.",
+  "loading": "Carregando as caçadas da guilda…",
   "views": {
     "upcoming": "Próximas",
     "week": "Semana",
-    "month": "Mes"
+    "month": "Mês"
   },
   "calendar": {
-    "label": "Vista del calendario de Caçadas",
-    "previous": "Periodo anterior",
-    "next": "Periodo siguiente"
+    "label": "Visualização do calendário de caçadas",
+    "previous": "Período anterior",
+    "next": "Próximo período"
   },
   "actions": {
-    "create": "Crear Caçada",
+    "create": "Criar caçada",
     "edit": "Editar",
-    "join": "Unirme",
-    "leave": "Salir",
-    "start": "Iniciar Caçada",
-    "finish": "Finalizar Caçada",
+    "join": "Participar",
+    "leave": "Sair",
+    "start": "Iniciar caçada",
+    "finish": "Encerrar caçada",
     "cancel": "Cancelar"
   },
   "status": {
-    "scheduled": "Programada",
-    "in_progress": "En curso",
-    "finished": "Finalizada",
+    "scheduled": "Agendada",
+    "in_progress": "Em andamento",
+    "finished": "Concluída",
     "cancelled": "Cancelada"
   },
   "attendance": {
     "registered": "Registrado",
-    "attended": "Asistió",
+    "attended": "Compareceu",
     "absent": "Ausente",
-    "left": "Salió"
+    "left": "Saiu"
   },
   "zone": {
-    "title": "Zona de caza",
-    "help": "Enriquece la programación con Knowledge actual de TibiaHub o conserva una Caçada totalmente manual.",
-    "modeLabel": "Tipo de ubicación de la Caçada",
+    "title": "Zona de caça",
+    "help": "Enriqueça o planejamento com o conhecimento atual do TibiaHub ou mantenha a caçada totalmente manual.",
+    "modeLabel": "Tipo de local da caçada",
     "modes": {
-      "canonical": "Zona TibiaHub",
+      "canonical": "Zona do TibiaHub",
       "custom": "Caçada personalizada"
     },
-    "customHelp": "La ubicación y el objetivo se conservan como los escribió la Guild. No se inferirá una zona canónica desde ese texto.",
-    "searchLabel": "buscar zonas canónicas",
-    "searchPlaceholder": "Busca por zona de caza o región…",
-    "searching": "Buscando zonas de caza canónicas…",
-    "searchFailed": "No se pudieron cargar las zonas canónicas. Los valores del formulario se conservan.",
-    "resultCount": "{{count}} zonas canónicas Disponívels en este resultado",
+    "customHelp": "O local e o objetivo serão mantidos como escritos pela guilda. Nenhuma zona canônica será inferida desse texto.",
+    "searchLabel": "Pesquisar zonas canônicas",
+    "searchPlaceholder": "Pesquise por zona de caça ou região…",
+    "searching": "Pesquisando zonas de caça canônicas…",
+    "searchFailed": "Não foi possível carregar as zonas canônicas. Os valores do formulário foram mantidos.",
+    "resultCount": "{{count}} zonas canônicas disponíveis neste resultado",
     "canonicalBadge": "Zona canónica",
-    "locationUnknown": "Ubicación no documentada",
-    "level": "Nvl {{level}}+",
-    "clear": "Quitar zona de caza Selecioneda",
-    "creatures": "criaturas",
+    "locationUnknown": "Local não documentado",
+    "level": "Nível {{level}}+",
+    "clear": "Remover zona de caça selecionada",
+    "creatures": "Criaturas",
     "creatureCount": "{{count}} conocidas",
-    "boss": "Boss",
-    "viewAllCreatures": "Ver las {{count}} criaturas",
-    "accessRequired": "Acceso requerido",
-    "accessUnresolved": "Se conoce un requisito de acceso, pero la identidad de su missão Ainda no está resuelta.",
-    "accessUnknown": "Requisito de acceso desconocido",
-    "details": "Detalles de la zona",
-    "viewMap": "Ver en el mapa",
-    "noGeometry": "La posición exacta en el mapa Ainda no está resuelta",
-    "noGeometryShort": "Mapa pendiente",
-    "mapPreview": "Vista del mapa de {{name}}",
-    "notCurrent": "Esta zona de caza ya no está vigente. Elige otra zona o cambia a una Caçada personalizada antes de Salvar.",
-    "notCurrentShort": "Ya no vigente"
+    "boss": "Chefe",
+    "viewAllCreatures": "Ver as {{count}} criaturas",
+    "accessRequired": "Acesso necessário",
+    "accessUnresolved": "Há um requisito de acesso conhecido, mas a missão correspondente ainda não foi identificada.",
+    "accessUnknown": "Requisito de acesso desconhecido",
+    "details": "Detalhes da zona",
+    "viewMap": "Ver no mapa",
+    "noGeometry": "A posição exata no mapa ainda não foi identificada",
+    "noGeometryShort": "Mapa pendente",
+    "mapPreview": "Prévia do mapa de {{name}}",
+    "notCurrent": "Esta zona de caça não está mais ativa. Escolha outra zona ou mude para uma caçada personalizada antes de salvar.",
+    "notCurrentShort": "Não está mais ativa"
   },
   "card": {
-    "level": "Nivel recomendado",
-    "party": "Equipo",
+    "level": "Nível recomendado",
+    "party": "Equipe",
     "vocations": "Vocaciones",
     "attendance": "Asistencia",
-    "any": "Cualquiera",
-    "required": "Roles requeridos"
+    "any": "Qualquer",
+    "required": "Funções necessárias"
   },
   "participants": {
-    "title": "Equipo y asistencia",
-    "empty": "Ainda no se ha unido ningún miembro.",
-    "attended": "Marcar asistencia",
-    "absent": "Marcar ausencia"
+    "title": "Equipe e presenças",
+    "empty": "Ainda não há membros inscritos.",
+    "attended": "Marcar presença",
+    "absent": "Marcar ausência"
   },
   "form": {
-    "createTitle": "Crear Caçada de Guild",
-    "editTitle": "Editar Caçada de Guild",
-    "discordFuture": "Los campos de Discord y voz se guardan solo como metadatos de planificación; la Sincronização está desativad$1 intencionalmente."
+    "createTitle": "Criar caçada da guilda",
+    "editTitle": "Editar caçada da guilda",
+    "discordFuture": "Os campos do Discord e do canal de voz são salvos apenas como metadados de planejamento; a sincronização está intencionalmente desativada."
   },
   "fields": {
-    "scheduled_at": "Fecha y hora",
+    "scheduled_at": "Data e horário",
     "server_name": "Servidor",
-    "location": "Ubicación",
+    "location": "Local",
     "target": "Objetivo",
-    "recommended_level": "Nivel recomendado",
-    "recommended_vocations": "Vocaciones recomendadas",
-    "maximum_participants": "Máximo de participantes",
-    "required_roles": "Cupos de vocación requeridos",
-    "description": "Descripción",
+    "recommended_level": "Nível recomendado",
+    "recommended_vocations": "Vocações recomendadas",
+    "maximum_participants": "Número máximo de participantes",
+    "required_roles": "Vagas necessárias por vocação",
+    "description": "Descrição",
     "discord_channel": "Canal de Discord (futuro)",
     "voice_channel": "Canal de voz (futuro)"
   },
   "empty": {
-    "title": "Não há Caçadas en esta vista",
-    "help": "Elige otro periodo o crea la próxima Caçada de la Guild."
+    "title": "Não há caçadas nesta visualização",
+    "help": "Escolha outro período ou crie a próxima caçada da guilda."
   },
   "error": {
-    "title": "Las Caçadas de la Guild no están Disponívels"
+    "title": "Caçadas da guilda indisponíveis"
   },
   "confirm": {
-    "cancelTitle": "Cancelar Caçada de Guild",
-    "cancelHelp": "Cancela {{target}} para todos los miembros registrados y conserva la Caçada en el historial.",
-    "cancelReason": "Motivo de cancelación"
+    "cancelTitle": "Cancelar caçada da guilda",
+    "cancelHelp": "Cancele {{target}} para todos os membros inscritos e mantenha a caçada no histórico.",
+    "cancelReason": "Motivo do cancelamento"
   },
   "feedback": {
-    "created": "Caçada creada.",
-    "updated": "Caçada Atualizada.",
-    "join": "Te uniste a la Caçada.",
-    "leave": "Saliste de la Caçada.",
+    "created": "Caçada criada.",
+    "updated": "Caçada atualizada.",
+    "join": "Você entrou na caçada.",
+    "leave": "Você saiu da caçada.",
     "start": "Caçada iniciada.",
-    "finish": "Caçada finalizada.",
+    "finish": "Caçada encerrada.",
     "cancel": "Caçada cancelada.",
-    "error": "No se pudo Atualizar la Caçada."
+    "error": "Não foi possível atualizar a caçada."
   }
 }

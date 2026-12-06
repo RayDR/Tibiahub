@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { normalizeLocale } from '../../i18n';
 
 import CompactEntityStrip, {
   type CompactEntityStripItem,
@@ -173,7 +174,11 @@ export default function CyclopediaPopularStrip({
   if (items.length === 0) return null;
 
   const title = t('cyclopedia.discovery.popular', {
-    defaultValue: i18n.resolvedLanguage?.startsWith('es') ? 'Populares' : 'Popular',
+    defaultValue: normalizeLocale(i18n.resolvedLanguage || i18n.language) === 'es'
+      ? 'Populares'
+      : normalizeLocale(i18n.resolvedLanguage || i18n.language) === 'pt-BR'
+        ? 'Populares'
+        : 'Popular',
   });
 
   return (

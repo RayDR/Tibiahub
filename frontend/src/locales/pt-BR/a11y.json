@@ -1,9 +1,9 @@
 {
-  "openCyclopediaMenu": "Abrir menú de Cyclopedia",
-  "search": "buscar",
-  "clearSearch": "Limpiar busca",
+  "openCyclopediaMenu": "Abrir o menu da Cyclopedia",
+  "search": "Pesquisar",
+  "clearSearch": "Limpar pesquisa",
   "languageSelector": "Selector de idioma",
-  "switchLanguageTo": "Cambiar idioma a {{language}}",
+  "switchLanguageTo": "Mudar o idioma para {{language}}",
   "themeSelector": "Selector de tema",
-  "switchThemeTo": "Cambiar tema a {{theme}}"
+  "switchThemeTo": "Mudar o tema para {{theme}}"
 }

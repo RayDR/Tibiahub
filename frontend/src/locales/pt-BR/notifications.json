@@ -1,82 +1,82 @@
 {
   "title": "Notificações",
-  "subtitle": "{{count}} sin leer en tu espacio actual.",
-  "empty": "Ainda Não há Notificações.",
-  "emptyHelp": "Las novedades de Guild y Sorteios aparecerán aquí cuando estén Disponívels.",
-  "loading": "Carregando Notificações…",
-  "error": "Notificações no Disponívels",
-  "errorHelp": "No se pudieron cargar o Atualizar las Notificações.",
-  "unread": "Sin leer",
-  "markAll": "Marcar todas como leídas",
-  "indicator": "{{count}} Notificações sin leer",
+  "subtitle": "{{count}} não lidas na sua área atual.",
+  "empty": "Ainda não há notificações.",
+  "emptyHelp": "As novidades da guilda e dos sorteios aparecerão aqui quando estiverem disponíveis.",
+  "loading": "Carregando notificações…",
+  "error": "Notificações indisponíveis",
+  "errorHelp": "Não foi possível carregar ou atualizar as notificações.",
+  "unread": "Não lidas",
+  "markAll": "Marcar todas como lidas",
+  "indicator": "{{count}} notificações não lidas",
   "types": {
     "raffle_scheduled": {
-      "title": "Sorteio programada",
-      "message": "{{raffle}} ha sido programada."
+      "title": "Sorteio agendado",
+      "message": "{{raffle}} foi agendado."
     },
     "raffle_completed": {
-      "title": "Sorteio completada",
-      "message": "{{raffle}} está lista para revisión privada."
+      "title": "Sorteio concluído",
+      "message": "{{raffle}} está pronto para análise privada."
     },
     "raffle_execution_failed": {
-      "title": "Falló la ejecución",
-      "message": "{{raffle}} no pudo completarse de forma segura."
+      "title": "Falha na execução",
+      "message": "Não foi possível concluir {{raffle}} com segurança."
     },
     "raffle_winner_selected": {
-      "title": "Ganador privado Selecionedo",
-      "message": "Un ganador de {{raffle}} espera publicación."
+      "title": "Vencedor privado selecionado",
+      "message": "Um vencedor de {{raffle}} aguarda publicação."
     },
     "raffle_rerun_performed": {
-      "title": "Repetición completada",
-      "message": "Los resultados Atualizados de {{raffle}} son privados."
+      "title": "Nova execução concluída",
+      "message": "Os resultados atualizados de {{raffle}} são privados."
     },
     "raffle_result_published": {
       "title": "Resultados publicados",
-      "message": "Los resultados de {{raffle}} ahora son públicos."
+      "message": "Os resultados de {{raffle}} agora são públicos."
     },
     "raffle_result_unpublished": {
-      "title": "Resultados retirados",
-      "message": "Los resultados de {{raffle}} volvieron a revisión privada."
+      "title": "Resultados ocultados",
+      "message": "Os resultados de {{raffle}} voltaram para análise privada."
     },
     "raffle_prize_delivered": {
-      "title": "Premio entregado",
-      "message": "Un premio de {{raffle}} fue marcado como entregado."
+      "title": "Prêmio entregue",
+      "message": "Um prêmio de {{raffle}} foi marcado como entregue."
     },
     "raffle_prize_disputed": {
-      "title": "Premio en disputa",
-      "message": "Un premio de {{raffle}} requiere revisión."
+      "title": "Prêmio contestado",
+      "message": "Um prêmio de {{raffle}} precisa ser analisado."
     },
     "raffle_delivery_overdue": {
       "title": "Entrega atrasada",
-      "message": "Un premio de {{raffle}} superó su plazo de entrega."
+      "message": "O prazo de entrega de um prêmio de {{raffle}} foi ultrapassado."
     },
     "leadership_opening_published": {
-      "title": "Vaga de Liderança publicada",
-      "message": "Hay una nueva oportunidad de Liderança en la Guild."
+      "title": "Vaga de liderança publicada",
+      "message": "Há uma nova oportunidade de liderança na guilda."
     },
     "leadership_application_received": {
-      "title": "Candidatura de Liderança recibida",
-      "message": "{{character}} envió una candidatura privada de Liderança."
+      "title": "Candidatura à liderança recebida",
+      "message": "{{character}} enviou uma candidatura privada à liderança."
     },
     "leadership_application_status_changed": {
-      "title": "Estado de candidatura Atualizado",
-      "message": "Tu candidatura de Liderança cambió a {{status}}."
+      "title": "Status da candidatura atualizado",
+      "message": "O status da sua candidatura à liderança mudou para {{status}}."
     },
     "leadership_more_information_requested": {
-      "title": "Se solicitó más Informação",
-      "message": "Tu Guild solicitó más Informação para tu candidatura."
+      "title": "Mais informações solicitadas",
+      "message": "Sua guilda solicitou mais informações sobre sua candidatura."
     },
     "leadership_applicant_replied": {
-      "title": "El candidato respondió",
-      "message": "{{character}} respondió a la revisión de Liderança."
+      "title": "O candidato respondeu",
+      "message": "{{character}} respondeu à análise de liderança."
     },
     "leadership_interview_scheduled": {
-      "title": "Entrevista de Liderança programada",
-      "message": "Los detalles de la entrevista están Disponívels en tu candidatura."
+      "title": "Entrevista de liderança agendada",
+      "message": "Os detalhes da entrevista estão disponíveis na sua candidatura."
     },
     "leadership_application_accepted": {
-      "title": "Candidatura de Liderança aceptada",
-      "message": "{{character}} fue aceptado en TibiaHub; la promoción dentro del juego sigue pendiente."
+      "title": "Candidatura à liderança aceita",
+      "message": "{{character}} foi aceito no TibiaHub; a promoção dentro do jogo ainda está pendente."
     }
   }
 }
