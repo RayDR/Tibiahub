@@ -1,32 +1,20 @@
 import React from 'react';
-import { AlertCircle, Ban, CircleHelp, LoaderCircle, MinusCircle, Scale, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CircleHelp, LoaderCircle, MinusCircle, Scale, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from './cn';
+import { formatNumber, normalizeLocale } from '../../i18n';
+import {
+  assertDataValueEvidence,
+  adaptDataValueState,
+  type DataValuePresentationState,
+} from './dataValueModel';
 
-export type DataValueState =
-  | 'known'
-  | 'zero'
-  | 'verified-none'
-  | 'missing-at-source'
-  | 'not-yet-recovered'
-  | 'conflicting'
-  | 'not-applicable'
-  | 'loading'
-  | 'error';
-
-export interface DataValueAdapterEvidence {
-  verifiedNone?: boolean;
-  missingAtSource?: boolean;
-  notYetRecovered?: boolean;
-  notApplicable?: boolean;
-  conflicting?: readonly string[];
-  error?: boolean;
-  loading?: boolean;
-}
+export type { DataValueState, DataValuePresentationState, DataValueAdapterEvidence, NeutralDataValueState } from './dataValueModel';
+export { adaptDataValueState, assertDataValueEvidence };
 
 export interface DataValueProps<T = React.ReactNode> {
   value?: T | null;
-  state?: DataValueState;
+  state?: DataValuePresentationState;
   format?: (value: T) => React.ReactNode;
   evidence?: readonly string[];
   reason?: React.ReactNode;
@@ -35,20 +23,7 @@ export interface DataValueProps<T = React.ReactNode> {
   label?: React.ReactNode;
   loadingLabel?: React.ReactNode;
   errorLabel?: React.ReactNode;
-}
-
-export function adaptDataValueState(value: unknown, evidence: DataValueAdapterEvidence = {}): DataValueState {
-  if (evidence.loading) return 'loading';
-  if (evidence.error) return 'error';
-  if (evidence.conflicting?.length) return 'conflicting';
-  if (evidence.notApplicable) return 'not-applicable';
-  if (evidence.notYetRecovered) return 'not-yet-recovered';
-  if (evidence.verifiedNone) return 'verified-none';
-  if (evidence.missingAtSource) return 'missing-at-source';
-  if (value === null || value === undefined) return 'missing-at-source';
-  if (typeof value === 'number' && value === 0) return 'zero';
-  if (typeof value === 'boolean' && value === false) return 'known';
-  return 'known';
+  conflictingValues?: readonly unknown[];
 }
 
 export function DataValue<T = React.ReactNode>({
@@ -62,20 +37,33 @@ export function DataValue<T = React.ReactNode>({
   label,
   loadingLabel,
   errorLabel,
+  conflictingValues,
 }: DataValueProps<T>) {
-  const { t } = useTranslation();
-  const resolved = state ?? adaptDataValueState(value);
+  const { t, i18n } = useTranslation();
+  assertDataValueEvidence(state, evidence, conflictingValues);
+  const resolved = state === 'verified-none'
+    ? adaptDataValueState(value, { verifiedNone: true })
+    : state === 'missing-at-source'
+      ? adaptDataValueState(value, { missingAtSource: true })
+      : state === 'conflicting'
+        ? adaptDataValueState(value, { conflictingValues })
+        : state ?? adaptDataValueState(value, { conflictingValues });
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
 
   if (resolved === 'known' || resolved === 'zero') {
     const knownValue = resolved === 'known'
       ? format
         ? format(value as T)
         : typeof value === 'boolean'
-          ? String(value)
+          ? t(value ? 'foundation.dataValue.booleanTrue' : 'foundation.dataValue.booleanFalse')
           : typeof value === 'number'
-            ? String(value)
+            ? formatNumber(value, locale)
             : value as React.ReactNode
-      : format ? format(value as T) : String(value);
+      : format
+        ? format(value as T)
+        : typeof value === 'number'
+          ? formatNumber(value, locale)
+          : String(value);
     return (
       <span className={cn('inline-flex min-w-0 items-baseline gap-1.5', className)} data-data-state={resolved}>
         {label ? <span className="text-content-secondary">{label}</span> : null}
@@ -84,33 +72,41 @@ export function DataValue<T = React.ReactNode>({
     );
   }
 
-  const stateContent: Record<Exclude<DataValueState, 'known' | 'zero'>, { icon: React.ReactNode; text: React.ReactNode }> = {
-    'verified-none': { icon: <ShieldCheck className="size-4" aria-hidden="true" />, text: t('dataValue.verifiedNone') },
-    'missing-at-source': { icon: <CircleHelp className="size-4" aria-hidden="true" />, text: t('dataValue.notAvailable') },
-    'not-yet-recovered': { icon: <LoaderCircle className="size-4" aria-hidden="true" />, text: t('dataValue.notYetRecovered') },
-    conflicting: { icon: <Scale className="size-4" aria-hidden="true" />, text: t('dataValue.conflicting') },
-    'not-applicable': { icon: <MinusCircle className="size-4" aria-hidden="true" />, text: t('dataValue.notApplicable') },
-    loading: { icon: <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />, text: loadingLabel ?? t('dataValue.loading') },
-    error: { icon: <AlertCircle className="size-4" aria-hidden="true" />, text: errorLabel ?? t('dataValue.error') },
+  const stateContent: Record<Exclude<DataValuePresentationState, 'known' | 'zero'>, { icon: React.ReactNode; text: React.ReactNode; tone: string }> = {
+    unavailable: { icon: <CircleHelp className="size-4" aria-hidden="true" />, text: t('foundation.dataValue.notAvailable'), tone: 'muted' },
+    'verified-none': { icon: <ShieldCheck className="size-4" aria-hidden="true" />, text: t('foundation.dataValue.verifiedNone'), tone: 'muted' },
+    'missing-at-source': { icon: <CircleHelp className="size-4" aria-hidden="true" />, text: t('foundation.dataValue.notAvailable'), tone: 'muted' },
+    'not-yet-recovered': { icon: <LoaderCircle className="size-4" aria-hidden="true" />, text: t('foundation.dataValue.notYetRecovered'), tone: 'info' },
+    conflicting: { icon: <Scale className="size-4" aria-hidden="true" />, text: t('foundation.dataValue.conflicting'), tone: 'warning' },
+    'not-applicable': { icon: <MinusCircle className="size-4" aria-hidden="true" />, text: t('foundation.dataValue.notApplicable'), tone: 'muted' },
+    loading: { icon: <span className="ds-skeleton size-4 rounded-full" aria-hidden="true" />, text: loadingLabel ?? t('foundation.dataValue.loading'), tone: 'muted' },
+    error: { icon: <AlertCircle className="size-4" aria-hidden="true" />, text: errorLabel ?? t('foundation.dataValue.error'), tone: 'danger' },
   };
-  const current = stateContent[resolved as Exclude<DataValueState, 'known' | 'zero'>];
+  const current = stateContent[resolved];
+  const conflicting = conflictingValues ?? evidence ?? [];
+  const toneClass = current.tone === 'danger'
+    ? 'text-danger'
+    : current.tone === 'warning'
+      ? 'text-warning'
+      : current.tone === 'info'
+        ? 'text-info'
+        : 'text-content-muted';
 
   return (
-    <div className={cn('inline-flex max-w-full flex-wrap items-center gap-2 rounded-md text-sm text-content-secondary', className)} data-data-state={resolved}>
-      <span className="inline-flex items-center gap-1.5" role={resolved === 'error' ? 'alert' : 'status'}>
-        {resolved === 'not-applicable' ? <Ban className="hidden" aria-hidden="true" /> : null}
+    <span className={cn('inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-md text-sm', toneClass, className)} data-data-state={resolved}>
+      <span className="inline-flex items-center gap-1.5">
         {current.icon}
         {label ? <span>{label}:</span> : null}
         <span>{current.text}</span>
       </span>
-      {reason ? <span className="text-xs text-content-muted">{reason}</span> : null}
-      {resolved === 'conflicting' && evidence?.length ? (
-        <details className="basis-full text-xs text-content-secondary">
-          <summary className="cursor-pointer text-primary">{t('dataValue.viewEvidence')}</summary>
-          <ul className="mt-1 list-disc pl-5">{evidence.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul>
+      {reason ? <span className="text-xs text-content-muted">{reason}</span> : resolved === 'unavailable' ? <span className="text-xs text-content-muted">{t('foundation.dataValue.missingReason')}</span> : null}
+      {resolved === 'conflicting' && conflicting.length ? (
+        <details className="basis-full text-xs text-content-secondary" onClick={(event) => event.stopPropagation()}>
+          <summary className="cursor-pointer text-primary">{t('foundation.dataValue.viewEvidence')}</summary>
+          <ul className="mt-1 list-disc pl-5">{conflicting.map((item, index) => <li key={`${String(item)}-${index}`}>{String(item)}</li>)}</ul>
         </details>
       ) : null}
       {resolved === 'error' || resolved === 'missing-at-source' ? action : null}
-    </div>
+    </span>
   );
 }

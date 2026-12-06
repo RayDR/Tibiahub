@@ -1,5 +1,7 @@
 {
   "dataValue": {
+    "booleanTrue": "Yes",
+    "booleanFalse": "No",
     "known": "Known value",
     "zero": "Real zero",
     "verifiedNone": "Verified none",
@@ -20,5 +22,32 @@
     "freshness": "Freshness and confidence",
     "confidence": "Confidence",
     "notRecorded": "Not recorded in the available metadata"
+  },
+  "showcase": {
+    "title": "CP03-01 State Showcase",
+    "description": "Local demonstration fixtures only — no protected APIs or real user data.",
+    "dataValues": "DataValue states",
+    "known": "Known",
+    "zero": "Zero",
+    "false": "False",
+    "provenance": "Provenance fixtures",
+    "feedback": "Feedback",
+    "compact": "Compact presentation",
+    "retry": "Retry",
+    "retryDemo": "Retry demonstration",
+    "demoFixture": "Demonstration fixture",
+    "emptyTitle": "No local fixture",
+    "emptyDescription": "This is a deliberately empty demonstration.",
+    "loading": "Loading fixture",
+    "errorTitle": "Demonstration error",
+    "errorDescription": "A retry control is shown for visual validation.",
+    "degradedTitle": "Partial fixture",
+    "degradedDescription": "One portion is unavailable while remaining fixture content stays visible.",
+    "completeFixture": "Complete fixture",
+    "partialFixture": "Partial fixture",
+    "providerA": "Demonstration provider",
+    "verification": "Fixture only",
+    "publication": "Public",
+    "freshness": "No source timestamp"
   }
 }

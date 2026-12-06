@@ -1,5 +1,7 @@
 {
   "dataValue": {
+    "booleanTrue": "Sí",
+    "booleanFalse": "No",
     "known": "Valor conocido",
     "zero": "Cero real",
     "verifiedNone": "Ninguno verificado",
@@ -20,5 +22,32 @@
     "freshness": "Actualidad y confianza",
     "confidence": "Confianza",
     "notRecorded": "No registrado en los metadatos disponibles"
+  },
+  "showcase": {
+    "title": "Laboratorio de estados CP03-01",
+    "description": "Solo datos de demostración locales — sin API protegidas ni información real de usuarios.",
+    "dataValues": "Estados de DataValue",
+    "known": "Conocido",
+    "zero": "Cero",
+    "false": "Falso",
+    "provenance": "Pruebas de procedencia",
+    "feedback": "Retroalimentación",
+    "compact": "Presentación compacta",
+    "retry": "Reintentar",
+    "retryDemo": "Reintento de demostración",
+    "demoFixture": "Dato de demostración",
+    "emptyTitle": "No hay datos locales",
+    "emptyDescription": "Esta es una demostración deliberadamente vacía.",
+    "loading": "Cargando dato",
+    "errorTitle": "Error de demostración",
+    "errorDescription": "Se muestra un control de reintento para validación visual.",
+    "degradedTitle": "Dato parcial",
+    "degradedDescription": "Una parte no está disponible mientras el resto sigue visible.",
+    "completeFixture": "Dato completo",
+    "partialFixture": "Dato parcial",
+    "providerA": "Proveedor de demostración",
+    "verification": "Solo demostración",
+    "publication": "Público",
+    "freshness": "Sin fecha de origen"
   }
 }

@@ -196,10 +196,10 @@ export default function ThemePlayground() {
             <div className="grid gap-2 sm:grid-cols-2">
               <DataValue value={42} />
               <DataValue value={0} />
-              <DataValue state="verified-none" />
-              <DataValue state="missing-at-source" reason={t('dataValue.missingReason')} />
+              <DataValue state="verified-none" evidence={['Explicit source confirmation']} />
+              <DataValue state="missing-at-source" reason={t('foundation.dataValue.missingReason')} evidence={['Source field is absent']} />
               <DataValue state="not-yet-recovered" />
-              <DataValue state="conflicting" evidence={['Source A differs', 'Source B differs']} />
+              <DataValue state="conflicting" conflictingValues={['Source A value', 'Source B value']} evidence={['Source A differs', 'Source B differs']} />
               <DataValue state="not-applicable" />
               <DataValue state="loading" />
               <DataValue state="error" action={<AppButton size="sm" variant="secondary">{t('common.retry')}</AppButton>} />
