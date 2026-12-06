@@ -119,3 +119,11 @@ A first implementation should define the translation schema + stale/version sema
 - Quest Library and Quest Detail product polish is merged.
 - Cyclopedia Loot browser exists with canonical item category facets.
 - Canonical NPC and item-related entity support exists in parts of the current detail model, but full NPC catalog/commerce coverage and NPC-based Loot filtering are not yet complete.
+
+## CP03-01 — Presentation foundation and localization
+
+Status: finalized on `cp03/integration`; implementation checkpoint `45582e04fa4ee19dbf1eadaa25a47d93736015ba`. The independently integrable localization checkpoint is `ecc05e95409c0114c7d9fcfecbc3622ca2887037` on `cp03/i18n-foundation-v2`; the original `cp03/i18n-foundation` checkpoint remains preserved.
+
+Completed: locale detection and persistence, independent PT-BR resources and non-destructive locale checks, language regression tests, evidence-aware DataValue and provenance presentation, and responsive/theme showcase evidence. No backend contract or Session Plan changes were made. Native-speaker PT-BR review and integration of explicit evidence into production data consumers remain follow-ups.
+
+See the [CP03-01 finalization report](./reports/2026-12-06-cp03-01-finalization.md) for exact integration instructions, validation results, build provenance, and visual evidence.
