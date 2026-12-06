@@ -27,7 +27,7 @@
   "requiresQuest": "Requiere: {{quest}}",
   "relatedTasks": "Tareas relacionadas",
   "sourceTitle": "Más información",
-  "openSource": "Abrir conocimiento fuente",
+  "openSource": "Abrir fuente de conocimiento",
   "sourceUnavailable": "Página de origen no disponible",
   "stats": {
     "hitpoints": "Vida",

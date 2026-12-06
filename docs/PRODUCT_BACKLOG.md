@@ -36,7 +36,7 @@ Goal: the entire user-facing system should support localization, including dynam
 
 - Complete i18next coverage for every user-facing frontend string.
 - Remove remaining hard-coded English/Spanish copy from components.
-- Start with English and Spanish as fully supported languages; architecture should allow additional locales later.
+- Maintain English (`en`), Spanish (`es`), and Brazilian Portuguese (`pt-BR`) as the three approved static UI locales, with independent translation resources and key parity.
 
 ### Canonical/dynamic knowledge content
 
