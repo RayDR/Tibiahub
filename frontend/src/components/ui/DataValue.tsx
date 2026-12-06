@@ -10,7 +10,6 @@ import {
 } from './dataValueModel';
 
 export type { DataValueState, DataValuePresentationState, DataValueAdapterEvidence, NeutralDataValueState } from './dataValueModel';
-export { adaptDataValueState, assertDataValueEvidence };
 
 export interface DataValueProps<T = React.ReactNode> {
   value?: T | null;
