@@ -1,75 +1,75 @@
 {
-  "eyebrow": "Operaciones actuales de la Guild",
-  "title": "Centro de comando",
-  "subtitle": "Contexto compacto del miembro, salud del Liderança, anuncios y atajos operativos.",
-  "commandSubtitle": "Operaciones en vivo de {{guild}}, organizadas por lo que necesita atención ahora.",
-  "loading": "Carregando centro de comando…",
-  "partialError": "Algunos resúmenes de la Guild no están Disponívels temporalmente.",
-  "characterSummary": "Resumen del Personagem",
+  "eyebrow": "Operações atuais da guilda",
+  "title": "Central de comando",
+  "subtitle": "Resumo do membro, status da liderança, anúncios e atalhos operacionais.",
+  "commandSubtitle": "Operações ativas de {{guild}}, organizadas de acordo com o que precisa de atenção agora.",
+  "loading": "Carregando a central de comando…",
+  "partialError": "Alguns resumos da guilda estão temporariamente indisponíveis.",
+  "characterSummary": "Resumo do personagem",
   "fields": {
-    "role": "Rol",
+    "role": "Função",
     "level": "Nivel",
-    "vocation": "Vocación",
+    "vocation": "Vocação",
     "world": "Mundo"
   },
   "values": {
     "unranked": "Sin rango"
   },
-  "leadershipSummary": "{{active}} viceleaders Ativos · {{openings}} posiciones abiertas",
-  "announcementsHelp": "Anuncios reales más recientes de la Guild.",
-  "noAnnouncementsHelp": "Los nuevos anuncios aparecerán aquí.",
+  "leadershipSummary": "{{active}} vice-líderes ativos · {{openings}} vagas abertas",
+  "announcementsHelp": "Anúncios mais recentes da guilda.",
+  "noAnnouncementsHelp": "Novos anúncios aparecerão aqui.",
   "published": "{{author}} · {{date}}",
-  "announcementDetail": "Detalle del anuncio",
+  "announcementDetail": "Detalhes do anúncio",
   "actions": {
     "events": "Abrir eventos",
-    "members": "Ver miembros",
-    "planHunt": "Planear Caçada"
+    "members": "Ver membros",
+    "planHunt": "Planejar caçada"
   },
   "quickActions": {
-    "title": "Atajos operativos",
-    "help": "Ve directamente al trabajo enfocado de la Guild.",
-    "hunts": "Planner de Caçadas",
+    "title": "Atalhos operacionais",
+    "help": "Acesse diretamente as tarefas da guilda.",
+    "hunts": "Planejador de caçadas",
     "leadership": "Liderança",
     "notifications": "Notificações"
   },
-  "statusLabel": "Señales del centro de comando",
+  "statusLabel": "Indicadores da central de comando",
   "signals": {
-    "todayHunts": "Caçadas de hoy",
-    "openRecruitment": "Reclutamiento abierto",
-    "pendingReviews": "Revisiones pendientes",
+    "todayHunts": "Caçadas de hoje",
+    "openRecruitment": "Recrutamento aberto",
+    "pendingReviews": "Revisões pendentes",
     "notifications": "Notificações sin leer"
   },
   "sections": {
-    "todayHunts": "Caçadas de hoy",
-    "upcomingHunts": "Próximas Caçadas",
-    "leadershipStatus": "Estado del Liderança",
-    "openRecruitment": "Reclutamiento abierto",
-    "guildNews": "Noticias de la Guild",
-    "recentEvents": "eventos recientes",
-    "recentRaffles": "Sorteios recientes",
+    "todayHunts": "Caçadas de hoje",
+    "upcomingHunts": "Próximas caçadas",
+    "leadershipStatus": "Status da liderança",
+    "openRecruitment": "Recrutamento aberto",
+    "guildNews": "Notícias da guilda",
+    "recentEvents": "Eventos recentes",
+    "recentRaffles": "Sorteios recentes",
     "notifications": "Notificações",
-    "recentMembers": "Miembros recientes",
-    "recentActivity": "Actividad reciente"
+    "recentMembers": "Membros recentes",
+    "recentActivity": "Atividade recente"
   },
   "empty": {
-    "todayHunts": "Não há Caçadas programadas para hoy. Aprovecha para planear la siguiente.",
-    "upcomingHunts": "El calendario está libre. Crea una Caçada cuando el equipo esté listo.",
-    "leadership": "El estado del Liderança aparecerá cuando el espacio se inicialice.",
-    "recruitment": "Não há Vagas publicadas que requieran atención.",
-    "news": "Ainda Não há noticias. Los anuncios nuevos aparecerán aquí.",
-    "events": "Não há eventos recientes en el calendario.",
-    "raffles": "Não há Sorteios recientes Disponívels.",
-    "notifications": "Estás al día; las alertas nuevas aparecerán aquí.",
-    "members": "La lista Salvada aparecerá tras sincronizar la Guild.",
-    "activity": "Tu actividad reciente en TibiaHub aparecerá aquí."
+    "todayHunts": "Não há caçadas agendadas para hoje. Aproveite para planejar a próxima.",
+    "upcomingHunts": "O calendário está livre. Crie uma caçada quando a equipe estiver pronta.",
+    "leadership": "O status da liderança aparecerá quando a área for inicializada.",
+    "recruitment": "Não há vagas publicadas que precisem de atenção.",
+    "news": "Ainda não há notícias. Os novos anúncios aparecerão aqui.",
+    "events": "Não há eventos recentes no calendário.",
+    "raffles": "Não há sorteios recentes disponíveis.",
+    "notifications": "Tudo em dia; novos alertas aparecerão aqui.",
+    "members": "A lista salva aparecerá após a sincronização da guilda.",
+    "activity": "Sua atividade recente no TibiaHub aparecerá aqui."
   },
   "activity": {
-    "search": "busca en Cyclopedia",
-    "view_creature": "criatura vista",
-    "view_boss": "Boss visto",
-    "view_item": "Objeto visto",
-    "view_quest": "missão vista",
-    "view_zone": "Zona de caza vista",
-    "hunt_search": "busca de Caçada"
+    "search": "Pesquisa na Cyclopedia",
+    "view_creature": "Criatura visualizada",
+    "view_boss": "Chefe visualizado",
+    "view_item": "Item visualizado",
+    "view_quest": "Missão visualizada",
+    "view_zone": "Zona de caça visualizada",
+    "hunt_search": "Pesquisa de caçada"
   }
 }

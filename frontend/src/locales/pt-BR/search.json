@@ -1,9 +1,9 @@
 {
-  "placeholder": "buscar...",
-  "creaturesPlaceholder": "buscar creaturas...",
-  "bossesPlaceholder": "buscar bosses...",
-  "lootPlaceholder": "buscar loot...",
-  "questsPlaceholder": "buscar Missões...",
-  "zonesPlaceholder": "buscar zonas...",
-  "npcsPlaceholder": "buscar NPCs..."
+  "placeholder": "Pesquisar...",
+  "creaturesPlaceholder": "Pesquisar criaturas...",
+  "bossesPlaceholder": "Pesquisar chefes...",
+  "lootPlaceholder": "Pesquisar saques...",
+  "questsPlaceholder": "Pesquisar missões...",
+  "zonesPlaceholder": "Pesquisar zonas...",
+  "npcsPlaceholder": "Pesquisar NPCs..."
 }

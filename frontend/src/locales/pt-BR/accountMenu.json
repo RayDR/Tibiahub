@@ -1,10 +1,10 @@
 {
-  "open": "Abrir menú de Conta",
-  "label": "Menú de Conta",
+  "open": "Abrir o menu da conta",
+  "label": "Menu da conta",
   "profile": "Perfil",
-  "characters": "Mis Personagens",
-  "security": "Cambiar Senha / Seguridad",
-  "guilds": "Mis Guilds",
-  "admin": "Administración",
-  "logout": "Cerrar Sessão"
+  "characters": "Meus personagens",
+  "security": "Alterar senha / segurança",
+  "guilds": "Minhas guildas",
+  "admin": "Administração",
+  "logout": "Sair"
 }

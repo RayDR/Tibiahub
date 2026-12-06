@@ -5,7 +5,8 @@ const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'
 const home = read('src/pages/HomePage.tsx');
 const api = read('src/services/api.ts');
 const types = read('src/types/index.ts');
-const i18n = read('src/i18n.ts');
+const englishHomeTranslations = JSON.parse(read('src/locales/en/home.json'));
+const spanishHomeTranslations = JSON.parse(read('src/locales/es/home.json'));
 const backend = read('../backend/app/services/boosted_creatures_service.py');
 const boostedContext = read('src/components/cyclopedia/BoostedCreatureContext.tsx');
 const creatureCard = read('src/components/CreatureCard.tsx');
@@ -70,7 +71,8 @@ for (const category of ['creatures', 'bosses', 'items', 'quests', 'zones', 'npcs
 }
 assert.match(home, /to: '\/cyclopedia\?tab=creatures'/);
 assert.match(home, /to: '\/cyclopedia\?tab=bosses'/);
-assert.equal((i18n.match(/"boosted": \{ "badge": "BOOSTED"/g) || []).length, 2, 'BOOSTED copy must exist in EN and ES');
+assert.equal(englishHomeTranslations.boosted?.badge, 'BOOSTED', 'BOOSTED copy must exist in English');
+assert.equal(spanishHomeTranslations.boosted?.badge, 'BOOSTED', 'BOOSTED copy must exist in Spanish');
 assert.doesNotMatch(home, /#[0-9a-f]{3,8}\b/i, 'Home boosted treatment must not add raw colors');
 assert.doesNotMatch(previewStyles, /#[0-9a-f]{3,8}\b/i, 'Cyclopedia preview and boosted treatment must use design tokens');
 assert.doesNotMatch(cardPolish, /#[0-9a-f]{3,8}\b/i, 'Cyclopedia card polish must use design tokens');

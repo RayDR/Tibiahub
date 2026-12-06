@@ -1,15 +1,15 @@
 {
-  "home": "Inicio",
+  "home": "Início",
   "search": "Cyclopedia",
-  "planner": "Hunt Planner",
+  "planner": "Planejador de caçadas",
   "map": "Mapa",
   "quests": "Missões",
-  "creatures": "Creaturas",
-  "bosses": "Bosses",
-  "loot": "Loot",
+  "creatures": "Criaturas",
+  "bosses": "Chefes",
+  "loot": "Saques",
   "zones": "Zonas",
   "npcs": "NPCs",
-  "guild": "Gremio",
-  "admin": "Admin",
-  "management": "Administración"
+  "guild": "Guilda",
+  "admin": "Administração",
+  "management": "Administração"
 }

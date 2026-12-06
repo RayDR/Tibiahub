@@ -1,11 +1,22 @@
 export type SupportedLanguage = 'en' | 'es';
+export type SupportedUiLocale = 'en' | 'es' | 'pt-BR';
 
 export function supportedLanguage(language?: string): SupportedLanguage {
   return language?.toLowerCase().startsWith('es') ? 'es' : 'en';
 }
 
-export function appLocale(language?: string): 'en-US' | 'es-MX' {
-  return supportedLanguage(language) === 'es' ? 'es-MX' : 'en-US';
+export function supportedUiLocale(language?: string): SupportedUiLocale {
+  const locale = language?.toLowerCase() || 'en';
+  if (locale.startsWith('pt')) return 'pt-BR';
+  if (locale.startsWith('es')) return 'es';
+  return 'en';
+}
+
+export function appLocale(language?: string): 'en-US' | 'es-MX' | 'pt-BR' {
+  const locale = supportedUiLocale(language);
+  if (locale === 'es') return 'es-MX';
+  if (locale === 'pt-BR') return 'pt-BR';
+  return 'en-US';
 }
 
 export function formatDate(

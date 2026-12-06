@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { normalizeLocale } from '../../i18n';
 
 import CompactEntityStrip, {
   type CompactEntityStripItem,
@@ -198,9 +199,12 @@ export default function CyclopediaPersonalHistoryStrip({
 
   if (items.length === 0) return null;
 
-  const title = i18n.resolvedLanguage?.startsWith('es')
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
+  const title = locale === 'es'
     ? 'Recientes'
-    : 'Recent';
+    : locale === 'pt-BR'
+      ? 'Recentes'
+      : 'Recent';
 
   return (
     <div data-cyclopedia-context="recent">

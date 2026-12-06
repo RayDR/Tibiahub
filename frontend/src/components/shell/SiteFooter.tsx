@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { TIBIAHUB_BRAND } from '../../assets/brand';
 import { buildIssueUrl } from '../feedback/GitHubFeedbackLink';
 import { Container } from '../ui';
+import { normalizeLocale } from '../../i18n';
 
 type FooterLink = {
   label: string;
@@ -38,11 +39,11 @@ function FooterNavLink({ item }: { item: FooterLink }) {
 
 export default function SiteFooter({ dataVersion }: { dataVersion?: string }) {
   const { i18n } = useTranslation();
-  const isSpanish = i18n.resolvedLanguage?.startsWith('es') ?? false;
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
   const year = new Date().getFullYear();
   const suggestionUrl = buildIssueUrl({ template: 'feature-request.yml', title: '[Suggestion] ' });
 
-  const copy = isSpanish
+  const copy = locale === 'es'
     ? {
         footerLabel: 'Pie de página de TibiaHub',
         shortcutsLabel: 'Accesos del pie de página',
@@ -74,7 +75,39 @@ export default function SiteFooter({ dataVersion }: { dataVersion?: string }) {
         disclaimer: 'Tibia y los recursos oficiales del juego pertenecen a CipSoft GmbH. TibiaHub es un proyecto independiente de fans y no está afiliado, patrocinado ni operado por CipSoft GmbH.',
         attribution: 'Los datos y recursos de terceros conservan la atribución y los derechos de sus respectivas fuentes y propietarios.',
       }
-    : {
+    : locale === 'pt-BR'
+      ? {
+        footerLabel: 'Rodapé do TibiaHub',
+        shortcutsLabel: 'Atalhos do rodapé',
+        knowledgeHub: 'Centro comunitário de conhecimento',
+        tagline: 'Feito pela comunidade de Tibia, para a comunidade de Tibia.',
+        about: 'O TibiaHub reúne Cyclopedia, caçadas, mapa, ferramentas e espaços comunitários em uma experiência para jogadores.',
+        aboutLabel: 'Sobre',
+        legalLabel: 'Jurídico',
+        explore: 'Explorar',
+        cyclopedia: 'Cyclopedia',
+        community: 'Comunidade',
+        information: 'Informações',
+        home: 'Início',
+        huntPlanner: 'Planejador de caçadas',
+        map: 'Mapa',
+        guild: 'Guild',
+        creatures: 'Criaturas',
+        bosses: 'Bosses',
+        loot: 'Loot',
+        quests: 'Missões',
+        huntZones: 'Zonas de caça',
+        npcs: 'NPCs',
+        sourceCode: 'Código-fonte',
+        suggest: 'Sugerir uma melhoria',
+        gameData: 'Referência dos dados',
+        dataVersion: 'Versão dos dados',
+        unavailable: 'indisponível',
+        copyright: `© ${year} TibiaHub. Projeto independente da comunidade.`,
+        disclaimer: 'Tibia e os recursos oficiais do jogo pertencem à CipSoft GmbH. O TibiaHub é um projeto independente de fãs e não é afiliado, patrocinado ou operado pela CipSoft GmbH.',
+        attribution: 'Dados e recursos de terceiros mantêm a atribuição e os direitos de suas respectivas fontes e proprietários.',
+      }
+      : {
         footerLabel: 'TibiaHub footer',
         shortcutsLabel: 'Footer shortcuts',
         knowledgeHub: 'Community knowledge hub',

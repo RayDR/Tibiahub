@@ -3,36 +3,85 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import ts from 'typescript';
-
-const translationFile = path.resolve(process.cwd(), 'src/i18n.ts');
-const sourceText = fs.readFileSync(translationFile, 'utf8');
-const sourceFile = ts.createSourceFile(translationFile, sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
 
 const failures = [];
 
-function propertyName(property) {
-    const { name } = property;
-    if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
-        return name.text;
+function visitObject(object, locale, namespace, leaves, parentPath) {
+    for (const [name, value] of Object.entries(object)) {
+        const key = parentPath ? `${parentPath}.${name}` : name;
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+            visitObject(value, locale, namespace, leaves, key);
+        } else if (typeof value === 'string') {
+            leaves.set(`${namespace}.${key}`, value);
+        } else {
+            failures.push(`${locale}:${namespace}.${key} must be a string or nested object`);
+        }
     }
-    failures.push(`Unsupported computed translation property at ${sourceFile.getLineAndCharacterOfPosition(name.getStart()).line + 1}`);
-    return null;
 }
 
-function objectProperty(object, expectedName, context) {
-    if (!ts.isObjectLiteralExpression(object)) {
-        failures.push(`${context} must be an object literal`);
-        return null;
-    }
-    const matches = object.properties.filter(
-        (property) => ts.isPropertyAssignment(property) && propertyName(property) === expectedName,
-    );
-    if (matches.length !== 1) {
-        failures.push(`${context} must contain exactly one ${expectedName} property; found ${matches.length}`);
-        return null;
-    }
-    return matches[0].initializer;
+function findDuplicateJsonKeys(text) {
+    const duplicates = new Set();
+    let index = 0;
+    const skipWhitespace = () => {
+        while (index < text.length && /\s/.test(text[index])) index += 1;
+    };
+    const parseString = () => {
+        const start = index;
+        index += 1;
+        while (index < text.length) {
+            if (text[index] === '\\') {
+                index += 2;
+            } else if (text[index] === '"') {
+                index += 1;
+                break;
+            } else {
+                index += 1;
+            }
+        }
+        return JSON.parse(text.slice(start, index));
+    };
+    const parseObject = () => {
+        const seen = new Set();
+        index += 1;
+        skipWhitespace();
+        while (index < text.length && text[index] !== '}') {
+            skipWhitespace();
+            const key = parseString();
+            skipWhitespace();
+            if (text[index] === ':') index += 1;
+            skipWhitespace();
+            if (seen.has(key)) duplicates.add(key);
+            seen.add(key);
+            parseValue();
+            skipWhitespace();
+            if (text[index] === ',') index += 1;
+            skipWhitespace();
+        }
+        if (text[index] === '}') index += 1;
+    };
+    const parseArray = () => {
+        index += 1;
+        skipWhitespace();
+        while (index < text.length && text[index] !== ']') {
+            parseValue();
+            skipWhitespace();
+            if (text[index] === ',') index += 1;
+            skipWhitespace();
+        }
+        if (text[index] === ']') index += 1;
+    };
+    const parseValue = () => {
+        skipWhitespace();
+        if (text[index] === '{') parseObject();
+        else if (text[index] === '[') parseArray();
+        else if (text[index] === '"') parseString();
+        else {
+            while (index < text.length && !/[,}\]]/.test(text[index])) index += 1;
+        }
+    };
+    skipWhitespace();
+    parseValue();
+    return [...duplicates];
 }
 
 function readNamespaceLocale(locale) {
@@ -45,21 +94,16 @@ function readNamespaceLocale(locale) {
     for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort()) {
         const namespace = path.basename(file, '.json');
         let parsed;
+        const text = fs.readFileSync(path.join(localeDir, file), 'utf8');
         try {
-            parsed = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
+            parsed = JSON.parse(text);
         } catch (error) {
             failures.push(`${locale}/${file} is invalid JSON: ${error.message}`);
             continue;
         }
-        function visit(object, parentPath) {
-            for (const [name, value] of Object.entries(object)) {
-                const key = parentPath ? `${parentPath}.${name}` : name;
-                if (value && typeof value === 'object' && !Array.isArray(value)) visit(value, key);
-                else if (typeof value === 'string') leaves.set(`${namespace}.${key}`, value);
-                else failures.push(`${locale}:${namespace}.${key} must be a string or nested object`);
-            }
-        }
-        visit(parsed, '');
+        const duplicates = findDuplicateJsonKeys(text);
+        for (const key of duplicates) failures.push(`${locale}/${file} contains duplicate JSON key "${key}"`);
+        visitObject(parsed, locale, namespace, leaves, '');
     }
     return leaves;
 }
@@ -111,10 +155,21 @@ for (const key of [...englishKeys].sort()) {
             failures.push(`${key} has mismatched interpolation variables: English [${englishVariables.join(', ') }], ${locale} [${variables.join(', ')}]`);
         }
     }
+
+    const pluralSuffixes = ['_zero', '_one', '_two', '_few', '_many', '_other', '_plural'];
+    for (const [locale, translations] of [['en', english], ['es', spanish], ['pt-BR', portuguese]]) {
+        for (const key of [...translations.keys()].filter((candidate) => pluralSuffixes.some((suffix) => candidate.endsWith(suffix)))) {
+            const base = pluralSuffixes.reduce((value, suffix) => value.endsWith(suffix) ? value.slice(0, -suffix.length) : value, key);
+            if (![...translations.keys()].some((candidate) => candidate === base || candidate.startsWith(`${base}_`))) {
+                failures.push(`${locale}:${key} has no matching base-key family`);
+            }
+        }
+    }
 }
 
 console.log(`English translation keys: ${english.size}`);
 console.log(`Spanish translation keys: ${spanish.size}`);
+console.log(`Portuguese (Brazil) translation keys: ${portuguese.size}`);
 console.log(`English keys missing in Spanish: ${missingInSpanish.length}`);
 console.log(`Spanish keys missing in English: ${missingInEnglish.length}`);
 

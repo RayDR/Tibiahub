@@ -2,7 +2,7 @@ export type AssistantDaypart = 'morning' | 'afternoon' | 'evening';
 
 type CopySet = Record<AssistantDaypart, string[]> & { supporting: string[] };
 
-const COPY: Record<'en' | 'es', CopySet> = {
+const COPY: Record<'en' | 'es' | 'pt-BR', CopySet> = {
   en: {
     morning: [
       'What adventure should we start today?',
@@ -61,6 +61,35 @@ const COPY: Record<'en' | 'es', CopySet> = {
       'Encuentra criaturas, loot, accesos y rutas sin perder tiempo buscando entre páginas.',
     ],
   },
+  'pt-BR': {
+    morning: [
+      'Qual aventura devemos começar hoje?',
+      'Qual tarefa vamos concluir nesta manhã?',
+      'Vamos encontrar uma boa caçada para começar o dia?',
+      'Qual é seu objetivo no Tibia hoje?',
+    ],
+    afternoon: [
+      'Qual caçada devemos planejar nesta tarde?',
+      'Qual tarefa você quer tirar da lista hoje?',
+      'Vamos encontrar seu próximo objetivo?',
+      'Qual parte do Tibia devemos explorar esta tarde?',
+    ],
+    evening: [
+      'Que aventura ainda temos para esta noite?',
+      'Qual caçada vamos fazer hoje à noite?',
+      'Mais uma missão antes de terminar o dia?',
+      'O que você deseja descobrir no Tibia hoje à noite?',
+      'Vamos encontrar aquela caçada que você está adiando?',
+    ],
+    supporting: [
+      'Conclua suas tarefas semanais, prepare sua próxima caçada ou encontre o item que falta no seu equipamento.',
+      'De uma missão pendente ao seu próximo local de caça, diga no que está pensando.',
+      'Planeje uma caçada, encontre loot ou descubra o que precisa para entrar em uma nova área.',
+      'Bounty Hunter, missões, bosses ou loot: podemos encontrar seu próximo objetivo.',
+      'Falta uma tarefa, uma missão ou uma boa caçada? Podemos começar por aí.',
+      'Encontre criaturas, loot, requisitos de acesso e rotas sem procurar em várias páginas.',
+    ],
+  },
 };
 
 function stableIndex(value: string, length: number): number {
@@ -94,7 +123,7 @@ export function assistantHeroSessionSeed(): string {
 }
 
 export function selectAssistantHeroCopy(language: string, now: Date, sessionSeed: string) {
-  const locale = language.startsWith('es') ? 'es' : 'en';
+  const locale = language.startsWith('pt') ? 'pt-BR' : language.startsWith('es') ? 'es' : 'en';
   const daypart = daypartFromHour(now.getHours());
   const localDate = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   const seed = `${localDate}:${daypart}:${locale}:${sessionSeed}`;

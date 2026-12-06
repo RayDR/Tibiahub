@@ -1,18 +1,18 @@
 {
-  "homeLabel": "Abrir inicio de TibiaHub",
-  "primaryNavigation": "Navegación principal",
-  "mobileNavigation": "Navegación móvil",
+  "homeLabel": "Abrir o início do TibiaHub",
+  "primaryNavigation": "Navegação principal",
+  "mobileNavigation": "Navegação para dispositivos móveis",
   "profile": "Perfil",
-  "breadcrumbs": "Contexto de la página",
+  "breadcrumbs": "Caminho da página",
   "context": {
-    "admin": "Espacio de administración",
-    "guild": "Espacio de la Guild",
-    "creature": "Detalle de criatura",
-    "item": "Detalle de objeto",
-    "quest": "Detalle de missão",
-    "huntZone": "Detalle de zona de caza",
-    "npc": "Detalle de NPC",
-    "location": "Detalle de ubicación",
+    "admin": "Área de administração",
+    "guild": "Área da guilda",
+    "creature": "Detalhes da criatura",
+    "item": "Detalhes do item",
+    "quest": "Detalhes da missão",
+    "huntZone": "Detalhes da zona de caça",
+    "npc": "Detalhes do NPC",
+    "location": "Detalhes do local",
     "account": "Conta"
   }
 }

@@ -1,6 +1,8 @@
 {
   "english": "Inglés",
   "spanish": "Español",
+  "portugueseBrazil": "Portugués de Brasil",
   "regionUS": "EN · US",
-  "regionMX": "ES · México"
+  "regionMX": "ES · México",
+  "regionBR": "PT-BR"
 }

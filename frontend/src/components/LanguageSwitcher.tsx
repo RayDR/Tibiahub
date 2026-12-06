@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faLanguage } from '@fortawesome/free-solid-svg-icons';
 
 import { useViewportPopover } from '../hooks/useViewportPopover';
+import { SUPPORTED_LOCALES, normalizeLocale } from '../i18n';
 
 export default function LanguageSwitcher() {
     const { i18n, t } = useTranslation();
@@ -17,11 +18,12 @@ export default function LanguageSwitcher() {
     });
 
     const languages = [
-        { code: 'en', name: t('language.english'), short: 'EN', region: t('language.regionUS') },
-        { code: 'es', name: t('language.spanish'), short: 'ES', region: t('language.regionMX') },
-    ];
+        { code: 'en' as const, name: t('language.english'), short: 'EN', region: t('language.regionUS') },
+        { code: 'es' as const, name: t('language.spanish'), short: 'ES', region: t('language.regionMX') },
+        { code: 'pt-BR' as const, name: t('language.portugueseBrazil'), short: 'PT-BR', region: t('language.regionBR') },
+    ].filter((language) => SUPPORTED_LOCALES.includes(language.code));
 
-    const activeCode = (i18n.resolvedLanguage || i18n.language || 'en').split('-')[0];
+    const activeCode = normalizeLocale(i18n.resolvedLanguage || i18n.language);
     const currentLang = languages.find(lang => lang.code === activeCode) || languages[0];
 
     useEffect(() => {
