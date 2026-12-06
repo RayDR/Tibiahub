@@ -4,106 +4,41 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const frontend = path.resolve(process.cwd());
-function readLocaleFiles(locale) {
-  const localeDir = path.join(frontend, 'src/locales', locale);
-  if (!fs.existsSync(localeDir)) return null;
-  const namespaces = {};
-  for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort()) {
-    const name = path.basename(file, '.json');
-    namespaces[name] = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
-  }
-  return namespaces;
-}
+const locales = ['en', 'es', 'pt-BR'];
 
-const replacements = [
-  [/¿/g, ''], [/¡/g, ''],
-  [/esta\s+función/gi, 'este recurso'], [/Esta\s+función/gi, 'Este recurso'],
-  [/deshabilitado/gi, 'desativado'], [/deshabilitada/gi, 'desativada'], [/deshabilitar/gi, 'desativar'],
-  [/habilitad[oa]/gi, 'ativad$1'], [/habilitar/gi, 'ativar'],
-  [/Configuración/gi, 'Configuração'], [/configuración/gi, 'configuração'],
-  [/Misiones/gi, 'Missões'], [/misiones/gi, 'missões'], [/Misión/gi, 'Missão'], [/misión/gi, 'missão'],
-  [/Quests/gi, 'Missões'], [/quest/gi, 'missão'],
-  [/Criatura/gi, 'Criatura'], [/criatura/gi, 'criatura'], [/Criaturas/gi, 'Criaturas'], [/criaturas/gi, 'criaturas'],
-  [/Personajes/gi, 'Personagens'], [/personajes/gi, 'personagens'], [/Personaje/gi, 'Personagem'], [/personaje/gi, 'personagem'],
-  [/Usuarios/gi, 'Usuários'], [/usuarios/gi, 'usuários'], [/Usuario/gi, 'Usuário'], [/usuario/gi, 'usuário'],
-  [/Información/gi, 'Informação'], [/información/gi, 'informação'], [/informaciones/gi, 'informações'],
-  [/Sincronización/gi, 'Sincronização'], [/sincronización/gi, 'sincronização'],
-  [/Acción/gi, 'Ação'], [/acción/gi, 'ação'], [/Acciones/gi, 'Ações'], [/acciones/gi, 'ações'],
-  [/Sesión/gi, 'Sessão'], [/sesión/gi, 'sessão'],
-  [/Notificaciones/gi, 'Notificações'], [/notificaciones/gi, 'notificações'],
-  [/Notificación/gi, 'Notificação'], [/notificación/gi, 'notificação'],
-  [/Configuraciones/gi, 'Configurações'], [/configuraciones/gi, 'configurações'],
-  [/Cuenta/gi, 'Conta'], [/cuenta/gi, 'conta'], [/Cuentas/gi, 'Contas'], [/cuentas/gi, 'contas'],
-  [/Contraseña/gi, 'Senha'], [/contraseña/gi, 'senha'], [/Contraseñas/gi, 'Senhas'], [/contraseñas/gi, 'senhas'],
-  [/Buscar/gi, 'Buscar'], [/búsqueda/gi, 'busca'], [/buscar/gi, 'buscar'],
-  [/Cargando/gi, 'Carregando'], [/cargando/gi, 'carregando'],
-  [/Actualizad/gi, 'Atualizad'], [/actualizad/gi, 'atualizad'], [/Actualizar/gi, 'Atualizar'], [/actualizar/gi, 'atualizar'],
-  [/Disponible/gi, 'Disponível'], [/disponible/gi, 'disponível'], [/Disponibles/gi, 'Disponíveis'], [/disponibles/gi, 'disponíveis'],
-  [/Intentar/gi, 'Tentar'], [/intentar/gi, 'tentar'],
-  [/Error/gi, 'Erro'], [/error/gi, 'erro'],
-  [/Vacante/gi, 'Vaga'], [/vacante/gi, 'vaga'],
-  [/Liderazgo/gi, 'Liderança'], [/liderazgo/gi, 'liderança'],
-  [/Guild/gi, 'Guild'], [/Guilds/gi, 'Guilds'],
-  [/Rifas/gi, 'Sorteios'], [/rifas/gi, 'sorteios'], [/Rifa/gi, 'Sorteio'], [/rifa/gi, 'sorteio'],
-  [/Eventos/gi, 'Eventos'], [/eventos/gi, 'eventos'],
-  [/Cacerías/gi, 'Caçadas'], [/cacerías/gi, 'caçadas'], [/Cacería/gi, 'Caçada'], [/cacería/gi, 'caçada'],
-  [/Activo/gi, 'Ativo'], [/activo/gi, 'ativo'], [/Activos/gi, 'Ativos'], [/activos/gi, 'ativos'],
-  [/Inactivo/gi, 'Inativo'], [/inactivo/gi, 'inativo'],
-  [/Guardando/gi, 'Salvando'], [/guardando/gi, 'salvando'], [/Guardado/gi, 'Salvo'], [/guardado/gi, 'salvo'],
-  [/Guardad/gi, 'Salvad'], [/guardad/gi, 'salvad'], [/Guardar/gi, 'Salvar'], [/guardar/gi, 'salvar'],
-  [/Eliminar/gi, 'Excluir'], [/eliminar/gi, 'excluir'], [/Eliminad/gi, 'Excluí'], [/eliminad/gi, 'excluí'],
-  [/Añadir/gi, 'Adicionar'], [/añadir/gi, 'adicionar'], [/Agregar/gi, 'Adicionar'], [/agregar/gi, 'adicionar'],
-  [/Selecciona/gi, 'Selecione'], [/selecciona/gi, 'selecione'], [/Seleccionar/gi, 'Selecionar'], [/seleccionar/gi, 'selecionar'],
-  [/Mostrar/gi, 'Mostrar'], [/Ocultar/gi, 'Ocultar'],
-  [/Tareas/gi, 'Tarefas'], [/tareas/gi, 'tarefas'], [/Tarea/gi, 'Tarefa'], [/tarea/gi, 'tarefa'],
-  [/Aún/gi, 'Ainda'], [/aún/gi, 'ainda'], [/No hay/gi, 'Não há'], [/no hay/gi, 'não há'],
-  [/Sí/gi, 'Sim'], [/sí/gi, 'sim'], [/No disponible/gi, 'Não disponível'], [/no disponible/gi, 'não disponível'],
-];
-
-function esToPt(value) {
-  const placeholders = [];
-  let result = value.replace(/{{[^}]+}}/g, (placeholder) => {
-    const token = `__TIBIAHUB_PLACEHOLDER_${placeholders.length}__`;
-    placeholders.push([token, placeholder]);
-    return token;
-  });
-  for (const [pattern, replacement] of replacements) result = result.replace(pattern, replacement);
-  for (const [token, placeholder] of placeholders) result = result.replace(token, placeholder);
-  return result;
-}
-
-function writeLocale(locale, namespaces) {
-  const localeDir = path.join(frontend, 'src/locales', locale);
-  fs.mkdirSync(localeDir, { recursive: true });
-  for (const file of fs.readdirSync(localeDir)) {
-    if (file.endsWith('.json')) fs.rmSync(path.join(localeDir, file));
-  }
-  for (const [name, value] of Object.entries(namespaces)) {
-    fs.writeFileSync(path.join(localeDir, `${name}.json`), `${JSON.stringify(value, null, 2)}\n`);
+function visitLocaleObject(value, keys, namespace, parent = '') {
+  for (const [key, child] of Object.entries(value)) {
+    const full = parent ? `${parent}.${key}` : key;
+    if (child && typeof child === 'object' && !Array.isArray(child)) {
+      visitLocaleObject(child, keys, namespace, full);
+    } else if (typeof child === 'string') {
+      keys.set(`${namespace}.${full}`, child);
+    }
   }
 }
 
-const en = readLocaleFiles('en');
-const es = readLocaleFiles('es');
-if (!en || !es) throw new Error('Could not find inline or extracted i18n resources');
-
-function ptNamespaces() {
-  const pt = {};
-  for (const name of Object.keys(es)) {
-    pt[name] = {};
+function leafKeys(locale) {
+  const dir = path.join(frontend, 'src/locales', locale);
+  const keys = new Map();
+  if (!fs.existsSync(dir)) return keys;
+  for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.json')).sort()) {
+    const namespace = path.basename(file, '.json');
+    const parsed = JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8'));
+    visitLocaleObject(parsed, keys, namespace);
   }
-  function transform(value) {
-    if (typeof value === 'string') return esToPt(value);
-    const next = {};
-    for (const [key, child] of Object.entries(value)) next[key] = transform(child);
-    return next;
-  }
-  for (const [name, value] of Object.entries(es)) pt[name] = transform(value);
-  return pt;
+  return keys;
 }
 
-writeLocale('en', en);
-writeLocale('es', es);
-writeLocale('pt-BR', ptNamespaces());
+const resources = Object.fromEntries(locales.map((locale) => [locale, leafKeys(locale)]));
+let failures = 0;
+for (const locale of locales) {
+  for (const key of resources.en.keys()) {
+    if (!resources[locale].has(key)) {
+      failures += 1;
+      console.error(`Missing ${locale} key: ${key}`);
+    }
+  }
+}
 
-console.log(`Extracted ${Object.keys(en).length} feature namespaces for EN, ES and PT-BR`);
+if (failures) process.exit(1);
+console.log(`Structural locale check passed: ${locales.join(', ')} contain the same ${resources.en.size} EN keys.`);

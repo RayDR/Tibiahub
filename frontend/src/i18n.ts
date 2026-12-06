@@ -59,7 +59,6 @@ i18n
       'pt-BR': { translation: namespaceResources(localeModules['pt-BR'] as Record<string, unknown>) },
     },
     supportedLngs: [...SUPPORTED_LOCALES],
-    nonExplicitSupportedLngs: true,
     fallbackLng: 'en',
     load: 'currentOnly',
     interpolation: { escapeValue: false },
@@ -67,6 +66,7 @@ i18n
       order: ['localStorage', 'navigator', 'htmlTag'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
+      convertDetectedLanguage: normalizeLocale,
     },
   });
 

@@ -1,22 +1,22 @@
 {
   "medieval": {
     "name": "Medieval",
-    "description": "Oro cálido, texto pergamino y acero azul profundo."
+    "description": "Dourado quente, texto em pergaminho e aço azul-escuro."
   },
   "tibia-stone": {
-    "name": "Piedra de Tibia",
-    "description": "Piedra y metal desgastados con oro discreto."
+    "name": "Pedra de Tibia",
+    "description": "Pedra e metal desgastados com detalhes dourados discretos."
   },
   "midnight-arcana": {
-    "name": "Arcano Nocturno",
-    "description": "Violeta arcano y cian sobre un cielo de medianoche."
+    "name": "Arcano da meia-noite",
+    "description": "Violeta arcano e ciano sob um céu noturno."
   },
   "blood-moon": {
-    "name": "Luna de Sangre",
-    "description": "Luz lunar carmeSim con acentos de brasa."
+    "name": "Lua de sangue",
+    "description": "Luz do luar carmesim com detalhes em brasa."
   },
   "high-contrast": {
-    "name": "Alto Contraste",
-    "description": "Máxima separación, foco brillante y bordes definidos."
+    "name": "Alto contraste",
+    "description": "Máxima distinção, foco destacado e bordas bem definidas."
   }
 }

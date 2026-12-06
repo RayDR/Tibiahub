@@ -1,22 +1,22 @@
 {
-  "title": "Herramientas de datos",
-  "subtitle": "Monitoreo de API, trabajos duraderos de Sincronização y operaciones de Conocimiento en un solo lugar.",
+  "title": "Ferramentas de dados",
+  "subtitle": "Monitoramento de APIs, tarefas de sincronização duradouras e operações de conhecimento em um só lugar.",
   "tabs": {
-    "monitor": "Monitor de API",
-    "monitorHelp": "Comprobaciones de estado de API externas",
+    "monitor": "Monitor de APIs",
+    "monitorHelp": "Verificações de status de APIs externas",
     "sync": "Sincronização completa",
-    "syncHelp": "Ejecuta y revisa trabajos duraderos de Sincronização"
+    "syncHelp": "Execute e acompanhe tarefas de sincronização duradouras"
   },
   "monitor": {
-    "loading": "Comprobando API externas…",
-    "error": "Monitor de API no Disponível",
-    "errorHelp": "No se recibió ningún resultado de estado.",
-    "degraded": "No se pudo Atualizar el estado de las API",
-    "degradedHelp": "La última comprobación correcta sigue visible.",
-    "apiCount": "{{value}} API",
-    "onlineCount": "{{value}} en línea",
-    "checked": "Comprobado a las {{time}}",
-    "showResponse": "Mostrar respuesta completa",
-    "hideResponse": "Ocultar respuesta completa"
+    "loading": "Verificando APIs externas…",
+    "error": "Monitor de APIs indisponível",
+    "errorHelp": "Nenhum resultado de status foi recebido.",
+    "degraded": "Não foi possível atualizar o status das APIs",
+    "degradedHelp": "A verificação anterior continua visível.",
+    "apiCount": "{{value}} APIs",
+    "onlineCount": "{{value}} online",
+    "checked": "Verificado às {{time}}",
+    "showResponse": "Mostrar resposta completa",
+    "hideResponse": "Ocultar resposta completa"
   }
 }

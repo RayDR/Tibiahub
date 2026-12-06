@@ -1,18 +1,18 @@
 {
-  "viewMore": "Ver más",
-  "retryMore": "ReTentar carga",
-  "emptyHelp": "Vuelve más tarde para ver nuevos anuncios.",
-  "titlePlaceholder": "Escribe el título del anuncio…",
-  "contentPlaceholder": "Escribe el contenido del anuncio…",
-  "created": "Anuncio creado correctamente.",
-  "deleted": "Anuncio Excluío correctamente.",
-  "confirmDelete": "Excluir “{{title}}”? Se quitará del feed Ativo de la Guild.",
+  "viewMore": "Ver mais",
+  "retryMore": "Tentar carregar novamente",
+  "emptyHelp": "Volte mais tarde para ver novos anúncios.",
+  "titlePlaceholder": "Digite o título do anúncio…",
+  "contentPlaceholder": "Digite o conteúdo do anúncio…",
+  "created": "Anúncio criado.",
+  "deleted": "Anúncio excluído.",
+  "confirmDelete": "Excluir “{{title}}”? Ele será removido do feed ativo da guilda.",
   "errors": {
-    "initial": "No se pudieron cargar los anuncios",
-    "initialHelp": "El servicio de anuncios no devolvió resultados. Intenta solicitarlo de nuevo.",
-    "more": "No se pudieron cargar más anuncios",
-    "moreHelp": "Los anuncios ya mostrados siguen Disponívels.",
-    "create": "No se pudo crear el anuncio. Tus datos siguen Disponívels.",
-    "delete": "No se pudo Excluir el anuncio."
+    "initial": "Não foi possível carregar os anúncios",
+    "initialHelp": "O serviço de anúncios não retornou resultados. Tente fazer a solicitação novamente.",
+    "more": "Não foi possível carregar mais anúncios",
+    "moreHelp": "Os anúncios já exibidos continuam disponíveis.",
+    "create": "Não foi possível criar o anúncio. Seus dados continuam disponíveis.",
+    "delete": "Não foi possível excluir o anúncio."
   }
 }

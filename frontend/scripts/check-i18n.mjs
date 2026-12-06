@@ -19,6 +19,71 @@ function visitObject(object, locale, namespace, leaves, parentPath) {
     }
 }
 
+function findDuplicateJsonKeys(text) {
+    const duplicates = new Set();
+    let index = 0;
+    const skipWhitespace = () => {
+        while (index < text.length && /\s/.test(text[index])) index += 1;
+    };
+    const parseString = () => {
+        const start = index;
+        index += 1;
+        while (index < text.length) {
+            if (text[index] === '\\') {
+                index += 2;
+            } else if (text[index] === '"') {
+                index += 1;
+                break;
+            } else {
+                index += 1;
+            }
+        }
+        return JSON.parse(text.slice(start, index));
+    };
+    const parseObject = () => {
+        const seen = new Set();
+        index += 1;
+        skipWhitespace();
+        while (index < text.length && text[index] !== '}') {
+            skipWhitespace();
+            const key = parseString();
+            skipWhitespace();
+            if (text[index] === ':') index += 1;
+            skipWhitespace();
+            if (seen.has(key)) duplicates.add(key);
+            seen.add(key);
+            parseValue();
+            skipWhitespace();
+            if (text[index] === ',') index += 1;
+            skipWhitespace();
+        }
+        if (text[index] === '}') index += 1;
+    };
+    const parseArray = () => {
+        index += 1;
+        skipWhitespace();
+        while (index < text.length && text[index] !== ']') {
+            parseValue();
+            skipWhitespace();
+            if (text[index] === ',') index += 1;
+            skipWhitespace();
+        }
+        if (text[index] === ']') index += 1;
+    };
+    const parseValue = () => {
+        skipWhitespace();
+        if (text[index] === '{') parseObject();
+        else if (text[index] === '[') parseArray();
+        else if (text[index] === '"') parseString();
+        else {
+            while (index < text.length && !/[,}\]]/.test(text[index])) index += 1;
+        }
+    };
+    skipWhitespace();
+    parseValue();
+    return [...duplicates];
+}
+
 function readNamespaceLocale(locale) {
     const localeDir = path.resolve(process.cwd(), 'src/locales', locale);
     const leaves = new Map();
@@ -29,12 +94,15 @@ function readNamespaceLocale(locale) {
     for (const file of fs.readdirSync(localeDir).filter((name) => name.endsWith('.json')).sort()) {
         const namespace = path.basename(file, '.json');
         let parsed;
+        const text = fs.readFileSync(path.join(localeDir, file), 'utf8');
         try {
-            parsed = JSON.parse(fs.readFileSync(path.join(localeDir, file), 'utf8'));
+            parsed = JSON.parse(text);
         } catch (error) {
             failures.push(`${locale}/${file} is invalid JSON: ${error.message}`);
             continue;
         }
+        const duplicates = findDuplicateJsonKeys(text);
+        for (const key of duplicates) failures.push(`${locale}/${file} contains duplicate JSON key "${key}"`);
         visitObject(parsed, locale, namespace, leaves, '');
     }
     return leaves;
@@ -85,6 +153,16 @@ for (const key of [...englishKeys].sort()) {
         const variables = interpolationVariables(translations.get(key) || '');
         if (englishVariables.join('\0') !== variables.join('\0')) {
             failures.push(`${key} has mismatched interpolation variables: English [${englishVariables.join(', ') }], ${locale} [${variables.join(', ')}]`);
+        }
+    }
+
+    const pluralSuffixes = ['_zero', '_one', '_two', '_few', '_many', '_other', '_plural'];
+    for (const [locale, translations] of [['en', english], ['es', spanish], ['pt-BR', portuguese]]) {
+        for (const key of [...translations.keys()].filter((candidate) => pluralSuffixes.some((suffix) => candidate.endsWith(suffix)))) {
+            const base = pluralSuffixes.reduce((value, suffix) => value.endsWith(suffix) ? value.slice(0, -suffix.length) : value, key);
+            if (![...translations.keys()].some((candidate) => candidate === base || candidate.startsWith(`${base}_`))) {
+                failures.push(`${locale}:${key} has no matching base-key family`);
+            }
         }
     }
 }

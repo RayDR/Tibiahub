@@ -4,48 +4,48 @@
     "manual": "Manual"
   },
   "common": {
-    "unknown": "Desconocido"
+    "unknown": "Desconhecido"
   },
   "screen": {
-    "title": "Mantenimiento programado",
-    "defaultMessage": "TibiaHub no está Disponível temporalmente mientras se sincronizan los datos del juego.",
-    "started": "Inicio",
-    "expected": "Regreso estimado",
-    "noEstimate": "Sin estimación Disponível",
-    "refresh": "Comprobar estado",
-    "adminAccess": "Acceso de administrador",
-    "status": "Estado del servicio: {{status}}"
+    "title": "Manutenção programada",
+    "defaultMessage": "O TibiaHub está temporariamente indisponível enquanto os dados do jogo são sincronizados.",
+    "started": "Início",
+    "expected": "Retorno previsto",
+    "noEstimate": "Sem previsão disponível",
+    "refresh": "Verificar status",
+    "adminAccess": "Acesso de administrador",
+    "status": "Status do serviço: {{status}}"
   },
   "admin": {
-    "title": "Control de mantenimiento",
-    "subtitle": "Bloqueos duraderos manuales y asociados a Sincronização."
+    "title": "Controle de manutenção",
+    "subtitle": "Bloqueios manuais duradouros e associados à sincronização."
   },
-  "defaultPublic": "TibiaHub está sincronizando temporalmente los datos del juego. Inténtalo de nuevo pronto.",
+  "defaultPublic": "O TibiaHub está sincronizando os dados do jogo. Tente novamente em breve.",
   "refresh": "Atualizar",
-  "effective": "Estado efectivo de mantenimiento",
-  "onlineHelp": "Não há bloqueos de mantenimiento Ativos.",
-  "active": "Mantenimiento Ativo",
+  "effective": "Status efetivo da manutenção",
+  "onlineHelp": "Não há bloqueios de manutenção ativos.",
+  "active": "Manutenção ativa",
   "online": "En línea",
-  "manualTitle": "Bloqueo manual de mantenimiento",
-  "reason": "Motivo de auditoría",
-  "publicMessage": "Mensaje público",
-  "plannedEnd": "Fin previsto opcional",
-  "enable": "Activar mantenimiento manual",
-  "disable": "Desactivar mantenimiento manual",
-  "enableConfirm": "Activar un bloqueo manual? Permanecerá Ativo hasta que un administrador lo desactive explícitamente.",
-  "disableConfirm": "Desactivar todos los bloqueos manuales Ativos? Los bloqueos de Sincronização seguirán Ativos.",
-  "enabled": "Mantenimiento manual activado.",
-  "disabled": "Mantenimiento manual desactivado.",
-  "holds": "Bloqueos Ativos",
-  "noHolds": "Não há bloqueos Ativos.",
-  "release": "Liberar bloqueo",
-  "releaseConfirm": "Liberar este bloqueo de mantenimiento?",
-  "released": "Bloqueo de mantenimiento liberado.",
-  "dataTitle": "Herramientas de retiro de datos",
-  "dataHelp": "Abre el flujo separado y auditado de archivo y eliminación.",
-  "openData": "Abrir herramientas de datos",
+  "manualTitle": "Bloqueio manual de manutenção",
+  "reason": "Motivo da auditoria",
+  "publicMessage": "Mensagem pública",
+  "plannedEnd": "Término previsto (opcional)",
+  "enable": "Ativar manutenção manual",
+  "disable": "Desativar manutenção manual",
+  "enableConfirm": "Ativar um bloqueio manual? Ele permanecerá ativo até que um administrador o desative explicitamente.",
+  "disableConfirm": "Desativar todos os bloqueios manuais ativos? Os bloqueios de sincronização continuarão ativos.",
+  "enabled": "Manutenção manual ativada.",
+  "disabled": "Manutenção manual desativada.",
+  "holds": "Bloqueios ativos",
+  "noHolds": "Não há bloqueios ativos.",
+  "release": "Liberar bloqueio",
+  "releaseConfirm": "Liberar este bloqueio de manutenção?",
+  "released": "Bloqueio de manutenção liberado.",
+  "dataTitle": "Ferramentas de remoção de dados",
+  "dataHelp": "Abre o fluxo separado e auditado de arquivamento e exclusão.",
+  "openData": "Abrir ferramentas de dados",
   "errors": {
-    "load": "No se pudo cargar el estado de mantenimiento.",
-    "action": "No se pudo completar la Ação de mantenimiento."
+    "load": "Não foi possível carregar o status da manutenção.",
+    "action": "Não foi possível concluir a ação de manutenção."
   }
 }

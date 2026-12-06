@@ -1,42 +1,42 @@
 {
-  "title": "Resumen del sistema",
-  "subtitle": "Estado local de la plataforma, señales de atención y totales operativos.",
-  "loading": "Carregando resumen del sistema…",
-  "error": "Resumen no Disponível",
-  "errorHelp": "No se pudo cargar ningún resumen operativo.",
-  "partialError": "Algunos resúmenes operativos no están Disponívels; se muestran los resultados locales Disponívels.",
+  "title": "Visão geral do sistema",
+  "subtitle": "Status local da plataforma, alertas que exigem atenção e totais operacionais.",
+  "loading": "Carregando a visão geral do sistema…",
+  "error": "Visão geral indisponível",
+  "errorHelp": "Não foi possível carregar nenhum resumo operacional.",
+  "partialError": "Alguns resumos operacionais estão indisponíveis; os resultados locais disponíveis são exibidos.",
   "status": {
-    "api": "API de Tibia",
+    "api": "API do Tibia",
     "latency": "{{value}} ms",
-    "noMessage": "Sin mensaje de estado",
-    "dataVersion": "Versión de datos",
-    "dataVersionHelp": "Última versión de Sincronização externa completada."
+    "noMessage": "Nenhuma mensagem de status",
+    "dataVersion": "Versão dos dados",
+    "dataVersionHelp": "Última sincronização externa concluída."
   },
   "values": {
-    "online": "En línea",
-    "offline": "Desconectada",
-    "degraded": "Degradada"
+    "online": "Online",
+    "offline": "Offline",
+    "degraded": "Instável"
   },
   "attention": {
-    "title": "Estado de atención",
-    "required": "Revisión necesaria",
-    "clear": "Sin alertas inmediatas",
-    "help": "Abre el espacio operativo relacionado para ver detalles."
+    "title": "Alertas",
+    "required": "Revisão necessária",
+    "clear": "Nenhum alerta imediato",
+    "help": "Abra a área operacional relacionada para ver os detalhes."
   },
   "sections": {
     "cyclopedia": "Cyclopedia",
-    "content": "Contenido",
+    "content": "Conteúdo",
     "users": "Usuários"
   },
   "metrics": {
-    "totalCreatures": "criaturas totales",
-    "visible": "Visibles",
+    "totalCreatures": "Total de criaturas",
+    "visible": "Visíveis",
     "hidden": "Ocultas",
     "quests": "Missões",
-    "zones": "Zonas de caza",
-    "totalUsers": "Usuários totales",
+    "zones": "Zonas de caça",
+    "totalUsers": "Total de usuários",
     "active": "Ativos",
-    "inactive": "InAtivos",
+    "inactive": "Inativos",
     "admins": "Administradores"
   }
 }

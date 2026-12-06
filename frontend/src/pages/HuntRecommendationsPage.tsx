@@ -25,6 +25,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { normalizeLocale } from '../i18n';
 
 import BrandCategoryFallbackIcon from '../components/icons/BrandCategoryFallbackIcon';
 import BrandNavigationIcon from '../components/icons/BrandNavigationIcon';
@@ -162,21 +163,27 @@ export default function HuntRecommendationsPage() {
   const { activeCharacterId } = useActiveCharacter();
   const [searchParams] = useSearchParams();
   const preferredZone = searchParams.get('zone') || undefined;
-  const isSpanish = i18n.language.startsWith('es');
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
 
-  const copy = useMemo(() => isSpanish ? {
+  const copy = useMemo(() => locale === 'es' ? {
     setup: 'Configuración', reset: 'Restablecer', targetRange: 'Rango de nivel objetivo', duration: 'Duración', budget: 'Presupuesto (opcional)', priority: 'Prioridad', find: 'Buscar hunts', scouting: 'Buscando…',
     recommended: 'Recomendadas', compare: 'Comparar', mapView: 'Mapa', saved: 'Planes guardados', showing: 'Mostrando', recommendedHunts: 'hunts recomendadas', sort: 'Ordenar', bestOverall: 'Mejor resultado', bestXp: 'Más EXP', bestProfit: 'Más ganancia',
     huntLocation: 'Zona', recommendedFor: 'Recomendado para', risk: 'Riesgo', match: 'Match', preview: 'Selecciona una hunt para ver el preview', schedule: 'Plan de sesión', today: 'Hoy', break: 'Descanso', session: 'sesión',
     savedCharacter: 'La última búsqueda se guarda 7 días para el personaje activo.', savedSession: 'La última búsqueda se guarda 7 días en esta sesión.', restored: 'Búsqueda anterior restaurada.', highlightBoosted: 'Priorizar hunts con boosted', planningBudget: 'Solo se conserva como dato del plan; no altera el ranking hasta contar con costos de supplies documentados.',
     closePreview: 'Cerrar preview',
+  } : locale === 'pt-BR' ? {
+    setup: 'Configuração', reset: 'Redefinir', targetRange: 'Faixa de nível', duration: 'Duração', budget: 'Orçamento (opcional)', priority: 'Prioridade', find: 'Buscar caçadas', scouting: 'Pesquisando…',
+    recommended: 'Recomendadas', compare: 'Comparar', mapView: 'Mapa', saved: 'Planos salvos', showing: 'Exibindo', recommendedHunts: 'caçadas recomendadas', sort: 'Ordenar', bestOverall: 'Melhor resultado', bestXp: 'Mais EXP', bestProfit: 'Mais lucro',
+    huntLocation: 'Zona', recommendedFor: 'Recomendado para', risk: 'Risco', match: 'Compatibilidade', preview: 'Selecione uma caçada para abrir a prévia', schedule: 'Plano de sessão', today: 'Hoje', break: 'Intervalo', session: 'sessão',
+    savedCharacter: 'A última busca é mantida por 7 dias para o personagem ativo.', savedSession: 'A última busca é mantida por 7 dias nesta sessão.', restored: 'Busca anterior restaurada.', highlightBoosted: 'Priorizar caçadas com criaturas impulsionadas', planningBudget: 'Salvo apenas no plano; não altera o ranking até haver dados documentados de custos de suprimentos.',
+    closePreview: 'Fechar prévia',
   } : {
     setup: 'Planner Setup', reset: 'Reset', targetRange: 'Target Level Range', duration: 'Hunt Duration', budget: 'Budget (optional)', priority: 'Priority', find: 'Find Hunts', scouting: 'Scouting…',
     recommended: 'Recommended', compare: 'Compare', mapView: 'Map View', saved: 'Saved Plans', showing: 'Showing', recommendedHunts: 'recommended hunts', sort: 'Sort by', bestOverall: 'Best overall', bestXp: 'Most XP', bestProfit: 'Most profit',
     huntLocation: 'Hunt Location', recommendedFor: 'Recommended For', risk: 'Risk', match: 'Match', preview: 'Select a hunt to open its preview', schedule: 'Hunt Schedule', today: 'Today', break: 'Break', session: 'session',
     savedCharacter: 'The last search is retained for 7 days for the active character.', savedSession: 'The last search is retained for 7 days in this session.', restored: 'Previous search restored.', highlightBoosted: 'Prioritize hunts with boosted creatures', planningBudget: 'Stored with the plan only; it does not affect ranking until documented supply-cost data is available.',
     closePreview: 'Close preview',
-  }, [isSpanish]);
+  }, [locale]);
 
   const [mode, setMode] = useState<PlannerMode>('solo');
   const [soloVocation, setSoloVocation] = useState('knight');

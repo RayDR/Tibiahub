@@ -1,155 +1,155 @@
 {
-  "toolsLabel": "Herramientas de TibiaHub",
+  "toolsLabel": "Ferramentas do TibiaHub",
   "boosted": {
     "badge": "BOOSTED",
-    "today": "Hoy: {{name}}"
+    "today": "Hoje: {{name}}"
   },
   "assistantPreview": {
     "identity": "Guide Thaisano",
-    "section": "Sección de busca",
-    "searchLabel": "buscar en TibiaHub",
-    "placeholder": "criatura, boss, objeto, missão, zona de caza o NPC",
+    "section": "Área de pesquisa",
+    "searchLabel": "Pesquisar no TibiaHub",
+    "placeholder": "criatura, chefe, item, missão, zona de caça ou NPC",
     "search": "Explorar",
-    "localOnly": "Encuentra conocimiento útil de Tibia y continúa con la guía inteligente.",
-    "quickFilters": "Secciones de busca Disponívels",
-    "promptTitle": "Comienza con un ejemplo",
-    "promptHelp": "Elige un tema o pregunta con tus propias palabras.",
-    "futureHelp": "Después este espacio comprenderá preguntas sobre hunts, equipo, Missões y dónde conseguir objetos.",
+    "localOnly": "Encontre informações úteis sobre Tibia e continue com a assistência inteligente.",
+    "quickFilters": "Áreas de pesquisa disponíveis",
+    "promptTitle": "Comece com um exemplo",
+    "promptHelp": "Escolha um tópico ou faça uma pergunta com suas próprias palavras.",
+    "futureHelp": "Em breve, este espaço responderá a perguntas sobre caçadas, equipamentos, missões e onde encontrar itens.",
     "searchSuggestions": {
-      "listLabel": "Sugerencias del conocimiento local",
-      "loading": "Buscando en el conocimiento local…",
-      "empty": "Ainda Não há sugerencias directas. Explora para ver los resultados completos.",
+      "listLabel": "Sugestões de conhecimento local",
+      "loading": "Pesquisando no conhecimento local…",
+      "empty": "Ainda não há sugestões diretas. Explore para ver os resultados completos.",
       "open": "Abrir",
       "creatureStats": "{{hp}} HP · {{exp}} EXP",
-      "zoneMeta": "{{place}} · Nivel {{level}}+",
+      "zoneMeta": "{{place}} · Nível {{level}}+",
       "types": {
-        "creature": "criatura",
-        "boss": "Boss",
-        "item": "Objeto",
-        "quest": "missão",
-        "zone": "Zona de caza",
+        "creature": "Criatura",
+        "boss": "Chefe",
+        "item": "Item",
+        "quest": "Missão",
+        "zone": "Zona de caça",
         "npc": "NPC"
       }
     },
-    "exploreTitle": "Qué puede buscar TibiaHub",
-    "exploreHelp": "Abre una de las áreas de conocimiento Disponívels actualmente.",
+    "exploreTitle": "O que você pode pesquisar no TibiaHub",
+    "exploreHelp": "Abra uma das áreas de conhecimento disponíveis no momento.",
     "categories": {
       "creatures": {
-        "title": "criaturas",
-        "help": "Estadísticas, debilidades, loot y ubicaciones conocidas."
+        "title": "Criaturas",
+        "help": "Estatísticas, pontos fracos, saques e locais conhecidos."
       },
       "bosses": {
-        "title": "Bosses",
-        "help": "Registros de bosses, dificultad y encuentros relacionados."
+        "title": "Chefes",
+        "help": "Registros de chefes, dificuldade e encontros relacionados."
       },
       "items": {
-        "title": "Loot y objetos",
-        "help": "Encuentra objetos y las criaturas que pueden soltarlos."
+        "title": "Saques e itens",
+        "help": "Encontre itens e as criaturas que podem deixá-los cair."
       },
       "quests": {
         "title": "Missões",
-        "help": "Requisitos, Missões, NPC y lugares relacionados."
+        "help": "Requisitos, etapas, NPCs e locais relacionados."
       },
       "zones": {
-        "title": "Zonas de caza",
-        "help": "Explora áreas de caza y rangos de nivel recomendados."
+        "title": "Zonas de caça",
+        "help": "Explore áreas de caça e níveis recomendados."
       },
       "npcs": {
         "title": "NPCs",
-        "help": "Explora NPCs canónicos, servicios, Missões, viajes y ubicaciones conocidas."
+        "help": "Explore NPCs canônicos, serviços, missões, viagens e locais conhecidos."
       }
     },
     "prompts": {
-      "hunt": "buscar criaturas relacionadas con Dragon",
+      "hunt": "Pesquisar criaturas relacionadas a Dragon",
       "huntQuery": "Dragon",
-      "item": "buscar dónde puede aparecer Boots of Haste",
+      "item": "Pesquisar onde Boots of Haste pode aparecer",
       "itemQuery": "Boots of Haste",
-      "quest": "Abrir la Informação de Lion's Rock",
-      "questQuery": "Lion's Rock missão/Spoiler"
+      "quest": "Abrir informações sobre Lion's Rock",
+      "questQuery": "Lion's Rock missão/detalhes"
     }
   },
   "questHistory": {
-    "title": "Continúa con tus Missões",
-    "help": "Las cinco Missões que abriste más recientemente.",
+    "title": "Continue suas missões",
+    "help": "As cinco missões que você abriu mais recentemente.",
     "open": "Abrir missão",
-    "viewAll": "Ver historial de Missões",
-    "clear": "Limpiar historial",
-    "clearing": "Limpiando…",
-    "unknownQuest": "missão visitada recientemente"
+    "viewAll": "Ver histórico de missões",
+    "clear": "Limpar histórico",
+    "clearing": "Limpando…",
+    "unknownQuest": "Missão visitada recentemente"
   },
-  "eyebrow": "Conocimiento local y operaciones de Guild",
-  "welcomeBack": "Bienvenido de vuelta, {{username}}",
-  "guestTitle": "Inicio de TibiaHub",
-  "subtitle": "Retoma tu progreso, entra a la Cyclopedia o arma tu siguiente ruta de caza.",
+  "eyebrow": "Conhecimento local e operações da guilda",
+  "welcomeBack": "Boas-vindas de volta, {{username}}",
+  "guestTitle": "Início do TibiaHub",
+  "subtitle": "Retome seu progresso, acesse a Cyclopedia ou planeje sua próxima caçada.",
   "openCyclopedia": "Abrir Cyclopedia",
-  "openPlanner": "Abrir Planner",
+  "openPlanner": "Abrir planejador",
   "featured": "Destacados",
-  "topSearched": "Más buscados",
-  "emptyFeatured": "Ainda Não há criaturas destacadas.",
-  "emptyTop": "Ainda Não há ítems o zonas populares.",
-  "creatureCount": "criaturas",
-  "minLevel": "Nivel mínimo",
-  "continueTitle": "Continúa donde te quedaste",
-  "clearHistory": "Limpiar historial",
-  "loadingHistory": "Carregando tu actividad...",
-  "emptyHistory": "Ainda Não há actividad. Abre una criatura, missão o realiza una busca.",
-  "emptyRecentGuest": "Ainda Não há criaturas recientes.",
-  "continueHelp": "Actividad local reciente y contexto de navegación Salvo.",
-  "emptyActivityHelp": "Tu próxima busca o vista de detalle local aparecerá aquí.",
-  "activityUnavailable": "La actividad reciente no está Disponível temporalmente; el resto de TibiaHub sigue listo.",
-  "partialHighlights": "Algunas secciones no pudieron Atualizarse. Se muestran los resultados locales Disponívels.",
-  "loadingHighlights": "Carregando destacados locales…",
+  "topSearched": "Mais pesquisados",
+  "emptyFeatured": "Ainda não há criaturas em destaque.",
+  "emptyTop": "Ainda não há itens ou zonas populares.",
+  "creatureCount": "Criaturas",
+  "minLevel": "Nível mínimo",
+  "continueTitle": "Continue de onde parou",
+  "clearHistory": "Limpar histórico",
+  "loadingHistory": "Carregando sua atividade...",
+  "emptyHistory": "Ainda não há atividade. Abra uma criatura ou missão, ou faça uma pesquisa.",
+  "emptyRecentGuest": "Ainda não há criaturas recentes.",
+  "continueHelp": "Atividade local recente e contexto de navegação salvos.",
+  "emptyActivityHelp": "Sua próxima pesquisa ou página de detalhes local aparecerá aqui.",
+  "activityUnavailable": "A atividade recente está temporariamente indisponível; o restante do TibiaHub continua funcionando.",
+  "partialHighlights": "Não foi possível atualizar algumas seções. Os resultados locais disponíveis são exibidos.",
+  "loadingHighlights": "Carregando destaques locais…",
   "discovery": {
-    "section": "Sección de busca",
-    "label": "buscar en la Cyclopedia",
-    "placeholder": "buscar criaturas, bosses, Missões o NPCs",
-    "search": "Descubrir",
-    "localOnly": "Busca conocimiento de TibiaHub sobre criaturas, Missões, objetos, zonas de caza y NPCs."
+    "section": "Área de pesquisa",
+    "label": "Pesquisar na Cyclopedia",
+    "placeholder": "Pesquisar criaturas, chefes, missões ou NPCs",
+    "search": "Descobrir",
+    "localOnly": "Pesquise no conhecimento do TibiaHub sobre criaturas, missões, itens, zonas de caça e NPCs."
   },
   "shortcuts": {
-    "title": "Elige tu siguiente Ação",
+    "title": "Escolha sua próxima ação",
     "cyclopedia": "Cyclopedia",
-    "cyclopediaHelp": "Explora criaturas, bosses, objetos, Missões y ubicaciones.",
-    "planner": "Planner de equipo",
-    "plannerHelp": "Genera una recomendación de caza según tu equipo y objetivo.",
-    "quests": "Conocimiento de Missões",
-    "questsHelp": "Revisa requisitos, etapas, NPC y ubicaciones.",
-    "guild": "Centro de comando de Guild",
-    "guildHelp": "Abre operaciones de miembros, eventos, Liderança y Caçadas.",
-    "account": "Iniciar Sessão",
-    "accountHelp": "Activa la actividad reciente y el espacio de tu Guild."
+    "cyclopediaHelp": "Explore criaturas, chefes, itens, missões e locais.",
+    "planner": "Planejador de equipe",
+    "plannerHelp": "Receba recomendações de caça de acordo com sua equipe e seu objetivo.",
+    "quests": "Conhecimento sobre missões",
+    "questsHelp": "Consulte requisitos, etapas, NPCs e locais.",
+    "guild": "Central de comando da guilda",
+    "guildHelp": "Acesse operações de membros, eventos, liderança e caçadas.",
+    "account": "Entrar",
+    "accountHelp": "Acesse sua atividade recente e a área da sua guilda."
   },
   "discoveryData": {
-    "title": "Conocimiento popular y reciente",
-    "help": "Entidades reales Disponívels localmente en la versión actual de datos.",
-    "emptyHelp": "Los destacados aparecerán después de sincronizar los datos locales.",
-    "creature": "criatura",
-    "item": "Objeto",
-    "zone": "Zona de caza",
+    "title": "Conhecimento popular e recente",
+    "help": "Entidades reais disponíveis localmente na versão atual dos dados.",
+    "emptyHelp": "Os destaques aparecerão após a sincronização dos dados locais.",
+    "creature": "Criatura",
+    "item": "Item",
+    "zone": "Zona de caça",
     "creatureStats": "{{hp}} HP · {{exp}} EXP",
-    "dropSources": "{{count}} fuentes conocidas de criaturas",
-    "minimumLevel": "Nivel mínimo: {{level}}"
+    "dropSources": "{{count}} fontes conhecidas de criaturas",
+    "minimumLevel": "Nível mínimo: {{level}}"
   },
   "profileCard": {
-    "title": "Perfil rápido",
-    "subtitle": "Resumen de tu Conta y acceso rápido a tu perfil.",
-    "manage": "Gestionar perfil",
+    "title": "Resumo do perfil",
+    "subtitle": "Resumo da sua conta e acesso rápido ao perfil.",
+    "manage": "Gerenciar perfil",
     "character": "Personagem",
     "world": "Mundo",
-    "guild": "Guild",
-    "vocation": "Vocación",
-    "notSet": "Sin configurar"
+    "guild": "Guilda",
+    "vocation": "Vocação",
+    "notSet": "Não definido"
   },
   "activity": {
-    "creatureViewed": "criatura vista",
-    "questViewed": "missão vista",
+    "creatureViewed": "Criatura visualizada",
+    "questViewed": "Missão visualizada",
     "openCreature": "Abrir criatura",
     "openQuest": "Abrir missão",
-    "search": "busca",
-    "searchWithQuery": "busca: {{query}}",
-    "searchNoQuery": "buscar en Cyclopedia",
-    "repeatSearch": "Repetir busca",
-    "huntPlan": "Plan de caza",
-    "openPlanner": "Abrir planner"
+    "search": "Pesquisa",
+    "searchWithQuery": "Pesquisa: {{query}}",
+    "searchNoQuery": "Pesquisar na Cyclopedia",
+    "repeatSearch": "Refazer pesquisa",
+    "huntPlan": "Plano de caça",
+    "openPlanner": "Abrir planejador"
   }
 }

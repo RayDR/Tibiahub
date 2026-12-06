@@ -21,6 +21,7 @@ import KnowledgeCategoryIcon from '../components/knowledge/KnowledgeCategoryIcon
 import { tibiaApi } from '../services/api';
 import type { BoostedCreatureProjection, TibiaBoostedResponse } from '../types';
 import { TIBIAHUB_WORLD_BACKGROUND } from '../assets/brand/brandBackground';
+import { normalizeLocale } from '../i18n';
 
 interface HomeSearchOption {
   key: KnowledgeSearchSection;
@@ -45,7 +46,7 @@ export default function HomePage() {
     () => selectAssistantHeroCopy(i18n.resolvedLanguage || i18n.language, new Date(), heroCopySeed),
     [heroCopySeed, i18n.language, i18n.resolvedLanguage],
   );
-  const isSpanish = (i18n.resolvedLanguage || i18n.language).startsWith('es');
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
 
   const [activity, setActivity] = useState<UserActivityEntry[]>([]);
   const [clearingHistory, setClearingHistory] = useState(false);
@@ -121,7 +122,7 @@ export default function HomePage() {
     const entries: HomeRecentEntry[] = [];
 
     for (const entry of activity) {
-      const mapped = mapActivity(entry, searchOptions, isSpanish);
+      const mapped = mapActivity(entry, searchOptions, locale);
       if (!mapped || seen.has(mapped.key)) continue;
       seen.add(mapped.key);
       entries.push(mapped);
@@ -129,7 +130,7 @@ export default function HomePage() {
     }
 
     return entries;
-  }, [activity, isSpanish, searchOptions]);
+  }, [activity, locale, searchOptions]);
 
   const featuredOptions = useMemo(
     () => [
@@ -156,7 +157,7 @@ export default function HomePage() {
     '--home-hero-image': `url("${TIBIAHUB_WORLD_BACKGROUND}")`,
   } as CSSProperties;
 
-  const visualCopy = isSpanish
+  const visualCopy = locale === 'es'
     ? {
         recent: 'Búsquedas recientes',
         clear: 'Limpiar todo',
@@ -170,7 +171,21 @@ export default function HomePage() {
         mapAction: 'Abrir mapa mundial',
         quote: 'El conocimiento es la clave de la aventura.',
       }
-    : {
+    : locale === 'pt-BR'
+      ? {
+        recent: 'Buscas recentes',
+        clear: 'Limpar tudo',
+        clearing: 'Limpando…',
+        featured: 'Em destaque agora',
+        plannerTitle: 'Planeje sua próxima caçada',
+        plannerHelp: 'Encontre zonas de caça para seu nível, vocação e objetivos.',
+        plannerAction: 'Abrir Planejador de Caçadas',
+        mapTitle: 'Explore o mundo',
+        mapHelp: 'Navegue pelo mapa interativo e descubra locais, NPCs e zonas de caça.',
+        mapAction: 'Abrir mapa mundial',
+        quote: 'Conhecimento é a chave da aventura.',
+      }
+      : {
         recent: 'Recent Searches',
         clear: 'Clear all',
         clearing: 'Clearing…',
@@ -452,7 +467,7 @@ function HomeFeatureCard({
 function mapActivity(
   entry: UserActivityEntry,
   options: HomeSearchOption[],
-  isSpanish: boolean,
+  locale: 'en' | 'es' | 'pt-BR',
 ): HomeRecentEntry | null {
   const type = entry.activity_type;
   const id = entry.entity_id ? String(entry.entity_id) : '';
@@ -481,7 +496,7 @@ function mapActivity(
     return {
       key: `${type}:${entry.query || entry.id}`,
       title,
-      subtitle: isSpanish ? 'Búsqueda de cacería' : 'Hunt search',
+      subtitle: locale === 'es' ? 'Búsqueda de cacería' : locale === 'pt-BR' ? 'Busca de caçada' : 'Hunt search',
       to: '/planner',
       category: 'zones',
     };

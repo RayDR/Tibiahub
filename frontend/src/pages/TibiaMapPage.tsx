@@ -24,6 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { normalizeLocale } from '../i18n';
 
 import { TIBIAHUB_TITLE_ICONS } from '../assets/brand/brandTitleIcons';
 import {
@@ -153,9 +154,9 @@ export default function TibiaMapPage() {
   const [navigationRequestKey, setNavigationRequestKey] = useState(() => params.toString());
   const requestedSelection = useMemo(() => requestedMapSelection(params), [params]);
   const [searchRequestedSelection, setSearchRequestedSelection] = useState(() => requestedMapSelection(params));
-  const isSpanish = i18n.resolvedLanguage?.startsWith('es');
+  const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
 
-  const copy = useMemo(() => isSpanish ? {
+  const copy = useMemo(() => locale === 'es' ? {
     subtitle: 'Explora el mundo de Tibia. Descubre ubicaciones, planea tus hunts y encuentra tu próxima aventura.',
     motto: 'EL CONOCIMIENTO\nIMPULSA GRANDES\nAVENTURAS',
     layers: 'Capas', hideLayers: 'Ocultar capas', legend: 'Leyenda', mapLayers: 'Capas del mapa', filters: 'Filtros', quickFilters: 'Filtros rápidos',
@@ -166,6 +167,17 @@ export default function TibiaMapPage() {
     knowledge: 'Datos documentados', creatures: 'Criaturas', details: 'Detalles', floor: 'Piso', mapData: 'Datos del mapa',
     huntZones: 'Hunts', npcs: 'NPCs', quests: 'Quests', other: 'POIs', distance: 'casillas',
     location: 'Ubicación', loading: 'Cargando capa…', unavailable: 'Sin datos documentados',
+  } : locale === 'pt-BR' ? {
+    subtitle: 'Explore o mundo de Tibia. Descubra locais, planeje suas caçadas e encontre sua próxima aventura.',
+    motto: 'CONHECIMENTO\nIMPULSIONA GRANDES\nAVENTURAS',
+    layers: 'Camadas', hideLayers: 'Ocultar camadas', legend: 'Legenda', mapLayers: 'Camadas do mapa', filters: 'Filtros', quickFilters: 'Filtros rápidos',
+    reset: 'Redefinir', routes: 'Rotas', recent: 'Recentes', allLayers: 'Mostrar tudo', huntsOnly: 'Caçadas', questsOnly: 'Missões', towns: 'Locais', city: 'Cidade',
+    mapSearch: 'Buscar no mapa…', coordinates: 'Coordenadas', copyCoordinates: 'Copiar coordenadas', copied: 'Coordenadas copiadas',
+    openDetails: 'Abrir detalhes', nearby: 'Nas proximidades', noNearby: 'Não há resultados próximos na área carregada.',
+    selectedHint: 'Selecione um marcador ou busque uma entidade para ver suas informações.', searchResults: 'Resultados da busca', hideSearchResults: 'Ocultar resultados', showSearchResults: 'Mostrar resultados',
+    knowledge: 'Dados documentados', creatures: 'Criaturas', details: 'Detalhes', floor: 'Andar', mapData: 'Dados do mapa',
+    huntZones: 'Caçadas', npcs: 'NPCs', quests: 'Missões', other: 'POIs', distance: 'quadrados',
+    location: 'Local', loading: 'Carregando camada…', unavailable: 'Sem dados documentados',
   } : {
     subtitle: "Explore Tibia's world. Discover locations, plan your hunts, and find your next adventure.",
     motto: 'KNOWLEDGE\nFUELS GREATER\nADVENTURES',
@@ -177,9 +189,13 @@ export default function TibiaMapPage() {
     knowledge: 'Documented data', creatures: 'Creatures', details: 'Details', floor: 'Floor', mapData: 'Map data',
     huntZones: 'Hunts', npcs: 'NPCs', quests: 'Quests', other: 'POIs', distance: 'tiles',
     location: 'Location', loading: 'Loading layer…', unavailable: 'No documented data',
-  }, [isSpanish]);
+  }, [locale]);
 
-  const noResultsLabel = isSpanish ? 'No se encontraron resultados.' : 'No results found.';
+  const noResultsLabel = locale === 'es'
+    ? 'No se encontraron resultados.'
+    : locale === 'pt-BR'
+      ? 'Nenhum resultado encontrado.'
+      : 'No results found.';
   const cityOptions = useMemo(() => [...(bootstrap?.towns || [])].sort((a, b) => a.name.localeCompare(b.name)), [bootstrap?.towns]);
 
   const replaceParams = (next: URLSearchParams) => {
@@ -681,7 +697,11 @@ export default function TibiaMapPage() {
               return <div key={layer}><Icon className="size-4 text-primary" /><span>{t(`map.layers.${layer}`)}</span></div>;
             })}
             <div><Route className="size-4 text-primary" /><span>{copy.routes}</span></div>
-            <p>{isSpanish ? 'Los marcadores agrupados combinan entidades cercanas al alejar el mapa.' : 'Grouped markers combine nearby entities when the map is zoomed out.'}</p>
+            <p>{locale === 'es'
+              ? 'Los marcadores agrupados combinan entidades cercanas al alejar el mapa.'
+              : locale === 'pt-BR'
+                ? 'Os marcadores agrupados combinam entidades próximas ao afastar o mapa.'
+                : 'Grouped markers combine nearby entities when the map is zoomed out.'}</p>
           </section>}
         </div>
       </aside> : null}
@@ -774,7 +794,7 @@ export default function TibiaMapPage() {
           {(selectedDifficulty || selectedExperience || selectedProfit) ? <div className="map-inspector-badges">
             {selectedDifficulty ? <span>{selectedDifficulty}</span> : null}
             {selectedExperience ? <span>EXP {selectedExperience}</span> : null}
-            {selectedProfit ? <span>{isSpanish ? 'Ganancia' : 'Profit'} {selectedProfit}</span> : null}
+            {selectedProfit ? <span>{locale === 'es' ? 'Ganancia' : locale === 'pt-BR' ? 'Lucro' : 'Profit'} {selectedProfit}</span> : null}
           </div> : null}
 
           <section className="map-inspector-visual">

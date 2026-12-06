@@ -1,49 +1,49 @@
 {
-  "title": "Configuração del sistema",
+  "title": "Configurações do sistema",
   "actions": {
-    "save": "Salvar cambios",
+    "save": "Salvar alterações",
     "saving": "Salvando…"
   },
   "states": {
-    "loading": "Carregando Configuração del sistema…",
-    "error": "Configuração no Disponível",
-    "errorHelp": "No se pudo cargar la Configuração actual del sistema."
+    "loading": "Carregando as configurações do sistema…",
+    "error": "Configurações indisponíveis",
+    "errorHelp": "Não foi possível carregar as configurações atuais do sistema."
   },
   "messages": {
-    "saved": "Configuração Salvada correctamente.",
-    "saveError": "No se pudo Salvar la Configuração.",
-    "imageUploaded": "Imagen cargada para {{category}}.",
-    "imageError": "Falló la carga para {{category}}."
+    "saved": "Configurações salvas.",
+    "saveError": "Não foi possível salvar as configurações.",
+    "imageUploaded": "Imagem enviada para {{category}}.",
+    "imageError": "Falha ao enviar a imagem para {{category}}."
   },
   "validation": {
-    "title": "Validación de Personagens de Tibia",
-    "enabled": "ativar validación",
-    "enabledHelp": "Valida nombres de Personagens con la API de Tibia durante el registro.",
-    "enabledAria": "ativar validación de Personagens",
-    "strict": "Modo estricto",
-    "strictHelp": "Bloquea el registro si la API de Tibia no está Disponível.",
-    "strictAria": "ativar modo de validación estricto"
+    "title": "Validação de personagens do Tibia",
+    "enabled": "Ativar validação",
+    "enabledHelp": "Valida os nomes dos personagens com a API do Tibia durante o cadastro.",
+    "enabledAria": "Ativar validação de personagens",
+    "strict": "Modo rigoroso",
+    "strictHelp": "Impede o cadastro se a API do Tibia estiver indisponível.",
+    "strictAria": "Ativar o modo rigoroso de validação"
   },
   "discord": {
-    "title": "Integración con Discord",
-    "webhook": "URL del webhook",
-    "webhookHelp": "Obtén la URL desde Configuração del servidor de Discord → Integraciones → Webhooks.",
-    "autoPost": "Publicar anuncios automáticamente",
-    "autoPostHelp": "Publica automáticamente los anuncios nuevos en Discord.",
-    "autoPostAria": "Publicar anuncios automáticamente"
+    "title": "Integração com o Discord",
+    "webhook": "URL do webhook",
+    "webhookHelp": "Encontre a URL em Configurações do servidor do Discord → Integrações → Webhooks.",
+    "autoPost": "Publicar anúncios automaticamente",
+    "autoPostHelp": "Publica automaticamente os novos anúncios no Discord.",
+    "autoPostAria": "Publicar anúncios automaticamente"
   },
   "images": {
-    "title": "Imágenes de categorías de Cyclopedia",
-    "help": "Define una URL o carga un archivo local para cada tarjeta de categoría de criaturas.",
-    "upload": "Cargar imagen local"
+    "title": "Imagens das categorias da Cyclopedia",
+    "help": "Defina uma URL ou envie um arquivo local para cada cartão de categoria de criaturas.",
+    "upload": "Enviar imagem local"
   },
   "features": {
-    "title": "Funciones de Guild",
-    "raffles": "Sorteios de Guild",
-    "rafflesHelp": "Habilita o deshabilita las vistas y registros de Sorteios.",
-    "rafflesAria": "ativar Sorteios de Guild",
-    "contests": "Concursos de Guild",
-    "contestsHelp": "Habilita o deshabilita referencias a concursos en eventos de Guild.",
-    "contestsAria": "ativar concursos de Guild"
+    "title": "Recursos da guilda",
+    "raffles": "Sorteios da guilda",
+    "rafflesHelp": "Ativa ou desativa as telas e os registros de sorteios.",
+    "rafflesAria": "Ativar sorteios da guilda",
+    "contests": "Concursos da guilda",
+    "contestsHelp": "Ativa ou desativa referências a concursos nos eventos da guilda.",
+    "contestsAria": "Ativar concursos da guilda"
   }
 }
