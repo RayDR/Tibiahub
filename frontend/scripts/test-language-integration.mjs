@@ -71,7 +71,7 @@ const loadI18n = async (version) => {
 const i18n = await loadI18n('initial');
 assert.equal(i18n.language, 'pt-BR', 'detected Portuguese variants must normalize to the supported UI locale');
 assert.equal(i18n.resolvedLanguage, 'pt-BR');
-assert.equal(i18n.t('foundation.dataValue.booleanTrue'), 'Sim');
+assert.equal(i18n.t('language.portugueseBrazil'), 'Português do Brasil');
 assert.equal(document.documentElement.lang, 'pt-BR');
 
 await i18n.changeLanguage('es');
@@ -80,12 +80,12 @@ assert.equal(document.documentElement.lang, 'es');
 
 const reloadedSpanish = await loadI18n('reload-spanish');
 assert.equal(reloadedSpanish.resolvedLanguage, 'es', 'stored Spanish selection must survive module reload');
-assert.equal(reloadedSpanish.t('foundation.dataValue.notAvailable'), 'No disponible');
+assert.equal(reloadedSpanish.t('common.notAvailable'), 'No disponible');
 
 await reloadedSpanish.changeLanguage('pt-BR');
 const reloadedPortuguese = await loadI18n('reload-portuguese');
 assert.equal(reloadedPortuguese.resolvedLanguage, 'pt-BR', 'stored Portuguese selection must survive module reload');
-assert.equal(reloadedPortuguese.t('foundation.dataValue.booleanTrue'), 'Sim');
+assert.equal(reloadedPortuguese.t('language.portugueseBrazil'), 'Português do Brasil');
 assert.equal(document.documentElement.lang, 'pt-BR');
 
 for (const language of ['en', 'es', 'pt-BR']) {
