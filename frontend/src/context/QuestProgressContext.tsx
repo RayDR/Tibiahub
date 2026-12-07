@@ -101,7 +101,7 @@ function deriveLocalStatus(update: QuestProgressUpdate, totalSteps: number): Que
 
 export function QuestProgressProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
-  const { activeCharacterId, loading: characterLoading } = useActiveCharacter();
+  const { activeCharacterId, isVisitorMode, loading: characterLoading } = useActiveCharacter();
   const [remoteProgress, setRemoteProgress] = useState<Record<number, QuestProgressState>>({});
   const [localProgress, setLocalProgress] = useState<Record<number, LocalQuestProgress>>({});
   const [loading, setLoading] = useState(false);
@@ -120,7 +120,7 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
   }, [reloadLocal]);
 
   const refreshProgress = useCallback(async () => {
-    if (!isAuthenticated || activeCharacterId == null) {
+    if (!isAuthenticated || isVisitorMode || activeCharacterId == null) {
       setRemoteProgress({});
       setLoading(false);
       return;
@@ -135,12 +135,12 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [activeCharacterId, isAuthenticated]);
+  }, [activeCharacterId, isAuthenticated, isVisitorMode]);
 
   useEffect(() => {
     if (characterLoading) return;
     const controller = new AbortController();
-    if (!isAuthenticated || activeCharacterId == null) {
+    if (!isAuthenticated || isVisitorMode || activeCharacterId == null) {
       setRemoteProgress({});
       setLoading(false);
       return () => controller.abort();
@@ -162,10 +162,10 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
       });
 
     return () => controller.abort();
-  }, [activeCharacterId, characterLoading, isAuthenticated]);
+  }, [activeCharacterId, characterLoading, isAuthenticated, isVisitorMode]);
 
   const getProgress = useCallback((questId: number, totalSteps = 0): QuestProgressView => {
-    if (isAuthenticated && activeCharacterId != null) {
+    if (isAuthenticated && !isVisitorMode && activeCharacterId != null) {
       const remote = remoteProgress[questId];
       if (remote) return remoteView(remote);
       return emptyView(questId, totalSteps, false);
@@ -174,14 +174,14 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
     const local = localProgress[questId];
     if (local) return localView(local);
     return emptyView(questId, totalSteps, true);
-  }, [activeCharacterId, isAuthenticated, localProgress, remoteProgress]);
+  }, [activeCharacterId, isAuthenticated, isVisitorMode, localProgress, remoteProgress]);
 
   const updateProgress = useCallback(async (
     questId: number,
     update: QuestProgressUpdate,
     totalSteps = 0,
   ): Promise<QuestProgressView> => {
-    if (isAuthenticated && activeCharacterId != null) {
+    if (isAuthenticated && !isVisitorMode && activeCharacterId != null) {
       const next = await questProgressApi.set(questId, activeCharacterId, update);
       setRemoteProgress((current) => {
         if (next.status === 'not_started') {
@@ -211,10 +211,10 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
       total_steps: Math.max(totalSteps, current?.total_steps || 0),
     });
     return localView(saved);
-  }, [activeCharacterId, isAuthenticated, localProgress]);
+  }, [activeCharacterId, isAuthenticated, isVisitorMode, localProgress]);
 
   const syncLocalToActiveCharacter = useCallback(async (): Promise<number> => {
-    if (!isAuthenticated || activeCharacterId == null) return 0;
+    if (!isAuthenticated || isVisitorMode || activeCharacterId == null) return 0;
     const pending = localQuestProgress.list();
     if (!pending.length) return 0;
 
@@ -248,7 +248,7 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
     } finally {
       setSyncingLocal(false);
     }
-  }, [activeCharacterId, isAuthenticated, remoteProgress]);
+  }, [activeCharacterId, isAuthenticated, isVisitorMode, remoteProgress]);
 
   const value = useMemo<QuestProgressContextValue>(() => ({
     loading,

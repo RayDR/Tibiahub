@@ -22,9 +22,13 @@ interface ActiveCharacterContextValue {
   characters: CharacterIdentity[];
   activeCharacter: CharacterIdentity | null;
   activeCharacterId: number | null;
+  selectedCharacter: CharacterIdentity | null;
+  selectedCharacterId: number | null;
+  isVisitorMode: boolean;
   loading: boolean;
   error: boolean;
   selectCharacter: (characterId: number) => void;
+  setVisitorMode: (enabled: boolean) => void;
   refreshCharacters: () => Promise<void>;
 }
 
@@ -34,6 +38,7 @@ export function ActiveCharacterProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
   const [characters, setCharacters] = useState<CharacterIdentity[]>([]);
   const [activeCharacterId, setActiveCharacterId] = useState<number | null>(null);
+  const [isVisitorMode, setIsVisitorMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
 
@@ -58,6 +63,7 @@ export function ActiveCharacterProvider({ children }: { children: ReactNode }) {
     if (!isAuthenticated || !user) {
       setCharacters([]);
       setActiveCharacterId(null);
+      setIsVisitorMode(false);
       setActiveCharacterSessionId(null);
       setLoading(false);
       setError(false);
@@ -83,12 +89,14 @@ export function ActiveCharacterProvider({ children }: { children: ReactNode }) {
     if (!isAuthenticated || !user) {
       setCharacters([]);
       setActiveCharacterId(null);
+      setIsVisitorMode(false);
       setActiveCharacterSessionId(null);
       setLoading(false);
       setError(false);
       return;
     }
 
+    setIsVisitorMode(false);
     setLoading(true);
     setError(false);
     void profileApi.me()
@@ -113,25 +121,33 @@ export function ActiveCharacterProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     if (!characters.some((character) => character.id === characterId)) return;
     setActiveCharacterId(characterId);
+    setIsVisitorMode(false);
     setActiveCharacterSessionId(characterId);
     setPreferredCharacterId(user.id, characterId);
     window.dispatchEvent(new CustomEvent(ACTIVE_CHARACTER_CHANGED_EVENT, { detail: { characterId } }));
   }, [characters, user]);
 
-  const activeCharacter = useMemo(
+  const selectedCharacter = useMemo(
     () => characters.find((character) => character.id === activeCharacterId) || null,
     [activeCharacterId, characters],
   );
+  const activeCharacter = isVisitorMode ? null : selectedCharacter;
+  const exposedActiveCharacterId = isVisitorMode ? null : activeCharacterId;
+  const setVisitorMode = useCallback((enabled: boolean) => setIsVisitorMode(enabled), []);
 
   const value = useMemo<ActiveCharacterContextValue>(() => ({
     characters,
     activeCharacter,
-    activeCharacterId,
+    activeCharacterId: exposedActiveCharacterId,
+    selectedCharacter,
+    selectedCharacterId: activeCharacterId,
+    isVisitorMode,
     loading: authLoading || loading,
     error,
     selectCharacter,
+    setVisitorMode,
     refreshCharacters,
-  }), [activeCharacter, activeCharacterId, authLoading, characters, error, loading, refreshCharacters, selectCharacter]);
+  }), [activeCharacter, activeCharacterId, authLoading, characters, error, exposedActiveCharacterId, isVisitorMode, loading, refreshCharacters, selectCharacter, selectedCharacter, setVisitorMode]);
 
   return <ActiveCharacterContext.Provider value={value}>{children}</ActiveCharacterContext.Provider>;
 }

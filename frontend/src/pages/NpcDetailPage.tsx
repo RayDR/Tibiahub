@@ -11,6 +11,7 @@ import type { NamedKnowledgeRelationship, NpcKnowledgeDetail, NpcNamedReference 
 import { createCyclopediaRouteState, resolveCyclopediaReturnTarget } from '../utils/cyclopediaNavigation';
 import { localNpcMediaUrl } from '../utils/npcCyclopedia';
 import { useSeoMetadata } from '../utils/seo';
+import { useEntityBreadcrumb } from '../components/shell/EntityBreadcrumbContext';
 
 function ReferenceList({ values, empty, ambiguous }: { values: NpcNamedReference[]; empty: string; ambiguous: string }) {
   if (!values.length) return empty ? <p className="text-sm text-content-muted">{empty}</p> : null;
@@ -52,6 +53,7 @@ export default function NpcDetailPage() {
   const { identifier } = useParams<{ identifier: string }>();
   const [npc, setNpc] = useState<NpcKnowledgeDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  useEntityBreadcrumb(npc?.name ?? null, loading ? 'loading' : npc ? 'ready' : 'unavailable');
 
   useSeoMetadata(npc ? {
     title: t('npcDetail.seoTitle', { name: npc.name }),

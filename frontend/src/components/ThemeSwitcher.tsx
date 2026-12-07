@@ -22,7 +22,7 @@ const themeIcons = {
   'high-contrast': Contrast,
 } as const;
 
-export default function ThemeSwitcher() {
+export default function ThemeSwitcher({ inline = false }: { inline?: boolean }) {
   const { t } = useTranslation();
   const { theme, motion, density, layout, setTheme, setMotion, setDensity, setLayout } = useAppearance();
   const [isOpen, setIsOpen] = useState(false);
@@ -36,44 +36,8 @@ export default function ThemeSwitcher() {
   });
   const CurrentIcon = themeIcons[theme];
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsOpen(false);
-    };
-
-    const closeOutside = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
-      setIsOpen(false);
-    };
-
-    document.addEventListener('keydown', closeOnEscape);
-    document.addEventListener('pointerdown', closeOutside, true);
-    return () => {
-      document.removeEventListener('keydown', closeOnEscape);
-      document.removeEventListener('pointerdown', closeOutside, true);
-    };
-  }, [isOpen]);
-
-  const menu = isOpen ? createPortal(
-    <div
-      ref={menuRef}
-      id="appearance-menu"
-      role="menu"
-      style={popoverStyle}
-      className="ds-dropdown z-dropdown overflow-x-hidden overflow-y-auto p-3"
-    >
-      <div className="mb-3 flex items-center gap-2 border-b border-line pb-3">
-        <Sparkles className="size-4 text-primary" aria-hidden="true" />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-content-primary">{t('appearance.title')}</p>
-          <p className="truncate text-xs text-content-muted">{t('appearance.persisted')}</p>
-        </div>
-      </div>
-
+  const preferences = (
+    <>
       <fieldset>
         <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-content-secondary">{t('appearance.theme')}</legend>
         <div className="grid gap-1 sm:grid-cols-2">
@@ -118,6 +82,62 @@ export default function ThemeSwitcher() {
         onChange={setLayout}
         getLabel={(value) => t(`appearance.layoutOptions.${value}`, { defaultValue: value === 'compact' ? 'Compact' : 'Wide' })}
       />
+    </>
+  );
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+
+    const closeOutside = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (rootRef.current?.contains(target) || menuRef.current?.contains(target)) return;
+      setIsOpen(false);
+    };
+
+    document.addEventListener('keydown', closeOnEscape);
+    document.addEventListener('pointerdown', closeOutside, true);
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape);
+      document.removeEventListener('pointerdown', closeOutside, true);
+    };
+  }, [isOpen]);
+
+  if (inline) {
+    return (
+      <section className="border-t border-line px-2 py-3" aria-label={t('accountMenu.appearance')}>
+        <div className="mb-3 flex items-center gap-2">
+          <Sparkles className="size-4 text-primary" aria-hidden="true" />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-content-primary">{t('appearance.title')}</p>
+            <p className="text-xs text-content-muted">{t('appearance.persisted')}</p>
+          </div>
+        </div>
+        {preferences}
+      </section>
+    );
+  }
+
+  const menu = isOpen ? createPortal(
+    <div
+      ref={menuRef}
+      id="appearance-menu"
+      role="menu"
+      style={popoverStyle}
+      className="ds-dropdown z-dropdown overflow-x-hidden overflow-y-auto p-3"
+    >
+      <div className="mb-3 flex items-center gap-2 border-b border-line pb-3">
+        <Sparkles className="size-4 text-primary" aria-hidden="true" />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-semibold text-content-primary">{t('appearance.title')}</p>
+          <p className="truncate text-xs text-content-muted">{t('appearance.persisted')}</p>
+        </div>
+      </div>
+      {preferences}
     </div>,
     document.body,
   ) : null;

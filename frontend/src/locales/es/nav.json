@@ -1,8 +1,12 @@
 {
   "home": "Inicio",
   "search": "Cyclopedia",
+  "hunts": "Cacerías",
   "planner": "Hunt Planner",
   "map": "Mapa",
+  "character": "Personaje",
+  "me": "Yo",
+  "more": "Más",
   "quests": "Quests",
   "creatures": "Creaturas",
   "bosses": "Bosses",

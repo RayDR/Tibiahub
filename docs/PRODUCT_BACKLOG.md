@@ -127,3 +127,41 @@ Status: finalized on `cp03/integration`; implementation checkpoint `45582e04fa4e
 Completed: locale detection and persistence, independent PT-BR resources and non-destructive locale checks, language regression tests, evidence-aware DataValue and provenance presentation, and responsive/theme showcase evidence. No backend contract or Session Plan changes were made. Native-speaker PT-BR review and integration of explicit evidence into production data consumers remain follow-ups.
 
 See the [CP03-01 finalization report](./reports/2026-12-06-cp03-01-finalization.md) for exact integration instructions, validation results, build provenance, and visual evidence.
+
+## CP03-02 — Responsive application shell
+
+Status: implementation and validation in progress on `cp03/integration`. This increment consolidates primary navigation, mobile destinations, secondary navigation, account appearance controls, visitor mode, verified-character selection, and entity-name breadcrumb support. `CreatureDetailPage.tsx` and Creature/Boss semantic contracts remain under CP-02 ownership until the formal CP03-03 handoff.
+
+### Review and evidence register
+
+The referenced review/source register was not included in the accessible CP03 handoff. Do not infer closed findings or assign implementation changes from missing source text.
+
+| ID | Status | Owner | Evidence |
+| --- | --- | --- | --- |
+| R1–R9 | Unresolved; source recommendations unavailable | Product Owner to provide review | No full Claude R1–R9 review text is present in the shared CP03 files. |
+| E1 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E2 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E3 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E4 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E5 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E6 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E7 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E8 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E9 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E10 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E11 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| E12 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
+| F01–F06 | Definitions and acceptance evidence pending | Product Owner to provide source register | The referenced feature definitions are not present in the shared CP03 files; no behavior is inferred from the IDs. |
+
+### Pilot gates and product decisions
+
+- Keep CP03-03 blocked from modifying `CreatureDetailPage.tsx` or Creature/Boss semantic contracts until CP-02 formally hands them off.
+- Review R1–R9 and load the source-backed E1–E12/F01–F06 registers before marking their findings closed or approving pilot readiness.
+- Quick Tools scope and acceptance criteria remain a Product Owner decision; this shell increment does not add Quick Tools behavior.
+- Black Market remains conditional under TH-R7 and must not start before legal, safety, and CipSoft compliance review and explicit owner approval.
+- Before pilot, verify authenticated and visitor boundaries, responsive navigation and keyboard operation, locale/theme persistence, and completion of the applicable privacy, accessibility, and linguistic review gates.
+
+### Operational dependencies
+
+- CP-01/CP-02 must verify whether the absent email and synchronization PM2 workers are expected, compatible, and required. Distinguish the legacy synchronization worker from the canonical Knowledge worker and prevent competing writers; do not start historical workers blindly.
+- Versioned frontend deployment remains an infrastructure requirement no later than CP-05: build from an exact commit into a release-specific directory, record artifact hashes/provenance, publish through a controlled release pointer, and support rollback without rebuilding. Do not add a second deployment framework.

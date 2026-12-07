@@ -6,6 +6,9 @@ const navigation = read('src/components/Navigation.tsx');
 const language = read('src/components/LanguageSwitcher.tsx');
 const theme = read('src/components/ThemeSwitcher.tsx');
 const account = read('src/components/account/AccountMenu.tsx');
+const character = read('src/components/account/CharacterSwitcher.tsx');
+const activeCharacter = read('src/context/ActiveCharacterContext.tsx');
+const questProgress = read('src/context/QuestProgressContext.tsx');
 const globalSearch = read('src/components/search/GlobalCyclopediaSearch.tsx');
 const presentation = read('src/styles/site-presentation.css');
 
@@ -14,13 +17,17 @@ assert.match(theme, /createPortal/, 'Appearance dropdown must portal outside the
 assert.match(theme, /menuRef\.current\?\.contains/, 'Appearance outside-click handling must treat the portaled menu as inside');
 
 assert.match(navigation, /const compactLayout = layout === 'compact'/, 'Navigation must derive compact content mode from Appearance');
-assert.match(navigation, /isAuthenticated && !compactLayout \? <CharacterSwitcher/, 'Standalone character selector must leave the compact navbar');
-assert.match(navigation, /navbar_show_global_search && compactLayout \? <GlobalCyclopediaSearch compact/, 'Compact navbar must use icon-driven global search');
+assert.match(navigation, /<CharacterSwitcher \/>/, 'Character and visitor context must remain available in the global utilities');
+assert.match(navigation, /presentation\.navbar_show_global_search \? \(compactLayout/, 'Compact layout must use icon-driven global search');
 assert.match(navigation, /navbar_show_global_search && !compactLayout/, 'Wide layout must retain the full global search field');
+assert.match(navigation, /<ThemeSwitcher \/>/, 'Unauthenticated visitors must retain access to appearance preferences');
 
-assert.match(account, /useActiveCharacter/, 'Compact profile menu must own character context');
-assert.match(account, /activeCharacter\?\.character_name \|\| user\.display_name/, 'Compact profile trigger must display the selected character name');
-assert.match(account, /setCharactersOpen/, 'Compact profile menu must allow switching characters inline');
+assert.match(account, /<ThemeSwitcher inline/, 'Account menu must own the inline appearance controls');
+assert.match(account, /role="dialog"/, 'Account settings must expose a dialog rather than nesting controls in a menu');
+assert.match(theme, /if \(inline\)/, 'Appearance controls must support in-menu presentation');
+assert.match(character, /profileApi\.claims\(controller\.signal\)/, 'Character selector must cancellably load ownership-claim status');
+assert.match(activeCharacter, /ownership_status === 'verified'/, 'Only verified characters may be selected');
+assert.match(questProgress, /isVisitorMode \|\| activeCharacterId == null/, 'Visitor mode must not read or write character-scoped quest progress');
 
 assert.match(globalSearch, /compact\?: boolean/, 'Global search must support a compact trigger mode');
 assert.match(globalSearch, /Ctrl K/, 'Compact search must retain the keyboard shortcut affordance');

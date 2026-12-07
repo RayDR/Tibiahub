@@ -12,6 +12,7 @@ import {
   resolveCyclopediaReturnTarget,
 } from '../utils/cyclopediaNavigation';
 import { useSeoMetadata } from '../utils/seo';
+import { useEntityBreadcrumb } from '../components/shell/EntityBreadcrumbContext';
 
 function relationshipPath(relationship: NamedKnowledgeRelationship): string | null {
   if (relationship.resolution_state !== 'resolved' || !relationship.target_slug) return null;
@@ -28,6 +29,7 @@ export default function LocationDetailPage() {
   const { identifier } = useParams<{ identifier: string }>();
   const [place, setPlace] = useState<LocationKnowledgeDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  useEntityBreadcrumb(place?.name ?? null, loading ? 'loading' : place ? 'ready' : 'unavailable');
   useSeoMetadata(place ? {
     title: `${place.name} — Tibia location`,
     description: place.description || `Access, nearby knowledge and map information for ${place.name}.`,

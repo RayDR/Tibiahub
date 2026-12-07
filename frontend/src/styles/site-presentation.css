@@ -1,4 +1,6 @@
 /* Public shell presentation controls. */
+.home-hero-assistant { scroll-margin-top: calc(var(--app-nav-clearance) + var(--space-4)); }
+
 .app-nav-grid {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

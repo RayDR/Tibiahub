@@ -21,6 +21,7 @@ import type { ItemDetail, ItemRelatedEntity } from '../types';
 import { availableItemMediaUrl } from '../utils/entityMedia';
 import { SuggestCorrectionLink } from '../components/feedback/GitHubFeedbackLink';
 import { useSeoMetadata } from '../utils/seo';
+import { useEntityBreadcrumb } from '../components/shell/EntityBreadcrumbContext';
 
 const normalizedName = (value: string) => value.trim().toLocaleLowerCase().replace(/\s+/g, ' ');
 
@@ -57,6 +58,7 @@ export default function ItemDetailPage() {
   const [item, setItem] = useState<ItemDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  useEntityBreadcrumb(item?.item_name ?? null, loading ? 'loading' : item && !error ? 'ready' : 'unavailable');
   const canonicalItemPath = item ? `/items/${item.slug || item.normalized_name.split(' ').join('-')}` : '';
   const itemMediaUrl = availableItemMediaUrl(item?.media);
 

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import '../../i18n/questEnhancements';
 import { useActiveCharacter } from '../../context/ActiveCharacterContext';
 import { useAuth } from '../../context/AuthContext';
+import { profileApi, type OwnershipClaim } from '../../services/profile';
 
 export default function CharacterSwitcher() {
   const { t } = useTranslation();
@@ -14,11 +15,17 @@ export default function CharacterSwitcher() {
     activeCharacter,
     activeCharacterId,
     characters,
+    isVisitorMode,
     loading,
+    selectedCharacter,
     selectCharacter,
+    setVisitorMode,
   } = useActiveCharacter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [claims, setClaims] = useState<OwnershipClaim[]>([]);
+  const [claimsError, setClaimsError] = useState(false);
+  const [claimsLoading, setClaimsLoading] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,6 +48,18 @@ export default function CharacterSwitcher() {
     if (!open) setQuery('');
   }, [open]);
 
+  useEffect(() => {
+    if (!open || !isAuthenticated) return undefined;
+    const controller = new AbortController();
+    setClaimsLoading(true);
+    setClaimsError(false);
+    void profileApi.claims(controller.signal)
+      .then((rows) => { if (!controller.signal.aborted) setClaims(rows); })
+      .catch(() => { if (!controller.signal.aborted) setClaimsError(true); })
+      .finally(() => { if (!controller.signal.aborted) setClaimsLoading(false); });
+    return () => controller.abort();
+  }, [isAuthenticated, open]);
+
   const visibleCharacters = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
     if (!needle) return characters;
@@ -51,7 +70,9 @@ export default function CharacterSwitcher() {
     ].some((value) => String(value || '').toLocaleLowerCase().includes(needle)));
   }, [characters, query]);
 
-  if (!isAuthenticated) return null;
+  const pendingClaims = claims.filter((claim) => (
+    ['pending', 'queued', 'processing', 'transfer_pending'].includes(claim.status)
+  ));
 
   return (
     <div ref={root} className="relative">
@@ -60,7 +81,7 @@ export default function CharacterSwitcher() {
         className="app-nav-link flex min-h-11 max-w-56 items-center gap-2 rounded-lg px-2 sm:px-3"
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t('characterProgress.switchCharacter')}
+        aria-label={isAuthenticated ? t('characterProgress.switchCharacter') : t('shell.visitorState')}
         onClick={() => setOpen((value) => !value)}
       >
         <span className="grid size-8 shrink-0 place-items-center rounded-full border border-primary/30 bg-primary/10 text-primary">
@@ -68,7 +89,11 @@ export default function CharacterSwitcher() {
         </span>
         <span className="hidden min-w-0 text-left md:block">
           <span className="block truncate text-xs font-semibold text-content-primary">
-            {activeCharacter?.character_name || (loading ? t('common.loading') : t('characterProgress.noCharacter'))}
+            {!isAuthenticated
+              ? t('shell.visitorState')
+              : isVisitorMode
+                ? t('shell.visitorState')
+                : activeCharacter?.character_name || (loading ? t('common.loading') : t('characterProgress.noCharacter'))}
           </span>
           {activeCharacter ? (
             <span className="block truncate text-[0.65rem] text-content-muted">
@@ -85,7 +110,7 @@ export default function CharacterSwitcher() {
         <div
           role="dialog"
           aria-label={t('characterProgress.selectorTitle')}
-          className="ds-dropdown absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-2rem))] p-2 shadow-2xl"
+          className="ds-dropdown absolute right-0 top-full z-50 mt-2 w-[min(22rem,calc(100vw-1rem))] p-2 shadow-2xl"
         >
           <div className="border-b border-line px-2 pb-2 pt-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-content-muted">
@@ -95,8 +120,26 @@ export default function CharacterSwitcher() {
               <p className="mt-1 truncate text-sm text-content-secondary">
                 {t('characterProgress.activeCharacter', { character: activeCharacter.character_name })}
               </p>
-            ) : null}
+            ) : <p className="mt-1 text-sm text-content-secondary">{t('shell.visitorDescription')}</p>}
           </div>
+
+          {!isAuthenticated ? (
+            <div className="px-3 py-3">
+              <Link to="/login" onClick={() => setOpen(false)} className="app-button-secondary app-button-sm min-h-11 w-full">
+                {t('shell.signInForCharacter')}
+              </Link>
+            </div>
+          ) : <>
+          {selectedCharacter && !isVisitorMode ? (
+            <button type="button" onClick={() => { setVisitorMode(true); setOpen(false); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line px-3 text-left text-sm text-content-secondary hover:bg-surface-hover">
+              <UsersRound className="size-4" />
+              {t('shell.viewAsVisitor')}
+            </button>
+          ) : (
+            <div className="flex min-h-11 items-center gap-2 border-b border-line px-3 text-sm font-medium text-primary" role="status">
+              <Check className="size-4" />{t('shell.visitorState')}
+            </div>
+          )}
 
           {characters.length > 6 ? (
             <label className="relative my-2 block">
@@ -151,6 +194,20 @@ export default function CharacterSwitcher() {
             ) : null}
           </div>
 
+          {claimsLoading ? <p className="px-3 py-2 text-xs text-content-muted" role="status">{t('common.loading')}</p> : null}
+          {claimsError ? <p className="px-3 py-2 text-xs text-danger" role="status">{t('shell.pendingVerificationsUnavailable')}</p> : null}
+          {pendingClaims.length ? (
+            <section className="border-t border-line px-3 py-2" aria-label={t('shell.pendingVerifications')}>
+              <p className="mb-1 text-xs font-semibold text-content-secondary">{t('shell.pendingVerifications')}</p>
+              {pendingClaims.map((claim) => (
+                <p key={claim.id} className="flex min-h-9 items-center justify-between gap-2 text-xs text-content-muted">
+                  <span className="truncate">{claim.character_name}</span>
+                  <span className="shrink-0">{t(`identity.claim.status.${claim.status}`, { defaultValue: claim.status })}</span>
+                </p>
+              ))}
+            </section>
+          ) : null}
+
           <Link
             to="/profile?tab=characters"
             onClick={() => setOpen(false)}
@@ -159,6 +216,7 @@ export default function CharacterSwitcher() {
             <UserRoundPlus className="size-4" />
             {t('characterProgress.manageCharacters')}
           </Link>
+          </>}
         </div>
       ) : null}
     </div>

@@ -15,6 +15,7 @@ import { useSeoMetadata } from '../utils/seo';
 import LocalizedMapPreview from '../components/map/LocalizedMapPreview';
 import { buildMapEntityUrl, tibiaMapApi, type HuntZoneMapContext } from '../services/tibiaMap';
 import { formatDisplayFloor } from '../utils/tibiaFloors';
+import { useEntityBreadcrumb } from '../components/shell/EntityBreadcrumbContext';
 
 const TibiaMapViewer = lazy(() => import('../components/map/TibiaMapViewer'));
 
@@ -28,6 +29,7 @@ export default function HuntZoneDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [mapContext, setMapContext] = useState<HuntZoneMapContext | null>(null);
+  useEntityBreadcrumb(zone?.name ?? null, loading ? 'loading' : zone && !error ? 'ready' : 'unavailable');
 
   useSeoMetadata(zone ? {
     title: `${zone.name} — Tibia hunt zone`,

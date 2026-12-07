@@ -21,6 +21,7 @@ import {
   resolveCyclopediaReturnTarget,
 } from '../utils/cyclopediaNavigation';
 import { hasDetailedQuestData } from '../utils/questPresentation';
+import { useEntityBreadcrumb } from '../components/shell/EntityBreadcrumbContext';
 
 function Names({ values }: { values: QuestNamedValue[] }) {
   return <ul className="quest-codex__list space-y-2">{values.map((value, index) => <li key={`${value.name}-${index}`} className="quest-codex__list-item rounded-lg border px-3 py-2 text-sm">{value.name}</li>)}</ul>;
@@ -74,6 +75,7 @@ export default function QuestDetailPage() {
   const [quest, setQuest] = useState<QuestDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { isAuthenticated } = useAuth();
+  useEntityBreadcrumb(quest?.name ?? null, loading ? 'loading' : quest && !error ? 'ready' : 'unavailable');
   useSeoMetadata(quest ? {
     title: `${quest.name} — Tibia quest`,
     description: quest.summary || quest.description || `Requirements, missions, rewards and access for ${quest.name}.`,

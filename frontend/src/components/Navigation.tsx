@@ -11,6 +11,7 @@ import NotificationIndicator from './NotificationIndicator';
 import ThemeSwitcher from './ThemeSwitcher';
 import AccountMenu from './account/AccountMenu';
 import CharacterSwitcher from './account/CharacterSwitcher';
+import MoreMenu from './MoreMenu';
 import { Container } from './ui';
 import KnowledgeCategoryIcon, { categoryForTab } from './knowledge/KnowledgeCategoryIcon';
 import BrandNavigationIcon, { type BrandNavigationIconKey } from './icons/BrandNavigationIcon';
@@ -33,7 +34,7 @@ export default function Navigation() {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { layout } = useAppearance();
   const compactLayout = layout === 'compact';
   const [cyclopediaMenuOpen, setCyclopediaMenuOpen] = useState(false);
@@ -43,16 +44,16 @@ export default function Navigation() {
   const isActive = (path: string) => {
     if (path === '/') return location.pathname === '/';
     if (path === '/cyclopedia') return location.pathname === '/cyclopedia' || location.pathname === '/npcs' || /^\/(creatures|items|quests|hunt-zones|npcs|locations)\//.test(location.pathname);
+    if (path === '/profile' || path === '/login') return ['/profile', '/login', '/register', '/reset-password'].includes(location.pathname);
     return location.pathname === path || location.pathname.startsWith(`${path}/`);
   };
 
   const primaryItems: NavigationItem[] = [
     { path: '/', label: t('nav.home'), icon: 'home' },
     { path: '/cyclopedia', label: t('nav.search'), icon: 'cyclopedia' },
-    { path: '/planner', label: t('nav.planner'), shortLabel: t('nav.planner'), icon: 'planner' },
     { path: '/map', label: t('nav.map'), shortLabel: t('nav.map'), icon: 'map' },
-    ...(isAuthenticated ? [{ path: '/guild', label: t('nav.guild'), icon: 'guild' as const }] : []),
-    ...(user?.is_superuser ? [{ path: '/admin', label: t('nav.admin'), icon: 'admin' as const, iconOnly: true }] : []),
+    { path: '/planner', label: t('nav.hunts'), shortLabel: t('nav.hunts'), icon: 'planner' },
+    { path: isAuthenticated ? '/profile' : '/login', label: t('nav.character'), shortLabel: t('nav.me'), icon: 'character' },
   ];
 
   useEffect(() => {
@@ -115,27 +116,39 @@ export default function Navigation() {
                 })}
               </nav>
 
-              {presentation.navbar_show_global_search && !compactLayout ? <GlobalCyclopediaSearch className="app-navbar-global-search w-[min(22rem,28vw)] shrink-0" /> : null}
+              {presentation.navbar_show_global_search && !compactLayout ? (
+                <>
+                  <div className="2xl:hidden"><GlobalCyclopediaSearch compact /></div>
+                  <GlobalCyclopediaSearch className="app-navbar-global-search hidden w-[min(22rem,28vw)] shrink-0 2xl:block" />
+                </>
+              ) : null}
+              <div className="hidden xl:block"><MoreMenu /></div>
+              <div className="xl:hidden"><MoreMenu compact /></div>
             </div>
 
             <div className="app-nav-utilities flex shrink-0 items-center gap-0.5">
-              {presentation.navbar_show_global_search && compactLayout ? <GlobalCyclopediaSearch compact /> : null}
-              {isAuthenticated && !compactLayout ? <CharacterSwitcher /> : null}
+              {presentation.navbar_show_global_search ? (compactLayout
+                ? <GlobalCyclopediaSearch compact />
+                : <div className="lg:hidden"><GlobalCyclopediaSearch compact /></div>) : null}
+              <div className="lg:hidden"><MoreMenu compact /></div>
+              <CharacterSwitcher />
               {isAuthenticated ? <NotificationIndicator /> : null}
               <LanguageSwitcher />
-              <ThemeSwitcher />
-              {isAuthenticated ? <AccountMenu /> : <Link to="/login" className="app-button-primary app-button-sm ml-1">{t('auth.login')}</Link>}
+              {isAuthenticated ? <AccountMenu /> : <>
+                <ThemeSwitcher />
+                <Link to="/login" className="app-button-primary app-button-sm ml-1 hidden lg:inline-flex">{t('auth.login')}</Link>
+              </>}
             </div>
           </div>
         </Container>
       </header>
 
       <nav className="app-primary-nav app-mobile-nav fixed inset-x-0 bottom-0 z-navbar border-t border-line bg-surface-overlay px-1 pt-1 backdrop-blur-md lg:hidden" aria-label={t('shell.mobileNavigation')}>
-        <div className="app-mobile-nav-grid mx-auto max-w-xl" style={{ '--mobile-nav-count': primaryItems.length } as React.CSSProperties}>
+        <div className="app-mobile-nav-grid mx-auto max-w-xl" style={{ '--mobile-nav-count': 5 } as React.CSSProperties}>
           {primaryItems.map(item => (
-            <Link key={item.path} to={item.path} className="app-mobile-nav-link" data-active={isActive(item.path)} aria-label={item.iconOnly ? item.label : undefined} aria-current={isActive(item.path) ? 'page' : undefined}>
+            <Link key={item.path} to={item.path} className="app-mobile-nav-link" data-active={isActive(item.path)} aria-label={item.shortLabel || item.label} aria-current={isActive(item.path) ? 'page' : undefined}>
               {presentation.navbar_show_icons ? <BrandNavigationIcon icon={item.icon} className="size-5" /> : null}
-              <span className={item.iconOnly ? 'sr-only' : 'max-w-full truncate px-1'}>{item.shortLabel || item.label}</span>
+              <span className="max-w-full truncate px-1">{item.shortLabel || item.label}</span>
             </Link>
           ))}
         </div>

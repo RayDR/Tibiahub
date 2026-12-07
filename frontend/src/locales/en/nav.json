@@ -1,8 +1,12 @@
 {
   "home": "Home",
   "search": "Cyclopedia",
+  "hunts": "Hunts",
   "planner": "Hunt Planner",
   "map": "Map",
+  "character": "Character",
+  "me": "Me",
+  "more": "More",
   "quests": "Quests",
   "creatures": "Creatures",
   "bosses": "Bosses",

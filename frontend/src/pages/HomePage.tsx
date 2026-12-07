@@ -22,6 +22,7 @@ import { tibiaApi } from '../services/api';
 import type { BoostedCreatureProjection, TibiaBoostedResponse } from '../types';
 import { TIBIAHUB_WORLD_BACKGROUND } from '../assets/brand/brandBackground';
 import { normalizeLocale } from '../i18n';
+import { useActiveCharacter } from '../context/ActiveCharacterContext';
 
 interface HomeSearchOption {
   key: KnowledgeSearchSection;
@@ -41,6 +42,7 @@ interface HomeRecentEntry {
 export default function HomePage() {
   const { t, i18n } = useTranslation();
   const { isAuthenticated } = useAuth();
+  const { isVisitorMode } = useActiveCharacter();
   const heroCopySeed = useMemo(() => assistantHeroSessionSeed(), []);
   const assistantCopy = useMemo(
     () => selectAssistantHeroCopy(i18n.resolvedLanguage || i18n.language, new Date(), heroCopySeed),
@@ -64,7 +66,7 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || isVisitorMode) {
       setActivity([]);
       return undefined;
     }
@@ -76,7 +78,7 @@ export default function HomePage() {
       .catch(() => setActivity([]));
 
     return () => controller.abort();
-  }, [isAuthenticated]);
+  }, [isAuthenticated, isVisitorMode]);
 
   const searchOptions: HomeSearchOption[] = [
     {
@@ -208,7 +210,7 @@ export default function HomePage() {
           </h1>
           <p className="home-hero-subtitle">{assistantCopy.supporting}</p>
 
-          <div className="home-hero-assistant">
+          <div id="assistant" className="home-hero-assistant">
             <AssistantChat />
           </div>
         </div>
