@@ -130,7 +130,7 @@ See the [CP03-01 finalization report](./reports/2026-12-06-cp03-01-finalization.
 
 ## CP03-02 — Responsive application shell
 
-Status: implementation and validation in progress on `cp03/integration`. This increment consolidates primary navigation, mobile destinations, secondary navigation, account appearance controls, visitor mode, verified-character selection, and entity-name breadcrumb support. `CreatureDetailPage.tsx` and Creature/Boss semantic contracts remain under CP-02 ownership until the formal CP03-03 handoff.
+Status: implementation checkpoint `e731fec40061fe166d64ee5962f5cee40a93d401` on `cp03/integration`; full frontend checks, isolated production build, and desktop/tablet/mobile shell smoke checks passed. This increment consolidates primary navigation, mobile destinations, secondary navigation, account appearance controls, visitor mode, verified-character selection, and entity-name breadcrumb support. `CreatureDetailPage.tsx` and Creature/Boss semantic contracts remain under CP-02 ownership until the formal CP03-03 handoff.
 
 ### Review and evidence register
 
@@ -165,3 +165,5 @@ The referenced review/source register was not included in the accessible CP03 ha
 
 - CP-01/CP-02 must verify whether the absent email and synchronization PM2 workers are expected, compatible, and required. Distinguish the legacy synchronization worker from the canonical Knowledge worker and prevent competing writers; do not start historical workers blindly.
 - Versioned frontend deployment remains an infrastructure requirement no later than CP-05: build from an exact commit into a release-specific directory, record artifact hashes/provenance, publish through a controlled release pointer, and support rollback without rebuilding. Do not add a second deployment framework.
+
+See the [CP03-02 responsive shell handoff](./reports/2026-12-07-cp03-02-responsive-shell.md) for implementation details, validation, and remaining limitations.
