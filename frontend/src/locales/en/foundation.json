@@ -6,12 +6,15 @@
     "zero": "Real zero",
     "verifiedNone": "Verified none",
     "notAvailable": "Not available",
-    "missingReason": "The reason is not yet confirmed.",
+    "missingAtSource": "Missing from source",
+    "missingReason": "The source does not provide this field.",
     "notYetRecovered": "Not yet recovered",
     "conflicting": "Conflicting evidence",
+    "conflictCount": "{{count}} distinct observations",
+    "sourceUnknown": "Source not identified",
     "notApplicable": "Not applicable",
     "loading": "Loading",
-    "error": "Data unavailable",
+    "error": "Error loading data",
     "viewEvidence": "View evidence"
   },
   "provenance": {
@@ -21,7 +24,9 @@
     "publication": "Publication",
     "freshness": "Freshness and confidence",
     "confidence": "Confidence",
-    "notRecorded": "Not recorded in the available metadata"
+    "notRecorded": "Not recorded in the available metadata",
+    "exception": "View provenance details",
+    "fieldSpecific": "Field-specific provenance"
   },
   "showcase": {
     "title": "CP03-01 State Showcase",

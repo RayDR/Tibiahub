@@ -6,12 +6,15 @@
     "zero": "Cero real",
     "verifiedNone": "Ninguno verificado",
     "notAvailable": "No disponible",
-    "missingReason": "El motivo aún no está confirmado.",
+    "missingAtSource": "Ausente en la fuente",
+    "missingReason": "La fuente no proporciona este campo.",
     "notYetRecovered": "Aún no recuperado",
     "conflicting": "Evidencia contradictoria",
+    "conflictCount": "{{count}} observaciones distintas",
+    "sourceUnknown": "Fuente no identificada",
     "notApplicable": "No aplicable",
     "loading": "Cargando",
-    "error": "Datos no disponibles",
+    "error": "Error al cargar los datos",
     "viewEvidence": "Ver evidencia"
   },
   "provenance": {
@@ -21,7 +24,9 @@
     "publication": "Publicación",
     "freshness": "Actualidad y confianza",
     "confidence": "Confianza",
-    "notRecorded": "No registrado en los metadatos disponibles"
+    "notRecorded": "No registrado en los metadatos disponibles",
+    "exception": "Ver detalles de procedencia",
+    "fieldSpecific": "Procedencia específica del campo"
   },
   "showcase": {
     "title": "Laboratorio de estados CP03-01",

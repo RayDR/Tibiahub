@@ -34,7 +34,7 @@ export const EmptyState: React.FC<StateProps> = ({ icon, title, description, act
   <div className={cn('ds-empty-state', className)} {...props}>
     <div>
       {icon ? <div className="mb-3 text-3xl text-content-muted">{icon}</div> : null}
-      {title ? <h3 className="text-lg font-semibold text-content-primary">{title}</h3> : null}
+      {title ? <h3 className="font-sans text-lg font-semibold text-content-primary">{title}</h3> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
     </div>
     {action}
@@ -46,7 +46,7 @@ export const LoadingState: React.FC<StateProps> = ({ icon, title, description, t
   <div className={cn('ds-loading-state', className)} role="status" aria-live="polite" {...props}>
     {icon ?? <span className="size-6 animate-spin rounded-full border-2 border-line border-t-primary" />}
     <div>
-      {title ? <p className="font-medium text-content-primary">{title}</p> : null}
+      {title ? <p className="font-sans font-semibold text-content-primary">{title}</p> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
       {technicalMessage ? <p className="mt-1 text-xs text-content-muted">{technicalMessage}</p> : null}
     </div>
@@ -65,7 +65,7 @@ export const ErrorState: React.FC<StateProps> = ({ icon, title, description, act
   <div className={cn('ds-empty-state border border-danger/30 bg-danger-subtle', className)} role="alert" {...props}>
     <div>
       {icon ? <div className="mb-3 text-3xl text-danger">{icon}</div> : null}
-      {title ? <h3 className="text-lg font-semibold text-danger">{title}</h3> : null}
+      {title ? <h3 className="font-sans text-lg font-semibold text-danger">{title}</h3> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
       {technicalMessage ? <p className="mt-1 text-xs text-content-muted">{technicalMessage}</p> : null}
     </div>
@@ -81,7 +81,7 @@ export const DegradedState: React.FC<StateProps> = ({ icon, title, description, 
   <div className={cn('ds-alert border-warning/40 bg-warning-subtle', className)} role="status" aria-live="polite" {...props}>
     {icon ? <div className="text-xl text-warning">{icon}</div> : null}
     <div className="min-w-0">
-      {title ? <p className="font-semibold text-warning">{title}</p> : null}
+      {title ? <p className="font-sans font-semibold text-warning">{title}</p> : null}
       {description ? <p className="mt-1 text-sm text-content-secondary">{description}</p> : null}
       {action ? <div className="mt-2">{action}</div> : null}
       {technicalMessage ? <p className="mt-2 text-xs text-content-muted">{technicalMessage}</p> : null}
