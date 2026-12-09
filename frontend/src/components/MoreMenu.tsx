@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { BookOpen, ChevronDown, Ellipsis, ExternalLink, MessageSquarePlus, UsersRound } from 'lucide-react';
+import { BookOpen, ChevronDown, Ellipsis, ExternalLink, MessageSquarePlus, UserRound, UsersRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -8,11 +8,14 @@ import { buildIssueUrl } from './feedback/GitHubFeedbackLink';
 
 interface MoreMenuProps {
   compact?: boolean;
+  mobileMe?: boolean;
+  accountPath?: string;
+  active?: boolean;
 }
 
-export default function MoreMenu({ compact = false }: MoreMenuProps) {
+export default function MoreMenu({ compact = false, mobileMe = false, accountPath = '/profile', active = false }: MoreMenuProps) {
   const { t } = useTranslation();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -40,6 +43,7 @@ export default function MoreMenu({ compact = false }: MoreMenuProps) {
   }, [open]);
 
   const items = [
+    ...(mobileMe ? [{ to: accountPath, label: isAuthenticated ? t('nav.character') : t('auth.login'), icon: UserRound }] : []),
     { to: '/#assistant', label: t('shell.assistant'), icon: BookOpen },
     { to: '/guild', label: t('shell.community'), icon: UsersRound },
   ];
@@ -63,20 +67,22 @@ export default function MoreMenu({ compact = false }: MoreMenuProps) {
       <button
         ref={triggerRef}
         type="button"
-        className={`app-nav-link flex min-h-11 items-center gap-2 rounded-lg px-3 ${compact ? 'min-w-11 justify-center px-2' : ''}`}
-        aria-label={t('nav.more')}
+        className={`${mobileMe ? 'app-mobile-nav-link min-w-0 w-full' : 'app-nav-link flex min-h-11 items-center gap-2 rounded-lg px-3'} ${compact && !mobileMe ? 'min-w-11 justify-center px-2' : ''}`}
+        aria-label={mobileMe ? t('nav.me') : t('nav.more')}
+        aria-current={mobileMe && active ? 'page' : undefined}
+        data-active={mobileMe ? active : undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
       >
-        {compact ? <Ellipsis className="size-5" aria-hidden="true" /> : <>{t('nav.more')}<ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></>}
+        {mobileMe ? <><UserRound className="size-5" aria-hidden="true" /><span className="max-w-full truncate px-1">{t('nav.me')}</span></> : compact ? <Ellipsis className="size-5" aria-hidden="true" /> : <>{t('nav.more')}<ChevronDown className={`size-4 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" /></>}
       </button>
       {open ? (
         <div
           role="menu"
           aria-label={t('shell.moreNavigation')}
           onKeyDown={menuKey}
-          className="ds-dropdown absolute right-0 top-full z-dropdown mt-2 w-[min(19rem,calc(100vw-1rem))] p-2 shadow-xl"
+          className={`ds-dropdown absolute right-0 z-dropdown w-[min(19rem,calc(100vw-1rem))] p-2 shadow-xl ${mobileMe ? 'bottom-full mb-2 top-auto' : 'top-full mt-2'}`}
         >
           {items.map(({ to, label, icon: Icon }) => (
             <Link key={to} role="menuitem" to={to} onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-content-primary hover:bg-surface-hover">
@@ -86,11 +92,6 @@ export default function MoreMenu({ compact = false }: MoreMenuProps) {
           {isAuthenticated ? (
             <Link role="menuitem" to="/guild/hunts" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-content-primary hover:bg-surface-hover">
               <UsersRound className="size-4 text-primary" aria-hidden="true" />{t('nav.guild')} · {t('nav.hunts')}
-            </Link>
-          ) : null}
-          {user?.is_superuser ? (
-            <Link role="menuitem" to="/admin" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-content-primary hover:bg-surface-hover">
-              <BookOpen className="size-4 text-primary" aria-hidden="true" />{t('nav.admin')}
             </Link>
           ) : null}
           <a role="menuitem" href={improvementUrl} target="_blank" rel="noreferrer" onClick={() => setOpen(false)} className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm text-content-primary hover:bg-surface-hover">

@@ -116,21 +116,14 @@ export default function Navigation() {
                 })}
               </nav>
 
-              {presentation.navbar_show_global_search && !compactLayout ? (
-                <>
-                  <div className="2xl:hidden"><GlobalCyclopediaSearch compact /></div>
-                  <GlobalCyclopediaSearch className="app-navbar-global-search hidden w-[min(22rem,28vw)] shrink-0 2xl:block" />
-                </>
-              ) : null}
               <div className="hidden xl:block"><MoreMenu /></div>
               <div className="xl:hidden"><MoreMenu compact /></div>
             </div>
 
             <div className="app-nav-utilities flex shrink-0 items-center gap-0.5">
-              {presentation.navbar_show_global_search ? (compactLayout
-                ? <GlobalCyclopediaSearch compact />
-                : <div className="lg:hidden"><GlobalCyclopediaSearch compact /></div>) : null}
-              <div className="lg:hidden"><MoreMenu compact /></div>
+              {presentation.navbar_show_global_search ? (
+                <GlobalCyclopediaSearch compact={compactLayout} className={compactLayout ? '' : 'xl:w-[min(26rem,30vw)] xl:shrink-0'} />
+              ) : null}
               <CharacterSwitcher />
               {isAuthenticated ? <NotificationIndicator /> : null}
               <LanguageSwitcher />
@@ -145,12 +138,19 @@ export default function Navigation() {
 
       <nav className="app-primary-nav app-mobile-nav fixed inset-x-0 bottom-0 z-navbar border-t border-line bg-surface-overlay px-1 pt-1 backdrop-blur-md lg:hidden" aria-label={t('shell.mobileNavigation')}>
         <div className="app-mobile-nav-grid mx-auto max-w-xl" style={{ '--mobile-nav-count': 5 } as React.CSSProperties}>
-          {primaryItems.map(item => (
-            <Link key={item.path} to={item.path} className="app-mobile-nav-link" data-active={isActive(item.path)} aria-label={item.shortLabel || item.label} aria-current={isActive(item.path) ? 'page' : undefined}>
-              {presentation.navbar_show_icons ? <BrandNavigationIcon icon={item.icon} className="size-5" /> : null}
-              <span className="max-w-full truncate px-1">{item.shortLabel || item.label}</span>
-            </Link>
-          ))}
+          {primaryItems.map((item) => {
+            if (item.icon === 'character') {
+              return (
+                <MoreMenu key={item.path} compact mobileMe accountPath={item.path} active={isActive(item.path) || (isAuthenticated && isActive('/guild'))} />
+              );
+            }
+            return (
+              <Link key={item.path} to={item.path} className="app-mobile-nav-link" data-active={isActive(item.path)} aria-label={item.shortLabel || item.label} aria-current={isActive(item.path) ? 'page' : undefined}>
+                {presentation.navbar_show_icons ? <BrandNavigationIcon icon={item.icon} className="size-5" /> : null}
+                <span className="max-w-full truncate px-1">{item.shortLabel || item.label}</span>
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </>
