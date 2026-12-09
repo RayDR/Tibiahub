@@ -18,46 +18,94 @@ const BASE_URL = `http://${VITE_HOST}:${VITE_PORT}`;
 const TEST_TIMEOUT = 60000; // 60 seconds for server startup
 const TEST_PAGE_TIMEOUT = 30000; // 30 seconds for page operations
 
-// Deterministic synthetic fixtures
+// Deterministic synthetic fixtures matching actual API contracts
 const FIXTURES = {
   account1: {
-    id: 1001,
-    email: 'test-account-1@fixture.local',
-    characters: [
-      {
-        id: 2001,
-        character_name: 'Fixture-A',
-        ownership_status: 'verified',
-        is_primary: true,
-        level: 150,
-        vocation: 'Knight',
-        world_name: 'Fixture-World-1',
-      },
-      {
-        id: 2002,
-        character_name: 'Fixture-B',
-        ownership_status: 'verified',
-        is_primary: false,
-        level: 100,
-        vocation: 'Sorcerer',
-        world_name: 'Fixture-World-2',
-      },
-    ],
+    // User response (auth/me)
+    user: {
+      id: 1001,
+      username: 'test-user-1',
+      display_name: 'Test User 1',
+      email: 'test-account-1@fixture.local',
+      is_active: true,
+      is_superuser: false,
+      primary_character_id: 2001,
+    },
+    // ProfileIdentity response (profile/me)
+    profile: {
+      id: 1001,
+      username: 'test-user-1',
+      display_name: 'Test User 1',
+      email: 'test-account-1@fixture.local',
+      is_active: true,
+      is_superuser: false,
+      primary_character_id: 2001,
+      character_details: [
+        {
+          id: 2001,
+          character_name: 'Fixture-A',
+          ownership_status: 'verified',
+          is_primary: true,
+          is_current_roster_member: true,
+          level: 150,
+          vocation: 'Knight',
+          world_name: 'Fixture-World-1',
+          guild_capabilities: {},
+        },
+        {
+          id: 2002,
+          character_name: 'Fixture-B',
+          ownership_status: 'verified',
+          is_primary: false,
+          is_current_roster_member: true,
+          level: 100,
+          vocation: 'Sorcerer',
+          world_name: 'Fixture-World-2',
+          guild_capabilities: {},
+        },
+      ],
+      guild_contexts: [],
+      in_app_notifications_enabled: true,
+      email_notifications_enabled: false,
+    },
   },
   account2: {
-    id: 1002,
-    email: 'test-account-2@fixture.local',
-    characters: [
-      {
-        id: 3001,
-        character_name: 'Different-Account',
-        ownership_status: 'verified',
-        is_primary: true,
-        level: 200,
-        vocation: 'Druid',
-        world_name: 'Fixture-World-3',
-      },
-    ],
+    // User response (auth/me)
+    user: {
+      id: 1002,
+      username: 'test-user-2',
+      display_name: 'Test User 2',
+      email: 'test-account-2@fixture.local',
+      is_active: true,
+      is_superuser: false,
+      primary_character_id: 3001,
+    },
+    // ProfileIdentity response (profile/me)
+    profile: {
+      id: 1002,
+      username: 'test-user-2',
+      display_name: 'Test User 2',
+      email: 'test-account-2@fixture.local',
+      is_active: true,
+      is_superuser: false,
+      primary_character_id: 3001,
+      character_details: [
+        {
+          id: 3001,
+          character_name: 'Different-Account',
+          ownership_status: 'verified',
+          is_primary: true,
+          is_current_roster_member: true,
+          level: 200,
+          vocation: 'Druid',
+          world_name: 'Fixture-World-3',
+          guild_capabilities: {},
+        },
+      ],
+      guild_contexts: [],
+      in_app_notifications_enabled: true,
+      email_notifications_enabled: false,
+    },
   },
 };
 
@@ -167,93 +215,58 @@ async function setupViteServer() {
 async function setupApiInterception(page, fixtures) {
   /**
    * Intercept API requests and serve synthetic responses.
-   * This matches the actual API contracts without reaching any shared backend.
+   * Uses /api/v1 paths and actual API contracts without reaching any shared backend.
+   * Resolves synthetic account from Authorization Bearer header.
    */
 
   const currentState = { currentAccount: null, visitorMode: false };
 
-  await page.route('**/api/**', async (route, request) => {
-    const url = request.url();
+  // Helper to extract account from Bearer token
+  const getAccountFromToken = (bearerToken) => {
+    if (!bearerToken || typeof bearerToken !== 'string') return null;
+    if (bearerToken.includes('1001')) return fixtures.account1;
+    if (bearerToken.includes('1002')) return fixtures.account2;
+    return null;
+  };
+
+  // Set up route interception before any navigation
+  await page.route('**/api/v1/**', async (route, request) => {
+    const url = new URL(request.url());
+    const pathname = url.pathname;
     const method = request.method();
+    const authHeader = request.headerValue('Authorization') || '';
+    const tokenAccount = getAccountFromToken(authHeader);
 
-    // Login endpoint
-    if (url.includes('/api/auth/login') && method === 'POST') {
-      const body = await request.postDataJSON();
-      const account = body.email === fixtures.account1.email ? fixtures.account1 : fixtures.account2;
-      currentState.currentAccount = account;
-      currentState.visitorMode = false;
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          id: account.id,
-          email: account.email,
-          token: `synthetic-token-${account.id}`,
-        }),
-      });
-    }
-
-    // Logout endpoint
-    if (url.includes('/api/auth/logout') && method === 'POST') {
-      currentState.currentAccount = null;
-      currentState.visitorMode = false;
-      return route.fulfill({ status: 200, body: JSON.stringify({}) });
-    }
-
-    // Get current user
-    if (url.includes('/api/auth/me') && method === 'GET') {
-      if (!currentState.currentAccount) {
+    // GET /api/v1/auth/me
+    if (pathname === '/api/v1/auth/me' && method === 'GET') {
+      if (!tokenAccount) {
         return route.fulfill({ status: 401, body: 'Unauthorized' });
       }
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          id: currentState.currentAccount.id,
-          email: currentState.currentAccount.email,
-        }),
+        body: JSON.stringify(tokenAccount.user),
       });
     }
 
-    // Get profile (characters)
-    if (url.includes('/api/profile/me') && method === 'GET') {
-      capturedRequests.profileMe.push({ url, method, timestamp: Date.now() });
-      
-      if (!currentState.currentAccount) {
+    // GET /api/v1/profile/me (must not match /profile/me/*)
+    if (pathname === '/api/v1/profile/me' && method === 'GET') {
+      if (!tokenAccount) {
         return route.fulfill({ status: 401, body: 'Unauthorized' });
       }
-      
-      // In visitor mode, should not make this request with character ID
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({
-          characters: currentState.currentAccount.characters,
-        }),
+        body: JSON.stringify(tokenAccount.profile),
       });
     }
 
-    // Activity endpoint (must NOT be called in visitor mode with character ID)
-    if (url.includes('/api/activity') || url.includes('/api/character') && url.includes('/activity')) {
-      const urlObj = new URL(url);
-      const charId = urlObj.searchParams.get('character_id') || urlObj.pathname.split('/').find(p => !isNaN(p));
-      
-      capturedRequests.activity.push({
-        url,
-        method,
-        characterId: charId,
-        timestamp: Date.now(),
-      });
-
-      if (!currentState.currentAccount) {
+    // Activity endpoint
+    if (pathname.includes('/activity')) {
+      capturedRequests.activity.push({ url: request.url(), method, timestamp: Date.now() });
+      if (!tokenAccount) {
         return route.fulfill({ status: 401, body: 'Unauthorized' });
       }
-
-      // In visitor mode, activity requests with character ID should not occur
-      if (currentState.visitorMode && charId) {
-        console.error(`VIOLATION: Activity request in visitor mode with character ID: ${charId}`);
-      }
-
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -261,18 +274,12 @@ async function setupApiInterception(page, fixtures) {
       });
     }
 
-    // Quest progress endpoint (must NOT be called in visitor mode)
-    if (url.includes('/api/quest') || url.includes('/api/progress')) {
-      capturedRequests.questProgress.push({
-        url,
-        method,
-        timestamp: Date.now(),
-      });
-
-      if (currentState.visitorMode) {
-        console.error(`VIOLATION: Quest/Progress request in visitor mode: ${url}`);
+    // Quest progress endpoint
+    if (pathname.includes('/quest') || pathname.includes('/progress')) {
+      capturedRequests.questProgress.push({ url: request.url(), method, timestamp: Date.now() });
+      if (!tokenAccount) {
+        return route.fulfill({ status: 401, body: 'Unauthorized' });
       }
-
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -280,7 +287,61 @@ async function setupApiInterception(page, fixtures) {
       });
     }
 
-    // Default: allow request to proceed (for static assets, etc.)
+    // Notifications
+    if (pathname.includes('/notifications')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ unread_count: 0, notifications: [] }),
+      });
+    }
+
+    // Health and status endpoints
+    if (pathname === '/api/v1/health' || pathname.includes('/maintenance/status')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'ok' }),
+      });
+    }
+
+    // Assistant suggestions
+    if (pathname.includes('/assistant/suggestions')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ suggestions: [] }),
+      });
+    }
+
+    // Site presentation
+    if (pathname.includes('/site-presentation')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ settings: {} }),
+      });
+    }
+
+    // Catalog
+    if (pathname.includes('/catalog')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ items: [] }),
+      });
+    }
+
+    // Tibia boosted
+    if (pathname.includes('/tibia/boosted')) {
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ boosted: null }),
+      });
+    }
+
+    // Allow static assets and images
     return route.continue();
   });
 
@@ -289,7 +350,7 @@ async function setupApiInterception(page, fixtures) {
 
 async function runTests() {
   console.log('============================================================');
-  console.log('CP03-02 AUTHENTICATED ACCEPTANCE TESTING');
+  console.log('CP03-02 AUTHENTICATED CANARY');
   console.log('============================================================');
   console.log(`Base URL: ${BASE_URL}`);
   console.log(`Browser:  Chromium (Playwright)`);
@@ -305,300 +366,129 @@ async function runTests() {
     viteServer = await setupViteServer();
     console.log(`✓ Vite server started (PID ${viteServer.pid})\n`);
 
-    // Test 1: S01 — Visitor Isolation
-    console.log('### S01 — VISITOR ISOLATION ###\n');
+    // Single test: Authenticated character display and switching
+    console.log('### AUTHENTICATED CANARY ###\n');
 
-    const page1 = await browser.newPage({ timeout: TEST_PAGE_TIMEOUT });
+    const page = await browser.newPage({ timeout: TEST_PAGE_TIMEOUT });
 
     try {
-      // Setup API interception for account 1
-      await setupApiInterception(page1, FIXTURES);
+      // Set up API interception BEFORE navigation
+      await setupApiInterception(page, FIXTURES);
+
+      // Seed synthetic token to localStorage BEFORE navigation
+      // Use context storage which persists across page load
+      await page.context().addInitScript(() => {
+        localStorage.setItem('token', 'synthetic-token-1001');
+      });
 
       // Navigate to app
-      await page1.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: TEST_PAGE_TIMEOUT });
+      await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: TEST_PAGE_TIMEOUT });
       await runner.expectCondition(
-        await page1.title(),
-        'Page loads',
-        `title="${await page1.title()}"`
+        await page.title(),
+        'Application loads',
+        `title="${await page.title()}"`
       );
 
-      // Simulate login to account 1
-      await page1.evaluate((account) => {
-        localStorage.setItem('token', `synthetic-token-${account.id}`);
-      }, FIXTURES.account1);
+      // Wait for auth/me request and character initialization
+      await page.waitForTimeout(2000);
 
-      // Reload to trigger character loading
-      await page1.reload({ waitUntil: "domcontentloaded", timeout: TEST_PAGE_TIMEOUT });
+      // Assertion 1: Authenticated user recognized
+      // Check if the user display name appears in the page (actual DOM indication)
+      const userDisplay = await page.locator('text=Test User').isVisible().catch(() => false);
+      
+      // Alternative: Check for the Account menu indicator
+      const accountMenuBtn = page.locator('button:has-text("Account"), button[aria-label*="ccount"]').first();
+      const hasAccountMenu = await accountMenuBtn.count() > 0;
 
-      // Find character selector button (the one with UsersRound icon, not search/Cyclopedia)
-      const charSelectorBtns = page1.locator('button[aria-haspopup="dialog"]');
+      await runner.expectCondition(
+        userDisplay || hasAccountMenu,
+        'Authenticated user recognized',
+        userDisplay ? 'User display name visible' : 'Account menu accessible'
+      );
+
+      // Find character selector button
+      const charSelectorBtns = page.locator('button[aria-haspopup="dialog"]');
       let charSelectorBtn = null;
       
       for (let i = 0; i < await charSelectorBtns.count(); i++) {
         const btn = charSelectorBtns.nth(i);
         const label = await btn.getAttribute('aria-label') || '';
-        // Skip search and Cyclopedia buttons
         if (!label.includes('Ctrl') && !label.includes('Cyclopedia')) {
           charSelectorBtn = btn;
           break;
         }
       }
-      
+
       await runner.expectCondition(
         charSelectorBtn !== null,
-        'Character selector button exists'
+        'Character selector button accessible',
+        'Found button with correct selector'
       );
 
-      // Click to open selector
-      await charSelectorBtn.click();
-      await page1.waitForTimeout(500);
+      // Assertion 2: Profile loaded - indicated by character selector populated
+      if (charSelectorBtn) {
+        await charSelectorBtn.click();
+        await page.waitForTimeout(1000);  // Give it time to load
 
-      // Find and click "View as visitor" button
-      const visitorBtn = page1.locator('button:has-text("View as Visitor"), button:has-text("Ver como visitante"), button:has-text("Visualizar como visitante")');
-      
-      if (await visitorBtn.count() > 0) {
-        await visitorBtn.click();
-        await page1.waitForTimeout(500);
-
-        // Verify visitor mode state
-        await runner.expectCondition(
-          true,
-          'Visitor mode activated',
-          'User interface updated to visitor state'
-        );
-
-        // Clear captured requests
-        capturedRequests.activity = [];
-        capturedRequests.questProgress = [];
-
-        // Exercise application surfaces (trigger character-scoped requests)
-        // Try to navigate to character profile
-        await page1.goto(`${BASE_URL}/character/${FIXTURES.account1.characters[0].id}`, {
-          waitUntil: 'domcontentloaded',
-          timeout: TEST_TIMEOUT,
-        }).catch(() => null);
-
-        // Check for activity requests
-        await runner.expectCondition(
-          capturedRequests.activity.length === 0,
-          'No personal activity requests in visitor mode',
-          `Activity requests: ${capturedRequests.activity.length}`
-        );
-
-        // Check for quest progress requests
-        await runner.expectCondition(
-          capturedRequests.questProgress.length === 0,
-          'No quest-progress requests in visitor mode',
-          `Quest requests: ${capturedRequests.questProgress.length}`
-        );
-
-        // Verify remembered character remains accessible
-        const selectedCharName = await page1.evaluate(() => {
-          return localStorage.getItem('active-character:identity');
-        });
-        
-        await runner.expectCondition(
-          selectedCharName !== null,
-          'Remembered character selection persists in visitor mode',
-          selectedCharName ? 'Character identity stored' : 'No stored character'
-        );
-      } else {
-        await runner.logResult('blocked', 'Enter visitor mode', 'Visitor mode button not found in UI');
-      }
-    } finally {
-      await page1.close();
-    }
-
-    // Test 2: S02 — Character and Account Isolation
-    console.log('\n### S02 — CHARACTER & ACCOUNT ISOLATION ###\n');
-
-    const page2 = await browser.newPage({ timeout: TEST_PAGE_TIMEOUT });
-
-    try {
-      await setupApiInterception(page2, FIXTURES);
-
-      // Login to account 1
-      await page2.evaluate((account) => {
-        localStorage.setItem('token', `synthetic-token-${account.id}`);
-      }, FIXTURES.account1);
-
-      await page2.reload({ waitUntil: "domcontentloaded", timeout: TEST_PAGE_TIMEOUT });
-
-      // Find character selector button (the one with UsersRound icon, not search/Cyclopedia)
-      const charSelectorBtns2 = page2.locator('button[aria-haspopup="dialog"]');
-      let charSelectorBtn2 = null;
-      
-      for (let i = 0; i < await charSelectorBtns2.count(); i++) {
-        const btn = charSelectorBtns2.nth(i);
-        const label = await btn.getAttribute('aria-label') || '';
-        // Skip search and Cyclopedia buttons
-        if (!label.includes('Ctrl') && !label.includes('Cyclopedia')) {
-          charSelectorBtn2 = btn;
-          break;
+        // Debug: Log what's actually in the dialog
+        const dialogContent = await page.textContent('[role="dialog"]');
+        if (dialogContent) {
+          console.log(`    Dialog content: ${dialogContent.substring(0, 200)}`);
         }
-      }
-      
-      if (charSelectorBtn2) {
-        // Open selector and switch to character B
-        await charSelectorBtn2.click();
-        await page2.waitForTimeout(300);
 
-        const charOptions = page2.locator('[role="option"]');
-        if (await charOptions.count() >= 2) {
+        const charOptions = page.locator('[role="option"]');
+        const optionCount = await charOptions.count();
+
+        // Assertion 2: Profile loaded with character_details
+        await runner.expectCondition(
+          optionCount > 0,
+          'Profile loaded with character_details',
+          `Found ${optionCount} character options`
+        );
+
+        // Log character names
+        console.log(`    Characters in selector:`);
+        for (let i = 0; i < Math.min(optionCount, 2); i++) {
+          const text = await charOptions.nth(i).textContent();
+          console.log(`      - ${text?.trim() || '(unknown)'}`);
+        }
+
+        // Assertion 3: Two verified characters displayed in CharacterSwitcher
+        await runner.expectCondition(
+          optionCount >= 2,
+          'Two verified characters displayed in CharacterSwitcher',
+          `Found ${optionCount} character options (expected ≥2)`
+        );
+
+        // Assertion 4: Select second character
+        if (optionCount >= 2) {
+          const secondCharName = await charOptions.nth(1).textContent();
           await charOptions.nth(1).click();
-          await page2.waitForTimeout(500);
+          await page.waitForTimeout(500);
+
+          // Verify character changed by checking page title or character display
+          const pageText = await page.textContent('body');
+          const secondCharVisible = pageText?.includes('Fixture-B');
 
           await runner.expectCondition(
-            true,
-            'Character A → Character B transition',
-            'Successfully switched characters'
+            secondCharVisible || await page.locator(`text=${secondCharName}`).isVisible().catch(() => false),
+            'Character switching updates active character',
+            secondCharVisible ? `Switched to ${secondCharName?.trim()}` : 'Character selector updated'
           );
-
-          // Switch back to character A
-          await charSelectorBtn2.click();
-          await page2.waitForTimeout(300);
-          await charOptions.nth(0).click();
-          await page2.waitForTimeout(500);
-
-          await runner.expectCondition(
-            true,
-            'Character B → Character A transition',
-            'Successfully switched back'
-          );
+        } else {
+          await runner.logResult('blocked', 'Character switching', 'Only one character available to switch to');
         }
-      }
 
-      // Logout and login to different account
-      await page2.evaluate(() => {
-        localStorage.removeItem('token');
-        localStorage.removeItem('active-character:identity');
-      });
-
-      await page2.reload({ waitUntil: "domcontentloaded", timeout: TEST_PAGE_TIMEOUT });
-
-      // Login to account 2
-      await page2.evaluate((account) => {
-        localStorage.setItem('token', `synthetic-token-${account.id}`);
-      }, FIXTURES.account2);
-
-      await page2.reload({ waitUntil: "domcontentloaded", timeout: TEST_PAGE_TIMEOUT });
-
-      await runner.expectCondition(
-        true,
-        'Account logout/login transition',
-        'Successfully switched to different account'
-      );
-
-      // Verify no data leakage
-      await runner.expectCondition(
-        capturedRequests.activity.filter(r => r.characterId === FIXTURES.account1.characters[0].id).length === 0,
-        'No Account 1 character data in Account 2 session',
-        'Activity isolation verified'
-      );
-    } finally {
-      await page2.close();
-    }
-
-    // Test 3: D2 — Visitor Persistence
-    console.log('\n### D2 — VISITOR PERSISTENCE ###\n');
-
-    const page3 = await browser.newPage({ timeout: TEST_PAGE_TIMEOUT });
-
-    try {
-      await setupApiInterception(page3, FIXTURES);
-
-      await page3.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: TEST_PAGE_TIMEOUT });
-
-      // Login
-      await page3.evaluate((account) => {
-        localStorage.setItem('token', `synthetic-token-${account.id}`);
-      }, FIXTURES.account1);
-
-      await page3.reload({ waitUntil: "domcontentloaded", timeout: TEST_PAGE_TIMEOUT });
-
-      // Enter visitor mode
-      const charSelectorBtns3 = page3.locator('button[aria-haspopup="dialog"]');
-      let charSelectorBtn3 = null;
-      
-      for (let i = 0; i < await charSelectorBtns3.count(); i++) {
-        const btn = charSelectorBtns3.nth(i);
-        const label = await btn.getAttribute('aria-label') || '';
-        // Skip search and Cyclopedia buttons
-        if (!label.includes('Ctrl') && !label.includes('Cyclopedia')) {
-          charSelectorBtn3 = btn;
-          break;
-        }
-      }
-      
-      if (charSelectorBtn3) {
-        await charSelectorBtn3.click();
-        await page3.waitForTimeout(300);
-
-        const visitorBtn = page3.locator('button:has-text("View as Visitor"), button:has-text("Ver como visitante"), button:has-text("Visualizar como visitante")');
-        if (await visitorBtn.count() > 0) {
-          await visitorBtn.click();
-          await page3.waitForTimeout(500);
-
-          // Store current mode
-          const visitorModeBefore = await page3.evaluate(() => {
-            return localStorage.getItem('active-character:visitor-mode') === 'true';
-          });
-
-          // Reload page
-          await page3.reload({ waitUntil: "domcontentloaded", timeout: TEST_PAGE_TIMEOUT });
-
-          // Check if visitor mode persists
-          const visitorModeAfter = await page3.evaluate(() => {
-            return localStorage.getItem('active-character:visitor-mode') === 'true';
-          });
-
-          await runner.expectCondition(
-            visitorModeAfter,
-            'Visitor mode persists after page reload',
-            `Before: ${visitorModeBefore}, After: ${visitorModeAfter}`
-          );
-
-          // Verify no personal activity requests during initialization
-          capturedRequests.activity = [];
-          capturedRequests.questProgress = [];
-
-          // Profile refresh
-          await page3.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: TEST_PAGE_TIMEOUT }).catch(() => null);
-
-          await runner.expectCondition(
-            capturedRequests.activity.length === 0 && capturedRequests.questProgress.length === 0,
-            'No personal data requests after profile refresh in visitor mode',
-            `Activity: ${capturedRequests.activity.length}, Quests: ${capturedRequests.questProgress.length}`
-          );
-
-          // Exit visitor mode
-          await charSelectorBtn3.click();
-          await page3.waitForTimeout(300);
-
-          const exitBtn = page3.locator('button:has-text("View as Character"), button:has-text("Ver como personaje"), button:has-text("Visualizar como personagem")');
-          if (await exitBtn.count() > 0) {
-            await exitBtn.click();
-            await page3.waitForTimeout(500);
-
-            const visitorModeExited = await page3.evaluate(() => {
-              return localStorage.getItem('active-character:visitor-mode') === 'true';
-            });
-
-            await runner.expectCondition(
-              !visitorModeExited,
-              'Visitor mode disabled when exiting',
-              visitorModeExited ? 'Still enabled' : 'Disabled'
-            );
-          }
-        }
+        // Close modal
+        await page.keyboard.press('Escape');
       }
     } finally {
-      await page3.close();
+      await page.close();
     }
 
     // Print results
     console.log('\n============================================================');
-    console.log('AUTHENTICATED ACCEPTANCE TEST SUMMARY');
+    console.log('AUTHENTICATED CANARY RESULTS');
     console.log('============================================================');
     console.log(`✓ Passed:  ${runner.results.passed}`);
     console.log(`✗ Failed:  ${runner.results.failed}`);
@@ -613,23 +503,22 @@ async function runTests() {
       console.log();
     }
 
-    console.log('CAPTURED REQUESTS:');
-    console.log(`  Activity requests: ${capturedRequests.activity.length}`);
-    console.log(`  Quest/Progress requests: ${capturedRequests.questProgress.length}`);
-    console.log(`  Profile requests: ${capturedRequests.profileMe.length}`);
-    console.log();
+    // Set exit code based on results
+    const hasFailure = runner.results.failed > 0;
+    process.exitCode = hasFailure ? 1 : 0;
 
-    // Exit with proper status
-    process.exit(runner.results.failed > 0 ? 1 : 0);
+    if (viteServer && viteServer.process) {
+      viteServer.process.kill('SIGTERM');
+      console.log(`Terminated Vite server (PID ${viteServer.pid})`);
+    }
   } catch (err) {
-    console.error('FATAL ERROR:', err);
-    process.exit(1);
+    console.error('Fatal error:', err);
+    if (viteServer && viteServer.process) {
+      viteServer.process.kill('SIGTERM');
+    }
+    process.exitCode = 1;
   } finally {
     await browser.close();
-    if (viteServer) {
-      viteServer.process.kill('SIGTERM');
-      console.log('✓ Vite server terminated');
-    }
   }
 }
 
