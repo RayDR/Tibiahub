@@ -56,6 +56,7 @@ import {
 } from '../config/creatureCategories';
 import { iconByCategory } from '../components/icons/CategoryIcons';
 import { useAuth } from '../context/AuthContext';
+import { useActiveCharacter } from '../context/ActiveCharacterContext';
 import { activityApi } from '../services/activity';
 import QuestLibraryShelves from '../components/QuestLibraryShelves';
 import CompactEntityStrip from '../components/CompactEntityStrip';
@@ -381,6 +382,7 @@ const CreaturesPage: React.FC = () => {
   const inPageTabSwitchRef = useRef(false);
   const mountedRef = useRef(true);
   const { isAuthenticated } = useAuth();
+  const { isVisitorMode } = useActiveCharacter();
 
   useEffect(() => {
     mountedRef.current = true;
@@ -546,7 +548,7 @@ const CreaturesPage: React.FC = () => {
       const localRecent = loadRecentPreviewCards(mode);
       if (mounted) setRecentPreviewCards(localRecent);
 
-      if (isAuthenticated) {
+      if (isAuthenticated && !isVisitorMode) {
         try {
           const activity = await activityApi.getMine(80, controller.signal);
           const expectedViewActivity = mode === 'creatures'
@@ -665,7 +667,7 @@ const CreaturesPage: React.FC = () => {
       mounted = false;
       controller.abort();
     };
-  }, [mode, isAuthenticated, t]);
+  }, [mode, isAuthenticated, isVisitorMode, t]);
 
   useEffect(() => {
     void checkAndInvalidateIfStale();
@@ -904,7 +906,7 @@ const CreaturesPage: React.FC = () => {
         cacheSet(buildCacheKey({ mode, search: normalized, location: cacheLocation, category: cacheCategory, sort: cacheSort, order: sortOrder, skip: 0 }), _cacheResult);
       }
 
-      if (isAuthenticated && normalized.length > 1) {
+      if (isAuthenticated && !isVisitorMode && normalized.length > 1) {
         if (searchPreviewCards.length > 0) {
           saveRecentPreviewCards(mode, searchPreviewCards);
           setRecentPreviewCards(loadRecentPreviewCards(mode));

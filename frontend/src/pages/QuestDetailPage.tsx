@@ -7,6 +7,7 @@ import '../i18n/questEnhancements';
 import { questsApi } from '../services/api';
 import type { QuestDetail, QuestNamedValue, QuestRelationship } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { useActiveCharacter } from '../context/ActiveCharacterContext';
 import { activityApi } from '../services/activity';
 import { Page } from '../components/ui';
 import { KnowledgeEmpty, KnowledgeSection } from '../components/knowledge/KnowledgeDetail';
@@ -75,6 +76,7 @@ export default function QuestDetailPage() {
   const [quest, setQuest] = useState<QuestDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const { isAuthenticated } = useAuth();
+  const { isVisitorMode } = useActiveCharacter();
   useEntityBreadcrumb(quest?.name ?? null, loading ? 'loading' : quest && !error ? 'ready' : 'unavailable');
   useSeoMetadata(quest ? {
     title: `${quest.name} — Tibia quest`,
@@ -95,14 +97,14 @@ export default function QuestDetailPage() {
         if (data.slug && data.slug !== questId) {
           navigate(`/quests/${data.slug}${window.location.search}${window.location.hash}`, { replace: true, state: location.state });
         }
-        if (isAuthenticated && data.id) void activityApi.record({ activity_type: 'view_quest', entity_type: 'quest', entity_id: String(data.id), metadata: { name: data.name } }).catch(() => undefined);
+        if (isAuthenticated && !isVisitorMode && data.id) void activityApi.record({ activity_type: 'view_quest', entity_type: 'quest', entity_id: String(data.id), metadata: { name: data.name } }).catch(() => undefined);
       } catch {
         setError(t('questDetail.notFound'));
       } finally { setLoading(false); }
     };
     void run();
     return () => controller.abort();
-  }, [questId, isAuthenticated, location.state, navigate, t]);
+  }, [questId, isAuthenticated, isVisitorMode, location.state, navigate, t]);
 
   useEffect(() => {
     if (!quest || !location.hash) return undefined;

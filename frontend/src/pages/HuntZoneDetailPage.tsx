@@ -9,6 +9,7 @@ import { Page } from '../components/ui';
 import { huntZonesApi } from '../services/api';
 import { activityApi } from '../services/activity';
 import { useAuth } from '../context/AuthContext';
+import { useActiveCharacter } from '../context/ActiveCharacterContext';
 import type { HuntZone } from '../types';
 import { SuggestCorrectionLink } from '../components/feedback/GitHubFeedbackLink';
 import { useSeoMetadata } from '../utils/seo';
@@ -25,6 +26,7 @@ export default function HuntZoneDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const { isVisitorMode } = useActiveCharacter();
   const [zone, setZone] = useState<HuntZone | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -66,7 +68,7 @@ export default function HuntZoneDetailPage() {
         });
       }
 
-      if (isAuthenticated && result.id) {
+      if (isAuthenticated && !isVisitorMode && result.id) {
         void activityApi.record({
           activity_type: 'view_zone',
           entity_type: 'hunt_zone',
@@ -83,7 +85,7 @@ export default function HuntZoneDetailPage() {
       }
     }).catch(() => { if (current && !controller.signal.aborted) setError(true); }).finally(() => { if (current) setLoading(false); });
     return () => { current = false; controller.abort(); };
-  }, [identifier, isAuthenticated, location.state, navigate]);
+  }, [identifier, isAuthenticated, isVisitorMode, location.state, navigate]);
 
   if (loading) return <Page><div className="flex min-h-[24rem] items-center justify-center text-primary"><Loader2 className="animate-spin" size={42} /></div></Page>;
   if (!zone || error) return <Page><div className="rounded-2xl border border-danger/25 bg-danger-subtle p-6 text-danger"><h1 className="text-xl font-bold">{t('huntZoneDetail.unavailable')}</h1><p className="mt-2">{t('huntZoneDetail.notFound')}</p></div></Page>;

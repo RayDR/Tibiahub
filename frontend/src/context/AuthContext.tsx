@@ -2,6 +2,11 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 import { User, authApi } from '../services/auth';
 import { useNavigate } from 'react-router-dom';
+import {
+    setActiveCharacterIdentity,
+    setActiveCharacterSessionId,
+    setActiveCharacterVisitorMode,
+} from '../utils/activeCharacterStorage';
 
 interface AuthContextType {
     user: User | null;
@@ -111,6 +116,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const logout = () => {
         localStorage.removeItem('token');
+        const userId = user?.id ?? null;
+        setActiveCharacterVisitorMode(userId, false);
+        setActiveCharacterSessionId(null, userId);
+        setActiveCharacterIdentity(null);
         Object.keys(localStorage).forEach((key) => {
             if (key.startsWith('tibiahub:user:') || key.startsWith('tibiahub:selectedGuild')) localStorage.removeItem(key);
         });

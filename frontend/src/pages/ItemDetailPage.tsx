@@ -17,6 +17,7 @@ import { Page } from '../components/ui';
 import { itemsApi } from '../services/api';
 import { activityApi } from '../services/activity';
 import { useAuth } from '../context/AuthContext';
+import { useActiveCharacter } from '../context/ActiveCharacterContext';
 import type { ItemDetail, ItemRelatedEntity } from '../types';
 import { availableItemMediaUrl } from '../utils/entityMedia';
 import { SuggestCorrectionLink } from '../components/feedback/GitHubFeedbackLink';
@@ -55,6 +56,7 @@ export default function ItemDetailPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated } = useAuth();
+  const { isVisitorMode } = useActiveCharacter();
   const [item, setItem] = useState<ItemDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -78,7 +80,7 @@ export default function ItemDetailPage() {
     void itemsApi.getByIdentifier(identifier, controller.signal).then((result) => {
       setItem(result);
       setError(false);
-      if (isAuthenticated && result.id) {
+      if (isAuthenticated && !isVisitorMode && result.id) {
         void activityApi.record({
           activity_type: 'view_item',
           entity_type: 'items',
@@ -96,7 +98,7 @@ export default function ItemDetailPage() {
       if (result.slug && result.slug !== identifier) navigate(`/items/${result.slug}`, { replace: true, state: location.state });
     }).catch(() => setError(true)).finally(() => setLoading(false));
     return () => controller.abort();
-  }, [identifier, isAuthenticated, location.state, navigate]);
+  }, [identifier, isAuthenticated, isVisitorMode, location.state, navigate]);
 
   const relatedByName = useMemo(() => new Map(
     (item?.related_entities || []).map((entity) => [normalizedName(entity.name), entity]),

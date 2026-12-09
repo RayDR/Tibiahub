@@ -17,7 +17,7 @@ export function Showcase() {
   };
 
   return (
-    <main className="min-h-screen bg-surface-base p-4 text-content-primary sm:p-8">
+    <main className="min-h-screen min-w-0 bg-surface-base p-4 text-content-primary sm:p-8">
       <header className="mb-6 rounded-xl border border-line bg-surface-raised p-4">
         <h1 className="font-serif text-2xl font-bold text-primary">{t('foundation.showcase.title')}</h1>
         <p className="mt-1 text-sm text-content-secondary">{t('foundation.showcase.description')}</p>
@@ -37,8 +37,8 @@ export function Showcase() {
         </div>
       </header>
 
-      <section className="grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-line bg-surface-raised p-4">
+      <section className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-2">
+        <article className="min-w-0 rounded-xl border border-line bg-surface-raised p-4">
           <h2 className="text-lg font-semibold">{t('foundation.showcase.dataValues')}</h2>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <DataValue label={t('foundation.showcase.known')} value={1234.5} />
@@ -47,7 +47,11 @@ export function Showcase() {
             <DataValue state="verified-none" evidence={['Explicit empty provider field']} />
             <DataValue state="missing-at-source" reason={t('foundation.dataValue.missingReason')} evidence={['Missing source metadata']} />
             <DataValue state="not-yet-recovered" />
-            <DataValue state="conflicting" conflictingValues={[10, 12]} evidence={['Provider A: 10', 'Provider B: 12']} />
+            <DataValue state="conflicting" observations={[
+              { value: 10, source: 'Provider A' },
+              { value: 12, source: 'Provider B' },
+              { value: 12, source: 'Provider B mirror' },
+            ]} />
             <DataValue state="not-applicable" />
             <DataValue state="loading" />
             <DataValue state="error" action={<AppButton size="sm" variant="secondary">{t('foundation.showcase.retryDemo')}</AppButton>} />
@@ -55,7 +59,7 @@ export function Showcase() {
           </div>
         </article>
 
-        <article className="rounded-xl border border-line bg-surface-raised p-4">
+        <article className="min-w-0 rounded-xl border border-line bg-surface-raised p-4">
           <h2 className="text-lg font-semibold">{t('foundation.showcase.provenance')}</h2>
           <div className="mt-4 space-y-3">
             <ProvenancePanel defaultOpen metadata={{
@@ -66,10 +70,26 @@ export function Showcase() {
               confidence: 0,
             }} />
             <ProvenancePanel metadata={{ origin: t('foundation.showcase.partialFixture'), confidence: undefined }} />
+            <ProvenancePanel variant="preview" metadata={{
+              origin: t('foundation.showcase.providerA'),
+              observedAt: '2026-12-07T12:00:00Z',
+            }} />
+            <ProvenancePanel variant="card" hasException metadata={{
+              origin: t('foundation.showcase.providerA'),
+              verification: t('foundation.showcase.verification'),
+              publication: t('foundation.showcase.publication'),
+              freshness: t('foundation.showcase.freshness'),
+              confidence: 0,
+            }} />
+            <ProvenancePanel
+              variant="field"
+              metadata={{ origin: t('foundation.showcase.partialFixture') }}
+              entityMetadata={{ origin: t('foundation.showcase.providerA') }}
+            />
           </div>
         </article>
 
-        <article className="rounded-xl border border-line bg-surface-raised p-4">
+        <article className="min-w-0 rounded-xl border border-line bg-surface-raised p-4">
           <h2 className="text-lg font-semibold">{t('foundation.showcase.feedback')}</h2>
           <div className="mt-4 space-y-3">
             <EmptyState title={t('foundation.showcase.emptyTitle')} description={t('foundation.showcase.emptyDescription')} action={<Badge>{t('foundation.showcase.demoFixture')}</Badge>} />
@@ -79,12 +99,20 @@ export function Showcase() {
           </div>
         </article>
 
-        <article className="rounded-xl border border-line bg-surface-raised p-4">
+        <article className="min-w-0 rounded-xl border border-line bg-surface-raised p-4">
           <h2 className="text-lg font-semibold">{t('foundation.showcase.compact')}</h2>
           <div className="mt-4 flex flex-wrap gap-2">
-            <DataValue value={0} className="rounded-lg border border-line px-2 py-1" />
-            <DataValue value={false} className="rounded-lg border border-line px-2 py-1" />
-            <DataValue state="unavailable" className="rounded-lg border border-line px-2 py-1" />
+            <DataValue value={0} variant="compact" />
+            <DataValue value={false} variant="compact" />
+            <DataValue state="unavailable" reason={t('foundation.dataValue.missingReason')} variant="compact" />
+            <DataValue
+              state="conflicting"
+              variant="compact"
+              observations={[
+                { value: 10, source: 'Provider A' },
+                { value: 12, source: 'Provider B' },
+              ]}
+            />
             <Badge tone="warning">{t('foundation.showcase.demoFixture')}</Badge>
           </div>
         </article>

@@ -15,6 +15,8 @@ const model = await import(moduleUrl);
 
 const adapt = model.adaptDataValueState;
 const assertEvidence = model.assertDataValueEvidence;
+const evidenceError = model.dataValueEvidenceError;
+const distinctObservations = model.distinctObservations;
 
 assert.equal(adapt(42), 'known');
 assert.equal(adapt(0), 'zero');
@@ -31,15 +33,39 @@ assert.equal(adapt(null, { notApplicable: true }), 'not-applicable');
 assert.equal(adapt(null, { conflictingValues: [0, 'unknown'] }), 'conflicting');
 assert.equal(adapt(null, { conflicting: ['Source A', 'Source B'] }), 'conflicting');
 assert.equal(adapt(42, { conflicting: ['Source A'] }), 'known');
+assert.equal(adapt(null, { observations: [{ value: 10, source: 'Provider A' }, { value: 10, source: 'Provider B' }] }), 'unavailable');
+assert.equal(adapt(null, { observations: [{ value: 10, source: 'Provider A' }, { value: 12, source: 'Provider B' }] }), 'conflicting');
 assert.equal(adapt(null, { loading: true }), 'loading');
 assert.equal(adapt(null, { error: true }), 'error');
 assert.equal(adapt(null, { loading: true, error: true }), 'conflicting');
 assert.equal(adapt(null, { verifiedNone: true, missingAtSource: true }), 'conflicting');
 assert.throws(() => assertEvidence('verified-none'), /requires source evidence/);
 assert.throws(() => assertEvidence('missing-at-source', ['  ']), /requires source evidence/);
-assert.throws(() => assertEvidence('conflicting', [], [1]), /requires at least two conflicting values/);
+assert.throws(() => assertEvidence('conflicting', [], [1]), /requires at least two distinct observations/);
+assert.throws(() => assertEvidence('conflicting', [], [1, 1]), /requires at least two distinct observations/);
 assert.doesNotThrow(() => assertEvidence('verified-none', ['Provider confirms no value']));
 assert.doesNotThrow(() => assertEvidence('conflicting', [], [0, false]));
+assert.equal(evidenceError('missing-at-source', undefined), 'DataValue state "missing-at-source" requires source evidence.');
+assert.equal(evidenceError('conflicting', [], [1, 1]), 'DataValue state "conflicting" requires at least two distinct observations.');
+assert.equal(evidenceError('known', undefined, undefined, undefined, null), 'DataValue state "known" requires a value.');
+assert.equal(evidenceError('zero', undefined, undefined, undefined, 1), 'DataValue state "zero" requires the numeric value 0.');
+assert.equal(evidenceError('not-a-state'), 'DataValue received unknown state "not-a-state".');
+assert.equal(evidenceError('conflicting', [], undefined, [null]), 'DataValue observations must contain a value and a string source.');
+assert.deepEqual(
+  distinctObservations([
+    { value: 12, source: 'Provider A' },
+    { value: 12, source: 'Provider B' },
+    { value: 10, source: 'Provider C' },
+  ]),
+  [
+    { value: 12, source: 'Provider A; Provider B' },
+    { value: 10, source: 'Provider C' },
+  ],
+);
+const circular = {};
+circular.self = circular;
+assert.equal(adapt(null, { observations: [{ value: circular, source: 'A' }, { value: circular, source: 'B' }] }), 'unavailable');
+assert.equal(adapt(null, { observations: [{ value: circular, source: 'A' }, { value: {}, source: 'B' }] }), 'conflicting');
 
 const provenanceResult = await build({
   entryPoints: ['src/components/ui/provenanceModel.ts'],

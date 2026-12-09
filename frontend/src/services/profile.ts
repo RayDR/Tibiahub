@@ -35,7 +35,7 @@ export interface PublicProfile {
 }
 
 export const profileApi = {
-  me: async (): Promise<ProfileIdentity> => (await api.get('/profile/me')).data,
+  me: async (signal?: AbortSignal): Promise<ProfileIdentity> => (await api.get('/profile/me', { signal })).data,
   update: async (payload: Record<string, string>): Promise<ProfileIdentity> => (await api.put('/profile/me', payload)).data,
   uploadAvatar: async (file: File): Promise<ProfileIdentity> => {
     const form = new FormData(); form.append('image', file);

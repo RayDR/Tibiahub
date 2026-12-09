@@ -36,6 +36,42 @@
   box-shadow: 0 0 0 2px rgb(var(--ds-primary) / 0.08);
 }
 
+.app-global-search-input-shell--responsive { display: none; }
+.app-global-search-input-shell--compact { display: none; }
+.app-global-search-input-shell--responsive[data-open='true'] { display: block; }
+.app-global-search-input-shell[data-open='true'] {
+  position: fixed;
+  z-index: var(--z-dropdown);
+  top: calc(var(--app-nav-clearance) - .2rem);
+  right: var(--space-3);
+  left: var(--space-3);
+  width: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-2);
+  background: var(--surface-overlay);
+  box-shadow: var(--elevation-3);
+}
+.app-global-search-input-shell[data-open='true'] .app-global-search-field { width: 100%; }
+.app-global-search-input-shell[data-open='true'] .app-global-search-results { position: relative; top: auto; right: auto; left: auto; width: 100%; max-width: none; margin-top: var(--space-2); }
+
+@media (min-width: 1280px) {
+  .app-global-search-input-shell--responsive { display: block; }
+  .app-global-search-input-shell--responsive[data-open='true'] {
+    position: relative;
+    inset: auto;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .app-global-search-input-shell--responsive[data-open='true'] .app-global-search-results { position: absolute; top: 100%; right: 0; left: auto; width: clamp(20rem, 38vw, 34rem); margin-top: var(--space-2); }
+}
+
+.app-navbar-global-search--compact .app-global-search-input-shell[data-open='true'] { display: block; }
+
 /* Keep suggestions proportional to the viewport instead of allowing result
  * content to determine their width. The panel scrolls without exposing a
  * scrollbar so long result sets remain bounded inside the navigation shell. */
@@ -65,23 +101,6 @@
  * space for authenticated navigation without removing search capability. */
 .app-navbar-global-search--compact {
   z-index: var(--z-dropdown);
-}
-
-.app-global-search-compact-panel {
-  z-index: var(--z-dropdown);
-  width: clamp(18rem, 42vw, 34rem);
-  min-width: 0;
-  max-width: calc(100vw - 1.5rem);
-  overflow: hidden;
-}
-
-.app-global-search-results--compact {
-  max-height: min(62dvh, 30rem);
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -ms-overflow-style: none;
-  scrollbar-width: none;
 }
 
 [data-layout='compact'] .app-nav-grid {
@@ -133,12 +152,4 @@
     justify-self: end;
   }
 
-  .app-global-search-compact-panel {
-    position: fixed;
-    top: calc(var(--app-nav-clearance) - .2rem);
-    right: var(--space-3);
-    left: var(--space-3);
-    width: auto;
-    max-width: none;
-  }
 }

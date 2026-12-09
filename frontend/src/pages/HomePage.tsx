@@ -123,7 +123,7 @@ export default function HomePage() {
     const seen = new Set<string>();
     const entries: HomeRecentEntry[] = [];
 
-    for (const entry of activity) {
+    for (const entry of isVisitorMode ? [] : activity) {
       const mapped = mapActivity(entry, searchOptions, locale);
       if (!mapped || seen.has(mapped.key)) continue;
       seen.add(mapped.key);
@@ -132,7 +132,7 @@ export default function HomePage() {
     }
 
     return entries;
-  }, [activity, locale, searchOptions]);
+  }, [activity, isVisitorMode, locale, searchOptions]);
 
   const featuredOptions = useMemo(
     () => [
@@ -146,6 +146,7 @@ export default function HomePage() {
   );
 
   const clearActivity = async () => {
+    if (!isAuthenticated || isVisitorMode) return;
     setClearingHistory(true);
     try {
       await activityApi.clearMine();
@@ -259,14 +260,14 @@ export default function HomePage() {
               <History className="size-5 text-primary" aria-hidden="true" />
               {visualCopy.recent}
             </h2>
-            <button
+            {!isVisitorMode ? <button
               type="button"
               onClick={() => void clearActivity()}
               disabled={clearingHistory}
               className="app-button-ghost app-button-sm"
             >
               {clearingHistory ? visualCopy.clearing : visualCopy.clear}
-            </button>
+            </button> : null}
           </div>
 
           <div className="home-rail">

@@ -18,6 +18,7 @@ import { appLocale } from "../../utils/locale";
 import { Badge, Card, DegradedState, ErrorState, LoadingState } from "../../components/ui";
 import { WorkspaceContentHeader } from "../../components/workspace/WorkspacePrimitives";
 import { useAuth } from "../../context/AuthContext";
+import { useActiveCharacter } from "../../context/ActiveCharacterContext";
 import { UserActivityEntry, activityApi } from "../../services/activity";
 import {
   Announcement,
@@ -41,6 +42,7 @@ import { useGuildContext } from "../../utils/guildContext";
 export default function Dashboard() {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
+  const { isVisitorMode } = useActiveCharacter();
   const guildName = useGuildContext(user);
   const [loading, setLoading] = useState(true);
   const [partial, setPartial] = useState(false);
@@ -68,7 +70,7 @@ export default function Dashboard() {
       raffleApi.workspace(),
       notificationApi.list(),
       guildApi.getGuildMembers(guildName),
-      activityApi.getMine(6),
+      isVisitorMode ? Promise.resolve([] as UserActivityEntry[]) : activityApi.getMine(6),
     ]);
     setFailed(results.every((item) => item.status === "rejected"));
     setPartial(results.some((item) => item.status === "rejected"));
@@ -90,7 +92,7 @@ export default function Dashboard() {
       setMembers(results[7].value.members.slice(0, 6));
     if (results[8].status === "fulfilled") setActivity(results[8].value);
     setLoading(false);
-  }, [guildName]);
+  }, [guildName, isVisitorMode]);
   useEffect(() => {
     void load();
   }, [load]);

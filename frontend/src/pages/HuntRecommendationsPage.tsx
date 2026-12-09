@@ -282,7 +282,7 @@ export default function HuntRecommendationsPage() {
 
   const persistSearch = useCallback(async () => {
     const snapshot = currentSnapshot();
-    if (isAuthenticated && !isVisitorMode) {
+    if (isAuthenticated && !isVisitorMode && activeCharacterId != null) {
       await activityApi.record({
         activity_type: 'hunt_search',
         entity_type: mode,
@@ -299,7 +299,7 @@ export default function HuntRecommendationsPage() {
     } catch {
       // Session persistence is optional when browser storage is unavailable.
     }
-  }, [currentSnapshot, effectiveSoloLevel, isAuthenticated, isVisitorMode, mode, party.length, soloVocation]);
+  }, [activeCharacterId, currentSnapshot, effectiveSoloLevel, isAuthenticated, isVisitorMode, mode, party.length, soloVocation]);
 
   const findSpots = useCallback(async (persist = true) => {
     requestRef.current?.abort();
@@ -377,7 +377,7 @@ export default function HuntRecommendationsPage() {
     setRestored(false);
 
     const hydrate = async () => {
-      if (isAuthenticated && !isVisitorMode) {
+      if (isAuthenticated && !isVisitorMode && activeCharacterId != null) {
         try {
           const activity = await activityApi.getMine(40, controller.signal, activeCharacterId);
           if (!active) return;
@@ -561,7 +561,7 @@ export default function HuntRecommendationsPage() {
 
             <p className="hunt-planner-restore-note">
               <Clock3 className="size-3.5 shrink-0" />
-              {restored ? `${copy.restored} ` : ''}{isAuthenticated && !isVisitorMode ? copy.savedCharacter : copy.savedSession}
+              {restored ? `${copy.restored} ` : ''}{isAuthenticated && !isVisitorMode && activeCharacterId != null ? copy.savedCharacter : copy.savedSession}
             </p>
           </div>
         </aside>

@@ -9,11 +9,11 @@ import { useQuestProgress } from '../../context/QuestProgressContext';
 
 export default function UnsavedQuestProgressBanner() {
   const { t } = useTranslation();
-  const { activeCharacter, characters } = useActiveCharacter();
+  const { activeCharacter, characters, isVisitorMode } = useActiveCharacter();
   const { pendingLocalCount, syncingLocal, syncLocalToActiveCharacter } = useQuestProgress();
   const [message, setMessage] = useState<'saved' | 'error' | null>(null);
 
-  if (pendingLocalCount === 0) return null;
+  if (pendingLocalCount === 0 || isVisitorMode) return null;
 
   const save = async () => {
     setMessage(null);
