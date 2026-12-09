@@ -188,19 +188,10 @@ async function runTests() {
     // Test 8: Check specific CP03-02 implementations
     console.log('\nCP03-02 Implementation Checks');
 
-    // Check for active character context
-    const hasCharContext = await page.evaluate(() => {
-      return window.__REACT_DEVTOOLS_GLOBAL_HOOK__?.hasOwnProperty?.('stores') ||
-             document.body.innerHTML.includes('activeCharacter') ||
-             localStorage.getItem('active-character:identity') !== null;
-    });
+    // Log skipped scenarios
     log('SKIP', 'Character context integration (requires auth)');
 
-    // Check for activity scope guards
-    const hasActivityScope = await page.evaluate(() => {
-      return document.body.innerHTML.includes('activity') || 
-             document.body.innerHTML.includes('character_id');
-    });
+    // Log skipped scenarios
     log('SKIP', 'Activity scope isolation (requires network inspection)');
 
     // Check data presentation in page source

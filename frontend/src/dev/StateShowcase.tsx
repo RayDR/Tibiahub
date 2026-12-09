@@ -116,6 +116,28 @@ export function Showcase() {
             <Badge tone="warning">{t('foundation.showcase.demoFixture')}</Badge>
           </div>
         </article>
+
+        <article className="min-w-0 rounded-xl border border-line bg-surface-raised p-4">
+          <h2 className="text-lg font-semibold">{t('foundation.showcase.typography')}</h2>
+          <div className="mt-4 space-y-4">
+            <div>
+              <p className="text-sm text-content-secondary">Entity Names (R8 Georgia)</p>
+              <h3 className="font-entity text-2xl font-bold text-primary">Acolyte of the Cult Soul Core</h3>
+            </div>
+            <div>
+              <p className="text-sm text-content-secondary">Section Titles (Inter)</p>
+              <h2 className="text-lg font-semibold">Quest Complete</h2>
+            </div>
+            <div>
+              <p className="text-sm text-content-secondary">Page Headings (Cinzel)</p>
+              <h1 className="font-heading text-2xl font-bold">Tibiahub Cyclopedia</h1>
+            </div>
+            <div>
+              <p className="text-sm text-content-secondary">Body Text (Inter)</p>
+              <p>The design system preserves natural entity-name capitalization and uses approved serif hierarchy for reading surfaces.</p>
+            </div>
+          </div>
+        </article>
       </section>
     </main>
   );

@@ -48,6 +48,7 @@ export default {
       fontFamily: {
         sans: ['var(--font-body)'],
         heading: ['var(--font-heading)'],
+        entity: ['var(--font-entity)'],
         mono: ['var(--font-mono)'],
         tibia: ['var(--font-heading)'],
       },

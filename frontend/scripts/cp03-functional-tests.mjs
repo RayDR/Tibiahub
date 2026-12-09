@@ -8,7 +8,6 @@
  */
 
 import { chromium } from 'playwright';
-import { strict as assert } from 'assert';
 
 const BASE_URL = 'http://127.0.0.1:5173';
 const RESULTS = {
@@ -128,12 +127,6 @@ async function runTests() {
     const page2 = await browser.newPage();
     await page2.goto(BASE_URL);
     await page2.waitForLoadState('networkidle');
-    
-    // Listen for keyboard events
-    let ctrlKFired = false;
-    page2.on('console', (msg) => {
-      if (msg.text().includes('search')) ctrlKFired = true;
-    });
     
     await page2.keyboard.press('Control+K');
     await page2.waitForTimeout(500);

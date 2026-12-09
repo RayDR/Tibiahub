@@ -59,6 +59,7 @@
   /* Typography */
   --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Cinzel', Georgia, serif;
+  --font-entity: Georgia, 'Noto Serif', 'Times New Roman', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
