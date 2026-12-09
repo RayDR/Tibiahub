@@ -4,6 +4,8 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useReducer,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -11,17 +13,29 @@ import {
 import { useAuth } from './AuthContext';
 import { profileApi, type CharacterIdentity } from '../services/profile';
 import {
+  getActiveCharacterVisitorMode,
   getPreferredCharacterId,
+  setActiveCharacterIdentity,
   setActiveCharacterSessionId,
+  setActiveCharacterVisitorMode,
   setPreferredCharacterId,
 } from '../utils/activeCharacterStorage';
+import {
+  activeCharacterReducer,
+  effectiveCharacterId,
+  initialActiveCharacterState,
+  isCurrentCharacterRequest,
+  type ActiveCharacterAction,
+  type ActiveCharacterState,
+} from './activeCharacterState';
 
-export const ACTIVE_CHARACTER_CHANGED_EVENT = 'tibiahub:active-character-changed';
+export { ACTIVE_CHARACTER_CHANGED_EVENT } from '../utils/activeCharacterStorage';
 
 interface ActiveCharacterContextValue {
   characters: CharacterIdentity[];
   activeCharacter: CharacterIdentity | null;
   activeCharacterId: number | null;
+  activeCharacterUserId: number | null;
   selectedCharacter: CharacterIdentity | null;
   selectedCharacterId: number | null;
   isVisitorMode: boolean;
@@ -34,120 +48,164 @@ interface ActiveCharacterContextValue {
 
 const ActiveCharacterContext = createContext<ActiveCharacterContextValue | undefined>(undefined);
 
+function isVerified(character: CharacterIdentity | null): character is CharacterIdentity {
+  return character?.ownership_status === 'verified';
+}
+
 export function ActiveCharacterProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, loading: authLoading } = useAuth();
-  const [characters, setCharacters] = useState<CharacterIdentity[]>([]);
-  const [activeCharacterId, setActiveCharacterId] = useState<number | null>(null);
-  const [isVisitorMode, setIsVisitorMode] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(false);
+  const userId = isAuthenticated && user ? user.id : null;
+  setActiveCharacterIdentity(userId);
+  const [characterState, dispatch] = useReducer(activeCharacterReducer, initialActiveCharacterState);
+  const stateRef = useRef<ActiveCharacterState>(characterState);
+  stateRef.current = characterState;
+  const currentUserIdRef = useRef<number | null>(userId);
+  currentUserIdRef.current = userId;
+  const requestIdRef = useRef(0);
+  const requestControllerRef = useRef<AbortController | null>(null);
+  const [requestState, setRequestState] = useState<{ userId: number | null; loading: boolean; error: boolean }>({
+    userId: null,
+    loading: false,
+    error: false,
+  });
 
-  const applyProfile = useCallback((profileCharacters: CharacterIdentity[], primaryCharacterId?: number) => {
-    if (!user) return;
-    const verified = profileCharacters.filter((character) => character.ownership_status === 'verified');
-    const remembered = getPreferredCharacterId(user.id);
-    const preferred = verified.find((character) => character.id === remembered)
-      || verified.find((character) => character.id === primaryCharacterId)
-      || verified.find((character) => character.id === user.primary_character_id)
-      || verified.find((character) => character.is_primary)
-      || verified[0]
-      || null;
+  const commitState = useCallback((action: ActiveCharacterAction, effectiveUserId: number | null) => {
+    const next = activeCharacterReducer(stateRef.current, action);
+    stateRef.current = next;
+    dispatch(action);
+    setActiveCharacterVisitorMode(effectiveUserId, next.isVisitorMode);
+    setActiveCharacterSessionId(effectiveCharacterId(next, effectiveUserId, effectiveUserId != null), effectiveUserId);
+  }, []);
 
-    setCharacters(verified);
-    setActiveCharacterId(preferred?.id || null);
-    setActiveCharacterSessionId(preferred?.id || null);
-    if (preferred) setPreferredCharacterId(user.id, preferred.id);
-  }, [user]);
+  const applyProfile = useCallback((ownerId: number, profileCharacters: CharacterIdentity[], primaryId?: number) => {
+    if (currentUserIdRef.current !== ownerId) return;
+    const action: ActiveCharacterAction = {
+      type: 'profile-loaded',
+      userId: ownerId,
+      characters: profileCharacters,
+      preferredCharacterId: getPreferredCharacterId(ownerId),
+      primaryCharacterId: primaryId ?? null,
+    };
+    const next = activeCharacterReducer(stateRef.current, action);
+    if (next.userId !== ownerId) return;
+    stateRef.current = next;
+    dispatch(action);
+    if (next.selectedCharacterId != null) setPreferredCharacterId(ownerId, next.selectedCharacterId);
+    setActiveCharacterVisitorMode(ownerId, next.isVisitorMode);
+    setActiveCharacterSessionId(effectiveCharacterId(next, ownerId, true), ownerId);
+  }, []);
 
-  const refreshCharacters = useCallback(async () => {
-    if (!isAuthenticated || !user) {
-      setCharacters([]);
-      setActiveCharacterId(null);
-      setIsVisitorMode(false);
-      setActiveCharacterSessionId(null);
-      setLoading(false);
-      setError(false);
-      return;
-    }
-
-    setLoading(true);
-    setError(false);
+  const fetchProfile = useCallback(async (ownerId: number, requestId: number, signal: AbortSignal) => {
     try {
-      const profile = await profileApi.me();
-      applyProfile(profile.character_details, profile.primary_character_id);
-    } catch {
-      setError(true);
-    } finally {
-      setLoading(false);
+      const profile = await profileApi.me(signal);
+      if (profile.id !== ownerId) throw new Error('Profile response identity did not match the authenticated user.');
+      if (signal.aborted || !isCurrentCharacterRequest(ownerId, currentUserIdRef.current, requestId, requestIdRef.current)) return;
+      applyProfile(ownerId, profile.character_details, profile.primary_character_id);
+      setRequestState({ userId: ownerId, loading: false, error: false });
+    } catch (error) {
+      if (!signal.aborted && isCurrentCharacterRequest(ownerId, currentUserIdRef.current, requestId, requestIdRef.current)) {
+        commitState({ type: 'profile-failed', userId: ownerId }, ownerId);
+        setRequestState({ userId: ownerId, loading: false, error: true });
+        console.error('Unable to refresh verified characters.', error);
+      }
     }
-  }, [applyProfile, isAuthenticated, user]);
+  }, [applyProfile, commitState]);
+
+  const startProfileRequest = useCallback((ownerId: number) => {
+    requestControllerRef.current?.abort();
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
+    const requestId = ++requestIdRef.current;
+    setRequestState({ userId: ownerId, loading: true, error: false });
+    const promise = fetchProfile(ownerId, requestId, controller.signal);
+    return { controller, promise };
+  }, [fetchProfile]);
 
   useEffect(() => {
-    if (authLoading) return;
-    let active = true;
+    if (authLoading) return undefined;
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = null;
+    const reset: ActiveCharacterAction = {
+      type: 'reset',
+      userId,
+      isVisitorMode: userId != null && getActiveCharacterVisitorMode(userId),
+    };
+    stateRef.current = activeCharacterReducer(stateRef.current, reset);
+    dispatch(reset);
+    setActiveCharacterVisitorMode(userId, reset.isVisitorMode || false);
+    setActiveCharacterSessionId(null, userId);
+    setRequestState({ userId, loading: false, error: false });
 
-    if (!isAuthenticated || !user) {
-      setCharacters([]);
-      setActiveCharacterId(null);
-      setIsVisitorMode(false);
-      setActiveCharacterSessionId(null);
-      setLoading(false);
-      setError(false);
+    if (userId == null) return undefined;
+    const { controller } = startProfileRequest(userId);
+    return () => {
+      controller.abort();
+      if (requestControllerRef.current === controller) requestControllerRef.current = null;
+    };
+  }, [authLoading, startProfileRequest, userId]);
+
+  useEffect(() => () => {
+    requestControllerRef.current?.abort();
+    setActiveCharacterSessionId(null, currentUserIdRef.current);
+  }, []);
+
+  const refreshCharacters = useCallback(async () => {
+    if (authLoading || userId == null) {
+      commitState({ type: 'reset', userId: null }, null);
+      setRequestState({ userId: null, loading: false, error: false });
       return;
     }
-
-    setIsVisitorMode(false);
-    setLoading(true);
-    setError(false);
-    void profileApi.me()
-      .then((profile) => {
-        if (active) applyProfile(profile.character_details, profile.primary_character_id);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [applyProfile, authLoading, isAuthenticated, user]);
-
-  useEffect(() => () => setActiveCharacterSessionId(null), []);
+    const { promise } = startProfileRequest(userId);
+    await promise;
+  }, [authLoading, commitState, startProfileRequest, userId]);
 
   const selectCharacter = useCallback((characterId: number) => {
-    if (!user) return;
-    if (!characters.some((character) => character.id === characterId)) return;
-    setActiveCharacterId(characterId);
-    setIsVisitorMode(false);
-    setActiveCharacterSessionId(characterId);
-    setPreferredCharacterId(user.id, characterId);
-    window.dispatchEvent(new CustomEvent(ACTIVE_CHARACTER_CHANGED_EVENT, { detail: { characterId } }));
-  }, [characters, user]);
+    if (userId == null || stateRef.current.userId !== userId) return;
+    const action: ActiveCharacterAction = { type: 'select', userId, characterId };
+    const next = activeCharacterReducer(stateRef.current, action);
+    if (next === stateRef.current) return;
+    stateRef.current = next;
+    dispatch(action);
+    setPreferredCharacterId(userId, characterId);
+    setActiveCharacterVisitorMode(userId, false);
+    setActiveCharacterSessionId(effectiveCharacterId(next, userId, true), userId);
+  }, [userId]);
 
-  const selectedCharacter = useMemo(
-    () => characters.find((character) => character.id === activeCharacterId) || null,
-    [activeCharacterId, characters],
+  const setVisitorMode = useCallback((enabled: boolean) => {
+    if (userId == null || stateRef.current.userId !== userId) return;
+    commitState({ type: 'visitor', userId, enabled }, userId);
+  }, [commitState, userId]);
+
+  const stateMatchesUser = userId != null && characterState.userId === userId;
+  const characters = useMemo(
+    () => stateMatchesUser ? characterState.characters : [],
+    [characterState.characters, stateMatchesUser],
   );
-  const activeCharacter = isVisitorMode ? null : selectedCharacter;
-  const exposedActiveCharacterId = isVisitorMode ? null : activeCharacterId;
-  const setVisitorMode = useCallback((enabled: boolean) => setIsVisitorMode(enabled), []);
+  const selectedCharacter = stateMatchesUser
+    ? characters.find((character) => character.id === characterState.selectedCharacterId) || null
+    : null;
+  const activeCharacter = !characterState.isVisitorMode && isVerified(selectedCharacter) ? selectedCharacter : null;
+  const activeCharacterId = activeCharacter?.id ?? null;
+  const isVisitorMode = userId != null && (
+    stateMatchesUser
+      ? characterState.isVisitorMode
+      : getActiveCharacterVisitorMode(userId)
+  );
 
   const value = useMemo<ActiveCharacterContextValue>(() => ({
     characters,
     activeCharacter,
-    activeCharacterId: exposedActiveCharacterId,
+    activeCharacterId,
+    activeCharacterUserId: activeCharacter ? userId : null,
     selectedCharacter,
-    selectedCharacterId: activeCharacterId,
+    selectedCharacterId: selectedCharacter?.id ?? null,
     isVisitorMode,
-    loading: authLoading || loading,
-    error,
+    loading: authLoading || (userId != null && !stateMatchesUser) || (requestState.userId === userId && requestState.loading),
+    error: requestState.userId === userId && requestState.error,
     selectCharacter,
     setVisitorMode,
     refreshCharacters,
-  }), [activeCharacter, activeCharacterId, authLoading, characters, error, exposedActiveCharacterId, isVisitorMode, loading, refreshCharacters, selectCharacter, selectedCharacter, setVisitorMode]);
+  }), [activeCharacter, activeCharacterId, authLoading, characters, isVisitorMode, refreshCharacters, requestState, selectCharacter, selectedCharacter, setVisitorMode, userId]);
 
   return <ActiveCharacterContext.Provider value={value}>{children}</ActiveCharacterContext.Provider>;
 }
