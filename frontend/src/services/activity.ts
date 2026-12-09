@@ -1,5 +1,6 @@
 import api from './api';
-import { getActiveCharacterId } from '../utils/activeCharacterStorage';
+import { getActiveCharacterId, isActiveCharacterVisitorMode } from '../utils/activeCharacterStorage';
+import { resolveActivityCharacterId } from './activityScope';
 
 export type UserActivityType =
   | 'search'
@@ -23,7 +24,7 @@ export interface UserActivityEntry {
 
 interface ActivityCreatePayload {
   activity_type: UserActivityType | string;
-  character_id?: number;
+  character_id?: number | null;
   entity_type?: string;
   entity_id?: string;
   query?: string;
@@ -31,12 +32,18 @@ interface ActivityCreatePayload {
 }
 
 function scopedCharacterId(explicit?: number | null): number | undefined {
-  const value = explicit ?? getActiveCharacterId();
-  return value == null ? undefined : value;
+  return resolveActivityCharacterId(explicit, getActiveCharacterId());
+}
+
+function assertNotVisitorMode(operation: string): void {
+  if (isActiveCharacterVisitorMode()) {
+    throw new Error(`Personal activity ${operation} is unavailable in visitor mode.`);
+  }
 }
 
 export const activityApi = {
   async getMine(limit: number = 40, signal?: AbortSignal, characterId?: number | null): Promise<UserActivityEntry[]> {
+    assertNotVisitorMode('cannot be read');
     const scoped = scopedCharacterId(characterId);
     const response = await api.get('/me/activity', {
       params: { limit, ...(scoped ? { character_id: scoped } : {}) },
@@ -46,6 +53,7 @@ export const activityApi = {
   },
 
   async clearMine(characterId?: number | null): Promise<{ status: string; deleted: number }> {
+    assertNotVisitorMode('cannot be cleared');
     const scoped = scopedCharacterId(characterId);
     const response = await api.delete('/me/activity', {
       params: scoped ? { character_id: scoped } : undefined,
@@ -54,6 +62,7 @@ export const activityApi = {
   },
 
   async record(payload: ActivityCreatePayload): Promise<UserActivityEntry> {
+    assertNotVisitorMode('cannot be recorded');
     const characterId = scopedCharacterId(payload.character_id);
     const response = await api.post('/me/activity', {
       ...payload,

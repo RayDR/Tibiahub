@@ -4,12 +4,14 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 
 import { useActiveCharacter } from './ActiveCharacterContext';
 import { useAuth } from './AuthContext';
+import { isCharacterScopeCurrent } from './activeCharacterState';
 import {
   localQuestProgress,
   LOCAL_QUEST_PROGRESS_EVENT,
@@ -100,12 +102,20 @@ function deriveLocalStatus(update: QuestProgressUpdate, totalSteps: number): Que
 }
 
 export function QuestProgressProvider({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  const { activeCharacterId, isVisitorMode, loading: characterLoading } = useActiveCharacter();
-  const [remoteProgress, setRemoteProgress] = useState<Record<number, QuestProgressState>>({});
+  const { user, isAuthenticated } = useAuth();
+  const { activeCharacterId, activeCharacterUserId, isVisitorMode, loading: characterLoading } = useActiveCharacter();
+  const [remoteProgress, setRemoteProgress] = useState<{
+    userId: number;
+    characterId: number;
+    rows: Record<number, QuestProgressState>;
+  } | null>(null);
   const [localProgress, setLocalProgress] = useState<Record<number, LocalQuestProgress>>({});
   const [loading, setLoading] = useState(false);
   const [syncingLocal, setSyncingLocal] = useState(false);
+  const activeScopeRef = useRef({ userId: user?.id ?? null, characterId: activeCharacterId, isVisitorMode });
+  const requestIdRef = useRef(0);
+  const requestControllerRef = useRef<AbortController | null>(null);
+  activeScopeRef.current = { userId: user?.id ?? null, characterId: activeCharacterId, isVisitorMode };
 
   const reloadLocal = useCallback(() => {
     const next: Record<number, LocalQuestProgress> = {};
@@ -120,53 +130,70 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
   }, [reloadLocal]);
 
   const refreshProgress = useCallback(async () => {
-    if (!isAuthenticated || isVisitorMode || activeCharacterId == null) {
-      setRemoteProgress({});
+    requestControllerRef.current?.abort();
+    const requestId = ++requestIdRef.current;
+    if (!isAuthenticated || isVisitorMode || activeCharacterId == null || activeCharacterUserId == null) {
+      setRemoteProgress(null);
       setLoading(false);
       return;
     }
 
+    const { userId, characterId } = { userId: activeCharacterUserId, characterId: activeCharacterId };
+    const controller = new AbortController();
+    requestControllerRef.current = controller;
     setLoading(true);
     try {
-      const rows = await questProgressApi.list(activeCharacterId);
-      const next: Record<number, QuestProgressState> = {};
-      for (const row of rows) next[row.quest_id] = row;
-      setRemoteProgress(next);
+      const rows = await questProgressApi.list(characterId, controller.signal);
+      if (controller.signal.aborted || requestId !== requestIdRef.current) return;
+      if (!isCharacterScopeCurrent(userId, characterId, activeScopeRef.current.userId, activeScopeRef.current.characterId, activeScopeRef.current.isVisitorMode)) return;
+      const byQuest: Record<number, QuestProgressState> = {};
+      for (const row of rows) byQuest[row.quest_id] = row;
+      setRemoteProgress({ userId, characterId, rows: byQuest });
     } finally {
-      setLoading(false);
+      if (requestId === requestIdRef.current) setLoading(false);
     }
-  }, [activeCharacterId, isAuthenticated, isVisitorMode]);
+  }, [activeCharacterId, activeCharacterUserId, isAuthenticated, isVisitorMode]);
 
   useEffect(() => {
     if (characterLoading) return;
     const controller = new AbortController();
-    if (!isAuthenticated || isVisitorMode || activeCharacterId == null) {
-      setRemoteProgress({});
+    requestControllerRef.current?.abort();
+    requestControllerRef.current = controller;
+    const requestId = ++requestIdRef.current;
+    if (!isAuthenticated || isVisitorMode || activeCharacterId == null || activeCharacterUserId == null) {
+      setRemoteProgress(null);
       setLoading(false);
       return () => controller.abort();
     }
 
+    const userId = activeCharacterUserId;
+    const characterId = activeCharacterId;
+    setRemoteProgress((current) => current?.userId === userId && current.characterId === characterId ? current : null);
     setLoading(true);
-    void questProgressApi.list(activeCharacterId, controller.signal)
+    void questProgressApi.list(characterId, controller.signal)
       .then((rows) => {
-        if (controller.signal.aborted) return;
-        const next: Record<number, QuestProgressState> = {};
-        for (const row of rows) next[row.quest_id] = row;
-        setRemoteProgress(next);
+        if (controller.signal.aborted || requestId !== requestIdRef.current) return;
+        if (!isCharacterScopeCurrent(userId, characterId, activeScopeRef.current.userId, activeScopeRef.current.characterId, activeScopeRef.current.isVisitorMode)) return;
+        const byQuest: Record<number, QuestProgressState> = {};
+        for (const row of rows) byQuest[row.quest_id] = row;
+        setRemoteProgress({ userId, characterId, rows: byQuest });
       })
       .catch(() => {
-        if (!controller.signal.aborted) setRemoteProgress({});
+        if (!controller.signal.aborted && requestId === requestIdRef.current) setRemoteProgress(null);
       })
       .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (!controller.signal.aborted && requestId === requestIdRef.current) setLoading(false);
       });
 
     return () => controller.abort();
-  }, [activeCharacterId, characterLoading, isAuthenticated, isVisitorMode]);
+  }, [activeCharacterId, activeCharacterUserId, characterLoading, isAuthenticated, isVisitorMode, user?.id]);
 
   const getProgress = useCallback((questId: number, totalSteps = 0): QuestProgressView => {
     if (isAuthenticated && !isVisitorMode && activeCharacterId != null) {
-      const remote = remoteProgress[questId];
+      const scoped = remoteProgress?.userId === activeCharacterUserId && remoteProgress.characterId === activeCharacterId
+        ? remoteProgress.rows
+        : null;
+      const remote = scoped?.[questId];
       if (remote) return remoteView(remote);
       return emptyView(questId, totalSteps, false);
     }
@@ -174,23 +201,28 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
     const local = localProgress[questId];
     if (local) return localView(local);
     return emptyView(questId, totalSteps, true);
-  }, [activeCharacterId, isAuthenticated, isVisitorMode, localProgress, remoteProgress]);
+  }, [activeCharacterId, activeCharacterUserId, isAuthenticated, isVisitorMode, localProgress, remoteProgress]);
 
   const updateProgress = useCallback(async (
     questId: number,
     update: QuestProgressUpdate,
     totalSteps = 0,
   ): Promise<QuestProgressView> => {
-    if (isAuthenticated && !isVisitorMode && activeCharacterId != null) {
-      const next = await questProgressApi.set(questId, activeCharacterId, update);
-      setRemoteProgress((current) => {
-        if (next.status === 'not_started') {
-          const copy = { ...current };
-          delete copy[questId];
-          return copy;
-        }
-        return { ...current, [questId]: next };
-      });
+    if (isAuthenticated && !isVisitorMode && activeCharacterId != null && activeCharacterUserId != null) {
+      const userId = activeCharacterUserId;
+      const characterId = activeCharacterId;
+      const next = await questProgressApi.set(questId, characterId, update);
+      if (isCharacterScopeCurrent(userId, characterId, activeScopeRef.current.userId, activeScopeRef.current.characterId, activeScopeRef.current.isVisitorMode)) {
+        setRemoteProgress((current) => {
+          const rows = current?.userId === userId && current.characterId === characterId ? current.rows : {};
+          if (next.status === 'not_started') {
+            const copy = { ...rows };
+            delete copy[questId];
+            return { userId, characterId, rows: copy };
+          }
+          return { userId, characterId, rows: { ...rows, [questId]: next } };
+        });
+      }
       return remoteView(next);
     }
 
@@ -211,10 +243,12 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
       total_steps: Math.max(totalSteps, current?.total_steps || 0),
     });
     return localView(saved);
-  }, [activeCharacterId, isAuthenticated, isVisitorMode, localProgress]);
+  }, [activeCharacterId, activeCharacterUserId, isAuthenticated, isVisitorMode, localProgress]);
 
   const syncLocalToActiveCharacter = useCallback(async (): Promise<number> => {
-    if (!isAuthenticated || isVisitorMode || activeCharacterId == null) return 0;
+    if (!isAuthenticated || isVisitorMode || activeCharacterId == null || activeCharacterUserId == null) return 0;
+    const userId = activeCharacterUserId;
+    const characterId = activeCharacterId;
     const pending = localQuestProgress.list();
     if (!pending.length) return 0;
 
@@ -222,7 +256,11 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
     let savedCount = 0;
     try {
       for (const local of pending) {
-        const remote = remoteProgress[local.quest_id];
+        if (!isCharacterScopeCurrent(userId, characterId, activeScopeRef.current.userId, activeScopeRef.current.characterId, activeScopeRef.current.isVisitorMode)) break;
+        const remoteRows = remoteProgress?.userId === userId && remoteProgress.characterId === characterId
+          ? remoteProgress.rows
+          : {};
+        const remote = remoteRows[local.quest_id];
         if (remote?.status === 'completed') {
           localQuestProgress.remove(local.quest_id);
           savedCount += 1;
@@ -239,8 +277,12 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
               ]),
             ],
           };
-        const next = await questProgressApi.set(local.quest_id, activeCharacterId, update);
-        setRemoteProgress((current) => ({ ...current, [local.quest_id]: next }));
+        const next = await questProgressApi.set(local.quest_id, characterId, update);
+        if (!isCharacterScopeCurrent(userId, characterId, activeScopeRef.current.userId, activeScopeRef.current.characterId, activeScopeRef.current.isVisitorMode)) break;
+        setRemoteProgress((current) => {
+          const rows = current?.userId === userId && current.characterId === characterId ? current.rows : {};
+          return { userId, characterId, rows: { ...rows, [local.quest_id]: next } };
+        });
         localQuestProgress.remove(local.quest_id);
         savedCount += 1;
       }
@@ -248,7 +290,7 @@ export function QuestProgressProvider({ children }: { children: ReactNode }) {
     } finally {
       setSyncingLocal(false);
     }
-  }, [activeCharacterId, isAuthenticated, isVisitorMode, remoteProgress]);
+  }, [activeCharacterId, activeCharacterUserId, isAuthenticated, isVisitorMode, remoteProgress]);
 
   const value = useMemo<QuestProgressContextValue>(() => ({
     loading,
