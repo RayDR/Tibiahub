@@ -84,7 +84,7 @@ Goal: the entire user-facing system should support localization, including dynam
 
 - Complete i18next coverage for every user-facing frontend string.
 - Remove remaining hard-coded English/Spanish copy from components.
-- Start with English and Spanish as fully supported languages; architecture should allow additional locales later.
+- English, Spanish, and Brazilian Portuguese (EN, ES, PT-BR) are the approved static UI locales. Maintain each locale independently; do not regenerate PT-BR from Spanish.
 
 ### Canonical/dynamic knowledge content
 
@@ -130,28 +130,51 @@ See the [CP03-01 finalization report](./reports/2026-12-06-cp03-01-finalization.
 
 ## CP03-02 — Responsive application shell
 
-Status: implementation checkpoint `e731fec40061fe166d64ee5962f5cee40a93d401` on `cp03/integration`; full frontend checks, isolated production build, and desktop/tablet/mobile shell smoke checks passed. This increment consolidates primary navigation, mobile destinations, secondary navigation, account appearance controls, visitor mode, verified-character selection, and entity-name breadcrumb support. `CreatureDetailPage.tsx` and Creature/Boss semantic contracts remain under CP-02 ownership until the formal CP03-03 handoff.
+Status: local implementation in progress on `cp03/integration`, based on `a8d4c0aba635c2d4d25fe270463d7ead06ae0079`. The prior `e731fec40061fe166d64ee5962f5cee40a93d401` shell checkpoint remains the published baseline. Current uncommitted changes add identity-scoped visitor behavior, one responsive global-search controller, responsive navigation/account refinements, and reusable DataValue/provenance presentation fixes. Do not mark this increment accepted or publish it as final while the browser `ERR_INVALID_URL` and initial 422 remain without request-level root-cause evidence. A local solo recommendation request also returns HTTP 500 and is owned by CP-02.
+
+This increment must preserve CP-02 ownership of `CreatureDetailPage.tsx`, Creature/Boss semantic contracts, backend Knowledge normalization, and related ingestion/reconciliation. CP03-03 remains gated on a formal CP-02 handoff.
 
 ### Review and evidence register
 
-The referenced review/source register was not included in the accessible CP03 handoff. Do not infer closed findings or assign implementation changes from missing source text.
+Keep the supplied E/F/R/N/S/D review register authoritative. Do not close data defects based only on screenshots, historical count differences, or a frontend fallback; retain the assigned owner and require source-backed evidence for closure.
 
-| ID | Status | Owner | Evidence |
-| --- | --- | --- | --- |
-| R1–R9 | Unresolved; source recommendations unavailable | Product Owner to provide review | No full Claude R1–R9 review text is present in the shared CP03 files. |
-| E1 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E2 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E3 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E4 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E5 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E6 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E7 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E8 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E9 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E10 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E11 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| E12 | Unverified; source detail unavailable | Product Owner to assign | The referenced E1–E12 definitions and evidence are not present in the shared CP03 files. |
-| F01–F06 | Definitions and acceptance evidence pending | Product Owner to provide source register | The referenced feature definitions are not present in the shared CP03 files; no behavior is inferred from the IDs. |
+| ID | Finding / acceptance condition | Current status |
+| --- | --- | --- |
+| E1 | Creature card mixes class and difficulty semantics. | Open; verify source/API normalization and presentation ownership. |
+| E2 | Hunt Zone qualitative ratings are mixed with numeric hourly XP/profit. | Open; preserve qualitative and numeric contracts separately. |
+| E3 | Quest category contains contaminated values. | Open; trace provider/parser/normalizer before changing presentation. |
+| E4 | Abyssador card and preview disagree on Bestiary status. | Open; require one source-backed semantic value. |
+| E5 | Historical Boss count discrepancy (32 vs. 548) is not proof of missing records. | Open; reconcile query scope and source of truth. |
+| E6 | Historical Quest count discrepancy (370 vs. 403) is not proof of missing records. | Open; reconcile query scope and source of truth. |
+| E7 | General Method is shown as mission 1. | Open; verify provider/parser mapping. |
+| E8 | NPC “Popular” order is misleading. | Open; verify ranking basis before relabeling or reordering. |
+| E9 | NPC media appears with green client-name text. | Open; distinguish provider/media metadata from frontend styling. |
+| E10 | Loot details can remain indefinitely in loading state. | Open; establish request/error state and source/API cause. |
+| E11 | World Map preview can appear without a verified marker. | Open; distinguish unverified spatial evidence from a confirmed marker. |
+| E12 | Preview close X is mispositioned. | Open; layout defect, not a data correction. |
+| F01 | Missing-at-source requires source evidence and must differ from unavailable/not-yet-recovered. | Foundation guard added locally; validate consumers and evidence contract. |
+| F02 | Invalid/contradictory DataValue input must render safely and retain diagnostics. | Safe validation/error rendering added locally; tests passing for model cases. |
+| F03 | Conflicts require distinct normalized observations and value/source attribution. | Structured observations and duplicate normalization added locally; browser acceptance pending. |
+| F04 | DataValue needs a compact variant without verbose reasons or component-added borders around zero/false. | Compact variant added locally; responsive visual review pending. |
+| F05 | PT-BR requires native-speaker review before CP-05; no native-speaker certification is claimed. | Open. |
+| F06 | Bundle performance must be reviewed before release. | Open; record isolated production bundle measurements before release. |
+| R1 | Keep unavailable, missing-at-source, and error states visually distinct. | Implemented in shared DataValue foundation; visual acceptance pending. |
+| R2 | Use a static clock for not-yet-recovered rather than an indefinite spinner. | Implemented in shared DataValue foundation; visual acceptance pending. |
+| R3 | Loading skeletons must be width-appropriate and respect reduced-motion preferences. | Implemented using the shared reduced-motion-aware skeleton token; visual acceptance pending. |
+| R4 | Compact DataValue omits verbose inline reasons and avoids adding borders around zero/false. | Implemented; caller-provided styling remains caller-controlled. |
+| R5 | Conflicts show values and source pairs, normalize duplicate values, and fail safely on invalid evidence. | Implemented in shared model/component; focused model regression tests pass. |
+| R6 | Provenance supports card, row, preview, detail, and field-specific density. | Implemented in shared ProvenancePanel; browser acceptance pending. |
+| R7 | Feedback-state headings use Inter semibold rather than global Cinzel heading typography. | Implemented with the existing body/Inter font token. |
+| R8 | Product Owner must choose Spectral or Georgia for the future display font; do not install/download Spectral. | Deferred; blocks CP03-03, not this shell checkpoint. |
+| R9 | The local showcase must be one column at <=640px and have no horizontal overflow at 360/390px. | One-column layout is explicit; 360/390px browser verification pending. |
+| N1 | PT-BR must say “Procedência”; the prior screenshot showed “Procedencia”. Recapture and retain linguistic review. | Locale resource spelling is correct; screenshot/visual verification and native-speaker review pending. |
+| N2 | Confidence zero must remain visible, using only a supported scale. | Zero is rendered; the product/data confidence scale remains undefined. |
+| N3 | Verify Blood Moon error-state contrast and fix only measured failures. | Theme contrast script passes; rendered error-state review pending. |
+| N4 | Reported main JS bundle is approximately 2.16 MB; optimize before release. | Open; measure the isolated build and plan optimization before release. |
+| D1 | Full global search at >=1280px; compact trigger below 1280px. | Implemented locally; width and long-label browser verification pending. |
+| S01–S02 | Character selection and visitor mode are identity-scoped; visitor mode survives session reload, does not expose a character ID, and preserves the preferred verified character. | Implemented locally; focused state tests pass; browser/authenticated acceptance pending. |
+| S03–S04 | One responsive search controller with keyboard access; mobile Me owns account/profile and secondary destinations, while Admin remains authorization-gated. | Implemented locally; static navigation contract passes; browser acceptance pending. |
+| S05 | Preserve the supplied S05 acceptance condition and owner; do not infer closure from this checkpoint. | No closure claimed pending source-backed acceptance evidence. |
 
 ### Pilot gates and product decisions
 
@@ -160,6 +183,8 @@ The referenced review/source register was not included in the accessible CP03 ha
 - Quick Tools scope and acceptance criteria remain a Product Owner decision; this shell increment does not add Quick Tools behavior.
 - Black Market remains conditional under TH-R7 and must not start before legal, safety, and CipSoft compliance review and explicit owner approval.
 - Before pilot, verify authenticated and visitor boundaries, responsive navigation and keyboard operation, locale/theme persistence, and completion of the applicable privacy, accessibility, and linguistic review gates.
+- Quick Tools is approved for CP-04 with party-loot settlement capabilities; detailed settlement policy remains deferred.
+- Session Plan remains a recommendation-derived sequence, not a durable editable calendar. Preserve current behavior; add-to-session remains blocked pending its product contract.
 
 ### Operational dependencies
 
