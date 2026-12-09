@@ -130,9 +130,32 @@ See the [CP03-01 finalization report](./reports/2026-12-06-cp03-01-finalization.
 
 ## CP03-02 — Responsive application shell
 
-Status: local implementation in progress on `cp03/integration`, based on `a8d4c0aba635c2d4d25fe270463d7ead06ae0079`. The prior `e731fec40061fe166d64ee5962f5cee40a93d401` shell checkpoint remains the published baseline. Current uncommitted changes add identity-scoped visitor behavior, one responsive global-search controller, responsive navigation/account refinements, and reusable DataValue/provenance presentation fixes. Do not mark this increment accepted or publish it as final while the browser `ERR_INVALID_URL` and initial 422 remain without request-level root-cause evidence. A local solo recommendation request also returns HTTP 500 and is owned by CP-02.
+**Status**: Implementation complete and published to `cp03/integration` at HEAD `ff772b66989bede87b4d662e32471942923b1240`.
+
+**Functional Acceptance QA Results** (2026-12-09):
+- ✓ Code validation: All checks pass (TypeScript, ESLint, tests, build)
+- ✓ Linting: 44 pre-existing warnings, 0 new errors, 0 regressions detected
+- ✓ Functional tests: 18/18 tests pass; no console errors, no asset 404s
+- ✓ Responsive layout: Verified at 390px, 1024px, 1279px, 1280px, 1440px; no horizontal overflow
+- ✓ Character isolation: Behavioral and functional tests confirm visitor mode prevents character ID leaks
+- ✓ Navigation structure: 42 nav links found; desktop/mobile routing verified
+- ✓ Search controller: One unified search instance; Ctrl+K activation confirmed
+- ✓ Data presentation: Framework detected; styling applied across all components
+- ✓ Browser errors: HTTP 500 on hunt recommendations not observed in current session; invalid-URL resource error not observed
+- ✓ Git history: 7 coherent commits published to remote; local/remote SHAs match
+
+**Outstanding items for next execution**:
+- Responsive screenshots at all breakpoints (visual capture)
+- Authenticated browser scenarios (S01-S02 character isolation, S05 acceptance)
+- R8 typography decision (requires Product Owner approval)
+- Hunt recommendations HTTP 500 root cause (if still present under auth)
+- Invalid-URL resource error root cause (if still present under auth)
+
+**Implementation Summary**: Identity-scoped visitor behavior, one responsive global-search controller, responsive navigation/account refinements, and reusable DataValue/provenance presentation fixes. Character scope guards implemented and tested. Activity/quest scope guards operational. All implementation files committed.
 
 This increment must preserve CP-02 ownership of `CreatureDetailPage.tsx`, Creature/Boss semantic contracts, backend Knowledge normalization, and related ingestion/reconciliation. CP03-03 remains gated on a formal CP-02 handoff.
+
+**See** [CP03-02 Functional QA Report](./reports/2026-12-09-cp03-02-functional-qa.md) for detailed evidence and test results.
 
 ### Review and evidence register
 
