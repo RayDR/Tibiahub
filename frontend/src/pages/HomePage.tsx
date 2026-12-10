@@ -356,6 +356,20 @@ export default function HomePage() {
   );
 }
 
+function getBoostedDestination(
+  option: HomeSearchOption,
+  current: BoostedCreatureProjection | undefined,
+): string {
+  if (
+    current
+    && current.resolution_state === 'resolved'
+    && current.slug
+  ) {
+    return `/creatures/${encodeURIComponent(current.slug)}`;
+  }
+  return option.to;
+}
+
 function HomeCategoryCard({
   option,
   boosted,
@@ -375,11 +389,13 @@ function HomeCategoryCard({
     ? current.media.url
     : null;
 
+  const destination = getBoostedDestination(option, current);
+
   useEffect(() => setImageFailed(false), [current?.media.url]);
 
   return (
     <Link
-      to={option.to}
+      to={destination}
       title={option.help}
       className="home-category-card"
       data-boosted={current ? 'true' : 'false'}
@@ -437,10 +453,12 @@ function HomeFeatureCard({
     ? current.media.url
     : null;
 
+  const destination = getBoostedDestination(option, current);
+
   useEffect(() => setImageFailed(false), [current?.media.url]);
 
   return (
-    <Link to={option.to} className="home-feature-card">
+    <Link to={destination} className="home-feature-card">
       {imageUrl ? (
         <img
           src={imageUrl}
