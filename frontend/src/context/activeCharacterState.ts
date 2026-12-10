@@ -5,6 +5,7 @@ export interface ActiveCharacterState {
   characters: CharacterIdentity[];
   selectedCharacterId: number | null;
   isVisitorMode: boolean;
+  preVisitorCharacterId: number | null;
 }
 
 export type ActiveCharacterAction =
@@ -25,6 +26,7 @@ export const initialActiveCharacterState: ActiveCharacterState = {
   characters: [],
   selectedCharacterId: null,
   isVisitorMode: false,
+  preVisitorCharacterId: null,
 };
 
 export function activeCharacterReducer(
@@ -37,6 +39,7 @@ export function activeCharacterReducer(
       characters: [],
       selectedCharacterId: null,
       isVisitorMode: action.isVisitorMode ?? false,
+      preVisitorCharacterId: null,
     };
   }
 
@@ -54,6 +57,7 @@ export function activeCharacterReducer(
       ...state,
       characters,
       selectedCharacterId: currentSelection?.id ?? preferred?.id ?? null,
+      preVisitorCharacterId: state.preVisitorCharacterId, // Preserve this across profile loads
     };
   }
 
@@ -65,7 +69,19 @@ export function activeCharacterReducer(
 
   if (action.type === 'select') {
     if (!state.characters.some((character) => character.id === action.characterId)) return state;
-    return { ...state, selectedCharacterId: action.characterId, isVisitorMode: false };
+    return { ...state, selectedCharacterId: action.characterId, isVisitorMode: false, preVisitorCharacterId: null };
+  }
+
+  // visitor mode toggle
+  if (action.type === 'visitor') {
+    if (action.enabled && !state.isVisitorMode) {
+      // Entering visitor mode: save the current character
+      return { ...state, isVisitorMode: true, preVisitorCharacterId: state.selectedCharacterId };
+    } else if (!action.enabled && state.isVisitorMode) {
+      // Exiting visitor mode: restore the saved character
+      const restoreTo = state.preVisitorCharacterId || state.selectedCharacterId;
+      return { ...state, isVisitorMode: false, selectedCharacterId: restoreTo, preVisitorCharacterId: null };
+    }
   }
 
   return { ...state, isVisitorMode: action.enabled };

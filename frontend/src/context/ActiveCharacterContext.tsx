@@ -173,8 +173,17 @@ export function ActiveCharacterProvider({ children }: { children: ReactNode }) {
 
   const setVisitorMode = useCallback((enabled: boolean) => {
     if (userId == null || stateRef.current.userId !== userId) return;
-    commitState({ type: 'visitor', userId, enabled }, userId);
-  }, [commitState, userId]);
+    const next = activeCharacterReducer(stateRef.current, { type: 'visitor', userId, enabled });
+    if (next === stateRef.current) return;
+    stateRef.current = next;
+    dispatch({ type: 'visitor', userId, enabled });
+    setActiveCharacterVisitorMode(userId, next.isVisitorMode);
+    setActiveCharacterSessionId(effectiveCharacterId(next, userId, userId != null), userId);
+    // When exiting visitor mode, update the preferred character
+    if (!enabled && next.selectedCharacterId != null) {
+      setPreferredCharacterId(userId, next.selectedCharacterId);
+    }
+  }, [userId]);
 
   const stateMatchesUser = userId != null && characterState.userId === userId;
   const characters = useMemo(

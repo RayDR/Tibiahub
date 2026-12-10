@@ -135,6 +135,11 @@ export default function CharacterSwitcher() {
               <UsersRound className="size-4" />
               {t('shell.viewAsVisitor')}
             </button>
+          ) : isVisitorMode ? (
+            <button type="button" onClick={() => { setVisitorMode(false); setOpen(false); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line px-3 text-left text-sm text-content-secondary hover:bg-surface-hover">
+              <Check className="size-4" />
+              {t('shell.visitorState')}
+            </button>
           ) : (
             <div className="flex min-h-11 items-center gap-2 border-b border-line px-3 text-sm font-medium text-primary" role="status">
               <Check className="size-4" />{t('shell.visitorState')}
