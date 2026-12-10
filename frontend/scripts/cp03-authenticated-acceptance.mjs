@@ -15,7 +15,6 @@ import { spawn } from 'child_process';
 const VITE_HOST = '127.0.0.1';
 const VITE_PORT = 5173;
 const BASE_URL = `http://${VITE_HOST}:${VITE_PORT}`;
-const TEST_TIMEOUT = 60000; // 60 seconds for server startup
 const TEST_PAGE_TIMEOUT = 30000; // 30 seconds for page operations
 
 // Deterministic synthetic fixtures matching actual API contracts
@@ -163,24 +162,6 @@ class AuthenticatedTestRunner {
       return true;
     }
   }
-}
-
-async function findAvailablePort(startPort = 5173) {
-  /**
-   * Find an available port by attempting to connect
-   */
-  for (let port = startPort; port < startPort + 100; port++) {
-    try {
-      const response = await fetch(`http://${VITE_HOST}:${port}/`, { timeout: 100 }).catch(() => null);
-      // If we get a response, port is in use
-      if (response) continue;
-    } catch (e) {
-      // Port appears available
-      return port;
-    }
-    await new Promise(resolve => setTimeout(resolve, 100));
-  }
-  return startPort;
 }
 
 async function setupViteServer() {
@@ -538,15 +519,6 @@ async function runTests() {
 
         // Assertion 4: Stricter character switch validation
         if (hasCharacterB) {
-          // Record initial state
-          const initialStorageChar = await page.evaluate(() => {
-            try {
-              return sessionStorage.getItem('tibiahub:active-character-id');
-            } catch {
-              return null;
-            }
-          }).catch(() => null);
-
           // Click Fixture-B to switch
           await characterBBtn.click();
           await page.waitForTimeout(1500);
@@ -731,42 +703,12 @@ async function runTests() {
         const toggleAvailable = visitorToggle !== null;
         
         if (toggleAvailable) {
-          // Before entering visitor mode, record the current preferred character
-          const preferredBefore = await page.evaluate(() => {
-            try {
-              return localStorage.getItem('tibiahub:user:1001:active-character');
-            } catch {
-              return null;
-            }
-          }).catch(() => null);
-
           await visitorToggle.click();
           await page.waitForTimeout(1000);
-
-          // Verify visitor mode is now active
-          const visitorFlagBefore = await page.evaluate(() => {
-            try {
-              return sessionStorage.getItem('tibiahub:user:1001:visitor-mode');
-            } catch {
-              return null;
-            }
-          }).catch(() => null);
 
           // Reload page (sessionStorage clears by design in isolated contexts)
           await page.reload({ waitUntil: 'domcontentloaded', timeout: TEST_PAGE_TIMEOUT });
           await page.waitForTimeout(1500);
-
-          // After reload:
-          // - sessionStorage is cleared (expected behavior)
-          // - Application should restore from memory/React state
-          // - Preferred character should still be in localStorage
-          const preferredAfter = await page.evaluate(() => {
-            try {
-              return localStorage.getItem('tibiahub:user:1001:active-character');
-            } catch {
-              return null;
-            }
-          }).catch(() => null);
 
           // The app should maintain visitor mode across reload if it was set
           // Check if app state indicates visitor mode is still active
@@ -796,16 +738,6 @@ async function runTests() {
             await exitToggle.click().catch(() => null);
             await page.waitForTimeout(1000);
           }
-
-          // After exiting visitor mode, app should show the preferred character
-          const finalCharId = await page.evaluate(() => {
-            try {
-              // Check both sessionStorage (runtime) and check if UI shows a character
-              return sessionStorage.getItem('tibiahub:active-character-id');
-            } catch {
-              return null;
-            }
-          }).catch(() => null);
 
           // Check UI to see if a character name is displayed
           const appShowsCharacter = await page.evaluate(() => {
