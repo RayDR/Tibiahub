@@ -1,8 +1,7 @@
+import { getBoostedDestination } from '../utils/boostedDestination';
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
-  Clock3,
   Compass,
   Flame,
   History,
@@ -354,20 +353,6 @@ export default function HomePage() {
       </section>
     </Page>
   );
-}
-
-function getBoostedDestination(
-  option: HomeSearchOption,
-  current: BoostedCreatureProjection | undefined,
-): string {
-  if (
-    current
-    && current.resolution_state === 'resolved'
-    && current.slug
-  ) {
-    return `/creatures/${encodeURIComponent(current.slug)}`;
-  }
-  return option.to;
 }
 
 function HomeCategoryCard({
