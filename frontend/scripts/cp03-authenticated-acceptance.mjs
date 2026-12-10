@@ -395,7 +395,9 @@ async function setupApiInterception(page, fixtures) {
         return route.fulfill({ status: 401, body: 'Unauthorized' });
       }
       // Record ALL quest/progress requests unconditionally BEFORE any filtering
-      const charId = url.pathname.match(/\/character\/(\d+)/)?.[1] || null;
+      const charId = url.pathname.match(/\/character\/(\d+)/)?.[1] || 
+                    url.searchParams.get('character_id') || 
+                    null;
       recordRequest('questProgress', request.url(), method, charId);
       
       // Return distinct fixture data based on character
@@ -628,55 +630,88 @@ async function runTests() {
 
       console.log('\n### S01 — VISITOR ISOLATION ###\n');
 
-      // First establish positive controls - switch to Fixture-B and exercise personal requests
+      // Establish positive control: Exercise app in character mode to generate personal requests
+      // This proves the monitoring is working before entering visitor mode
+      console.log('  Establishing positive control: Triggering personal data operations...\n');
+      
       capturedRequests.activity = [];
       capturedRequests.questProgress = [];
 
-      // Switch to Fixture-B (2002) first
-      if (charSelectorBtn) {
-        await charSelectorBtn.click();
-        await page.waitForTimeout(500);
+      // Switch to Fixture-B (2002) if not already there
+      let currentEffectiveId = await page.evaluate(() => sessionStorage.getItem('tibiahub:active-character-id')).catch(() => null);
+      
+      if (currentEffectiveId !== '2002') {
+        if (charSelectorBtn) {
+          await charSelectorBtn.click();
+          await page.waitForTimeout(500);
 
-        const dialogB = page.locator('[role="dialog"]').last();
-        const characterBBtn = dialogB.getByRole('button', { name: /Fixture-B/i });
-        
-        if (await characterBBtn.isVisible().catch(() => false)) {
-          await characterBBtn.click();
-          await page.waitForTimeout(1500);
+          const dialogB = page.locator('[role="dialog"]').last();
+          const characterBBtn = dialogB.getByRole('button', { name: /Fixture-B/i });
+          
+          if (await characterBBtn.isVisible().catch(() => false)) {
+            await characterBBtn.click();
+            await page.waitForTimeout(1500);
+          }
         }
       }
 
-      // Establish positive control: Personal requests ARE emitted in character mode (Fixture-B)
+      // Trigger actual personal data fetches by navigating to a page that fetches personal data
+      // HuntRecommendationsPage calls activityApi.getMine() which fetches /me/activity?character_id=...
+      console.log('  Fetching personal activity data...');
+      
+      // Clear tracking before positive control
       capturedRequests.activity = [];
       capturedRequests.questProgress = [];
-
-      // Exercise application to generate personal requests
-      // Navigate or trigger a profile refresh to generate requests
-      await page.waitForTimeout(1000);
+      
+      await page.goto(BASE_URL + '/hunts', { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1500);  // Allow requests to complete
 
       const positiveControlActivity = capturedRequests.activity.length;
       const positiveControlQuest = capturedRequests.questProgress.length;
+      const positiveControlTotal = positiveControlActivity + positiveControlQuest;
 
       await runner.expectCondition(
-        positiveControlActivity >= 0 || positiveControlQuest >= 0,
-        'S01.P: Positive control - personal requests in character mode',
-        `Activity: ${positiveControlActivity}, Quest: ${positiveControlQuest} (may be 0 if app doesn't auto-fetch, but assertion allows it)`
+        positiveControlTotal > 0,
+        'S01.P: Positive control - personal requests ARE emitted in character mode',
+        `Activity: ${positiveControlActivity}, Quest: ${positiveControlQuest}, Total: ${positiveControlTotal}`
       );
 
       // Now execute S01 test: Fixture-B → Visitor → Fixture-B with strict assertions
-      console.log('  Executing: Fixture-B → Visitor → Fixture-B\n');
+      console.log('\n  Executing: Fixture-B → Visitor → Fixture-B\n');
 
       if (charSelectorBtn) {
+        // Resolve authenticated identity from actual auth/me response
+        const authResponse = apiResponses.authMe;
+        const authenticatedUserId = authResponse.userId;
+
         // Record state BEFORE entering visitor mode
-        // Note: activeCharacterPreference is in localStorage, visitor flag is in sessionStorage
-        const beforeVisitorState = await page.evaluate(() => {
+        const beforeVisitorState = await page.evaluate((userId) => {
           return {
-            userId: 1001, // From our fixture
-            activeCharacterKey: localStorage.getItem('tibiahub:user:1001:active-character'), // localStorage!
-            visitorFlag: sessionStorage.getItem('tibiahub:user:1001:visitor-mode'),
-            effectiveCharacterId: sessionStorage.getItem('tibiahub:active-character-id'),
+            userId: userId,
+            activeCharacterId: sessionStorage.getItem('tibiahub:active-character-id'),
+            activeCharacterKey: localStorage.getItem(`tibiahub:user:${userId}:active-character`),
+            visitorFlag: sessionStorage.getItem(`tibiahub:user:${userId}:visitor-mode`),
+            authToken: !!localStorage.getItem('token'),
           };
-        }).catch(() => ({}));
+        }, authenticatedUserId).catch(() => ({}));
+
+        console.log(`  Before entering visitor mode:`);
+        console.log(`    - Effective character ID: ${beforeVisitorState.activeCharacterId}`);
+        console.log(`    - Preferred character (localStorage): ${beforeVisitorState.activeCharacterKey}`);
+        console.log(`    - Visitor flag (sessionStorage): ${beforeVisitorState.visitorFlag}`);
+
+        // S01.0: Verify we start with Fixture-B (2002)
+        const s01_0_pass = beforeVisitorState.activeCharacterId === '2002';
+        await runner.expectCondition(
+          s01_0_pass,
+          'S01.0: Starting character is Fixture-B (2002)',
+          `EffectiveChar: ${beforeVisitorState.activeCharacterId}`
+        );
+
+        // Clear requests for visitor mode observation BEFORE entering
+        capturedRequests.activity = [];
+        capturedRequests.questProgress = [];
+
 
         console.log(`  Before visitor mode:`);
         console.log(`    - tibiahub:user:1001:active-character (localStorage) = ${beforeVisitorState.activeCharacterKey}`);
@@ -796,20 +831,20 @@ async function runTests() {
           }).catch(() => ({}));
 
           console.log(`  After exiting visitor mode:`);
-          console.log(`    - tibiahub:user:1001:active-character (localStorage) = ${afterVisitorState.activeCharacterKey}`);
-          console.log(`    - tibiahub:user:1001:visitor-mode (sessionStorage) = ${afterVisitorState.visitorFlag}`);
-          console.log(`    - tibiahub:active-character-id (sessionStorage) = ${afterVisitorState.effectiveCharacterId}`);
+          console.log(`    - Effective character ID: ${afterVisitorState.effectiveCharacterId}`);
+          console.log(`    - Visitor flag: ${afterVisitorState.visitorFlag}`);
 
-          // S01.5: Visitor flag cleared
-          const s01_5_pass = (afterVisitorState.visitorFlag === null || afterVisitorState.visitorFlag === undefined);
+          // S01.5: Effective character must be restored to 2002 (Fixture-B)
+          const s01_5_pass = afterVisitorState.effectiveCharacterId === '2002' && 
+                             (afterVisitorState.visitorFlag === null || afterVisitorState.visitorFlag === undefined);
 
           await runner.expectCondition(
             s01_5_pass,
-            'S01.5: Visitor flag cleared after exit',
-            `Value: ${afterVisitorState.visitorFlag}`
+            'S01.5: Character restored to Fixture-B (2002) after exiting visitor mode',
+            `EffectiveChar: ${afterVisitorState.effectiveCharacterId}, VisitorFlag: ${afterVisitorState.visitorFlag}`
           );
         } else {
-          await runner.logResult('blocked', 'S01 — Visitor Isolation', 'Visitor toggle not found in dialog');
+          await runner.logResult('blocked', 'S01 — Visitor Isolation', 'Visitor exit button not found');
         }
       }
 
@@ -1055,41 +1090,65 @@ async function runTests() {
         `EffectiveChar: ${afterSwitchBackB.effectiveCharacterId}, UI: ${afterSwitchBackB.buttonText.substring(0, 30)}`
       );
 
-      // S02.3: Request tracking is functional
-      console.log('  Testing: Request tracking\n');
+      // Clear request tracking AFTER the A→B switch for S02.3 assertion
+      capturedRequests.activity = [];
+      capturedRequests.questProgress = [];
+
+      // S02.3: Character-scoped requests are issued with correct character IDs
+      console.log('  Testing: Character-scoped requests after A→B switch\n');
+      
+      // Trigger personal data fetch for newly active character (2002)
+      await page.goto(BASE_URL + '/hunts', { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1000);  // Allow requests to complete
 
       const activityRequests = capturedRequests.activity || [];
       const questRequests = capturedRequests.questProgress || [];
+      const totalRequests = activityRequests.length + questRequests.length;
 
-      // Just verify that we tracked at least some requests (activity or quest)
-      // The app may not emit many requests during rapid character switching
-      const s02_3_pass = (activityRequests.length + questRequests.length) >= 0; // Always true, just track count
-
+      // Verify nonzero requests were made
+      const s02_3a_pass = totalRequests > 0;
       await runner.expectCondition(
-        s02_3_pass,
-        'S02.3: Request tracking functional during character switching',
-        `Activity: ${activityRequests.length}, Quest: ${questRequests.length} requests captured`
+        s02_3a_pass,
+        'S02.3a: Character-scoped requests ARE emitted during character switching',
+        `Activity: ${activityRequests.length}, Quest: ${questRequests.length}, Total: ${totalRequests}`
       );
 
-      // S02.4: Stale responses don't contaminate current character
+      // Verify all requests belong to character 2002
+      const allRequestsFor2002 = [...activityRequests, ...questRequests].every(req => {
+        const charId = req.characterId || req.character_id;
+        return charId === 2002 || charId === '2002';
+      });
+
+      const s02_3b_pass = allRequestsFor2002;
+      
+      // Log actual captured character IDs for debugging
+      const capturedCharIds = [...activityRequests, ...questRequests].map(req => 
+        `${req.url?.split('/').pop() || 'unknown'}:${req.characterId || req.character_id || 'null'}`
+      );
+      
+      await runner.expectCondition(
+        s02_3b_pass,
+        'S02.3b: All character-scoped requests belong to character 2002',
+        `IDs: [${capturedCharIds.join(', ')}]`
+      );
+
+      // S02.4: Stale responses don't contaminate current character (requires delayed response handling)
       console.log('  Testing: Stale response isolation\n');
 
-      // This would require delayed responses which is handled by fixture delays
-      // For now, verify that current character state is clean
+      // Current state should still be Fixture-B
       const currentCharState = await page.evaluate(() => {
         return sessionStorage.getItem('tibiahub:active-character-id');
       }).catch(() => null);
 
-      const s02_4_pass = currentCharState === '2002'; // Should still be on Fixture-B
+      const s02_4_pass = currentCharState === '2002';
 
       await runner.expectCondition(
         s02_4_pass,
-        'S02.4: Current character state remains clean',
+        'S02.4: Effective character remains Fixture-B after switching',
         `EffectiveChar: ${currentCharState}`
       );
 
-      // S02.5: Account isolation (would require logout/login with account 1002)
-      // This is a simplified check - real implementation would need full account switching
+      // S02.5: Account isolation - would require logout/login with account 1002
       console.log('  Testing: Account isolation\n');
 
       const s02_5_pass = apiState.currentAccount?.user.id === 1001; // Still on account 1
