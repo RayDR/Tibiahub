@@ -403,11 +403,12 @@ class RecommendationEngine:
         if profile["profile_basis"] == "spawn_profile":
             reasons.append(f"Matched from {profile['creature_count']} known creature spawns")
         
-        level_diff = profile["minimum_level"] - level
-        if level_diff <= 0:
-            reasons.append("Suitable for your level")
-        elif level_diff <= 10:
-            reasons.append("Slightly challenging (good for exp)")
+        if profile["minimum_level"] is not None:
+            level_diff = profile["minimum_level"] - level
+            if level_diff <= 0:
+                reasons.append("Suitable for your level")
+            elif level_diff <= 10:
+                reasons.append("Slightly challenging (good for exp)")
         
         if goal == 'exp' and zone.avg_exp_hour:
             reasons.append(f"High exp rate: {zone.avg_exp_hour:,}/h")
