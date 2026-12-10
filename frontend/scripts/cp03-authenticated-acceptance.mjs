@@ -601,10 +601,6 @@ async function runTests() {
 
           console.log(`  Before visitor - Preferred: ${beforeVisitorState.preferredCharacterId}, Session Char: ${beforeVisitorState.sessionCharacterId}`);
 
-          // Count activity/quest requests BEFORE entering visitor mode
-          const activityCountBefore = capturedRequests.activity?.length || 0;
-          const questCountBefore = capturedRequests.questProgress?.length || 0;
-
           // Enter visitor mode
           await visitorModeBtn.click();
           await page.waitForTimeout(1000);
@@ -740,14 +736,6 @@ async function runTests() {
 
           await visitorToggle.click();
           await page.waitForTimeout(1000);
-
-          // Verify visitor mode is active before reload
-          const preReloadVisitorState = await page.evaluate(() => {
-            return {
-              visitorFlag: sessionStorage.getItem('tibiahub:user:1001:visitor-mode'),
-              sessionCharacterId: sessionStorage.getItem('tibiahub:active-character-id'),
-            };
-          }).catch(() => ({}));
 
           // Clear request tracking BEFORE reload to only count requests during reload initialization
           capturedRequests.activity = [];
