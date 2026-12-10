@@ -363,8 +363,8 @@ const CreaturesPage: React.FC = () => {
   const [mostVisitedPreviewCards, setMostVisitedPreviewCards] = useState<
     CyclopediaPreviewCard[]
   >([]);
-  const [topPreviewCards, setTopPreviewCards] = useState<CyclopediaPreviewCard[]>([]);
-  const [lootTrendingPreviewCards, setLootTrendingPreviewCards] = useState<CyclopediaPreviewCard[]>([]);
+  const [, setTopPreviewCards] = useState<CyclopediaPreviewCard[]>([]);
+  const [, setLootTrendingPreviewCards] = useState<CyclopediaPreviewCard[]>([]);
   const [isSearchCompact, setIsSearchCompact] =
     useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] =

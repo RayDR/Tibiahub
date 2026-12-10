@@ -46,7 +46,11 @@ async function resolveProjection(
   if (!fallback) return null;
 
   try {
-    return await creaturesApi.getById(fallback.id);
+    const creature = await creaturesApi.getById(fallback.id);
+    return {
+      ...creature,
+      related_tasks: creature.related_tasks ?? undefined,
+    };
   } catch {
     // The authoritative boosted projection is already canonically resolved.
     // Keep it usable even if the richer creature detail request is unavailable.
