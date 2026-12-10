@@ -1,4 +1,4 @@
-import { Check, ChevronDown, Search, ShieldCheck, UserRoundPlus, UsersRound } from 'lucide-react';
+import { Check, ChevronDown, LogOut, Search, ShieldCheck, UserRoundPlus, UsersRound } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -131,14 +131,14 @@ export default function CharacterSwitcher() {
             </div>
           ) : <>
           {selectedCharacter && !isVisitorMode ? (
-            <button type="button" onClick={() => { setVisitorMode(true); setOpen(false); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line px-3 text-left text-sm text-content-secondary hover:bg-surface-hover">
+            <button type="button" onClick={() => { setVisitorMode(true); setOpen(false); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line px-3 text-left text-sm text-content-secondary hover:bg-surface-hover" aria-label={t('shell.viewAsVisitor')}>
               <UsersRound className="size-4" />
               {t('shell.viewAsVisitor')}
             </button>
-          ) : isVisitorMode ? (
-            <button type="button" onClick={() => { setVisitorMode(false); setOpen(false); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line px-3 text-left text-sm text-content-secondary hover:bg-surface-hover">
-              <Check className="size-4" />
-              {t('shell.visitorState')}
+          ) : isVisitorMode && selectedCharacter ? (
+            <button type="button" onClick={() => { setVisitorMode(false); setOpen(false); }} className="flex min-h-11 w-full items-center gap-2 border-b border-line px-3 text-left text-sm text-content-secondary hover:bg-surface-hover" aria-label={t('shell.resumeCharacter', { character: selectedCharacter.character_name })}>
+              <LogOut className="size-4" />
+              {t('shell.resumeCharacter', { character: selectedCharacter.character_name })}
             </button>
           ) : (
             <div className="flex min-h-11 items-center gap-2 border-b border-line px-3 text-sm font-medium text-primary" role="status">

@@ -8,6 +8,7 @@
   "visitorState": "Modo visitante",
   "visitorDescription": "Explora sin usar el personaje ni el progreso personal guardado de esta cuenta.",
   "viewAsVisitor": "Ver como visitante",
+  "resumeCharacter": "Volver a {{character}}",
   "pendingVerifications": "Verificaciones pendientes",
   "pendingVerificationsUnavailable": "No se pudieron cargar las solicitudes de verificación.",
   "signInForCharacter": "Inicia sesión para administrar personajes",
