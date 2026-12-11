@@ -178,7 +178,7 @@ def pg_engine():
     environment = os.environ.copy()
     environment.update(APP_ENV="test", DATABASE_URL=test_url)
     subprocess.run(
-        ["venv/bin/alembic", "-c", "alembic.ini", "upgrade", "head"],
+        [sys.executable, "-m", "alembic", "-c", "alembic.ini", "upgrade", "head"],
         cwd=BACKEND_ROOT,
         env=environment,
         check=True,
@@ -580,7 +580,7 @@ def test_graph_migration_bridges_legacy_facts_once_without_inverse_rows(pg_engin
     environment = os.environ.copy()
     environment.update(APP_ENV="test", DATABASE_URL=test_url)
     subprocess.run(
-        ["venv/bin/alembic", "downgrade", "knowledge_quest_20260724"],
+        [sys.executable, "-m", "alembic", "downgrade", "knowledge_quest_20260724"],
         cwd=BACKEND_ROOT, env=environment, check=True, capture_output=True, text=True,
     )
     # Other PostgreSQL tests intentionally truncate seed rows between cases.
@@ -603,7 +603,7 @@ def test_graph_migration_bridges_legacy_facts_once_without_inverse_rows(pg_engin
             """))
     except Exception:
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         raise
@@ -634,7 +634,7 @@ def test_graph_migration_bridges_legacy_facts_once_without_inverse_rows(pg_engin
                         'Bridge Horn', 'bridge horn', 'resolved', 'exact', '[]'::jsonb, '[]'::jsonb, '{}'::jsonb, false)
             """), {"id": quest_relation_id, "quest": quest_id, "item": item_id})
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         with pg_engine.connect() as connection:
@@ -648,7 +648,7 @@ def test_graph_migration_bridges_legacy_facts_once_without_inverse_rows(pg_engin
             )).scalar_one() == 0
     finally:
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         with pg_engine.begin() as connection:
@@ -665,7 +665,7 @@ def test_npc_location_backfill_resolves_only_unique_exact_historical_references(
     environment = os.environ.copy()
     environment.update(APP_ENV="test", DATABASE_URL=test_url)
     subprocess.run(
-        ["venv/bin/alembic", "downgrade", "knowledge_npc_location_20260724"],
+        [sys.executable, "-m", "alembic", "downgrade", "knowledge_npc_location_20260724"],
         cwd=BACKEND_ROOT, env=environment, check=True, capture_output=True, text=True,
     )
     relationship_ids: dict[str, object] = {}
@@ -737,7 +737,7 @@ def test_npc_location_backfill_resolves_only_unique_exact_historical_references(
             session.commit()
 
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         with Session(pg_engine) as session:
@@ -755,7 +755,7 @@ def test_npc_location_backfill_resolves_only_unique_exact_historical_references(
             assert manual.is_current is True and manual.resolution_state == "unresolved"
     finally:
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         if quest_id is not None:
@@ -773,7 +773,7 @@ def test_named_place_migration_reclassifies_and_backfills_exact_edges_idempotent
     environment = os.environ.copy()
     environment.update(APP_ENV="test", DATABASE_URL=test_url)
     subprocess.run(
-        ["venv/bin/alembic", "downgrade", "knowledge_npc_loc_ref_20260724"],
+        [sys.executable, "-m", "alembic", "downgrade", "knowledge_npc_loc_ref_20260724"],
         cwd=BACKEND_ROOT, env=environment, check=True, capture_output=True, text=True,
     )
     entity_ids = []
@@ -844,7 +844,7 @@ def test_named_place_migration_reclassifies_and_backfills_exact_edges_idempotent
             session.commit()
 
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         with Session(pg_engine) as session:
@@ -868,7 +868,7 @@ def test_named_place_migration_reclassifies_and_backfills_exact_edges_idempotent
             edge_count = len(edges)
 
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         with Session(pg_engine) as session:
@@ -878,7 +878,7 @@ def test_named_place_migration_reclassifies_and_backfills_exact_edges_idempotent
             ).count() == edge_count
     finally:
         subprocess.run(
-            ["venv/bin/alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
+            [sys.executable, "-m", "alembic", "upgrade", "head"], cwd=BACKEND_ROOT,
             env=environment, check=True, capture_output=True, text=True,
         )
         if entity_ids:
@@ -1471,7 +1471,11 @@ def test_readiness_schema_mismatch_unavailable_database_and_rollback(pg_engine):
                 {"revision": expected_schema_revision()},
             )
 
-    unavailable_url = make_url(_test_url()).set(port=1)
+    # Use a nonexistent database on the same isolated server.
+    # Query-string connection parameters can override URL ports.
+    unavailable_url = make_url(_test_url()).set(
+        database=f"tibiahub_test_missing_{uuid4().hex}"
+    )
     unavailable = create_database_engine(
         url=unavailable_url,
         pool_pre_ping=True,
