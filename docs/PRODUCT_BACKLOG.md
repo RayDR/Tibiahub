@@ -4,17 +4,17 @@ This file tracks product work that must not be lost between implementation passe
 
 ## Authoritative recovery roadmap (TH-R0–TH-R8)
 
-This section is TibiaHub's authoritative product sequence. TH-R0 is recovered in the local candidate; CP-01 runtime closure remains open, and TH-R1 implementation is active under the owner's DEV authorization. Remote integration is still a separate checkpoint.
+This section is TibiaHub's authoritative product sequence. TH-R0 and the CP-02 recovery streams are unified on the local `cp02/recovery-integration` candidate. Controlled DEV review, migration rehearsal against a disposable PostgreSQL database, and remote integration remain separate checkpoints.
 
 ### TH-R0 — Project Recovery
 
-Status: local recovery candidate assembled and validated; deployment remains blocked until remote integration is authorized.
+Status: local recovery candidate assembled, reconciled, and validated; deployment remains blocked until controlled DEV review and remote integration are authorized.
 
-Recover valuable local and branch work into an isolated candidate based on verified `develop`. Preserve provenance and history; the candidate is six commits ahead of `origin/develop` and includes `origin/master` through a normal merge. See the recovery report for runtime and deployment constraints.
+Recovered work now includes the protected Hunt Planner/boosted-navigation fixes, Creature semantic and damage-modifier normalization, repeated-loot matching, synchronization hardening, extracted `en`/`es`/`pt-BR` resources, Assistant runtime hardening, Cyclopedia regression recovery, and publication-aware spatial knowledge. The original dirty worktrees and recovery backup remain preserved. See the recovery report for runtime and deployment constraints.
 
 ### TH-R1 — Knowledge Integrity
 
-Status: implementation in progress. Make canonical Knowledge the reliable source of truth for all consuming modules. Validate provider provenance, normalization, entity mappings, relationships, media bindings, idempotency, durable job recovery, and safe reconciliation. The owner authorizes bounded repairs and synchronization against the verified TibiaHub DEV database; do not modify unrelated applications, bypass operating-system permissions, expose credentials, or perform remote Git integration without its checkpoint.
+Status: integrated candidate validated locally; DEV migration/replay and public HTTP verification remain pending. Make canonical Knowledge the reliable source of truth for all consuming modules. Validate provider provenance, normalization, entity mappings, relationships, media bindings, idempotency, durable job recovery, and safe reconciliation. Do not run the Location publication migration or synchronization against DEV until a protected backup, worker-version check, migration dry run, and explicit deployment checkpoint are complete.
 
 The first source-backed Creature/Boss damage-modifier normalization increment and current evidence are tracked in [the consolidated TH-R1 implementation report](./reports/2026-12-03-th-r1-knowledge-implementation.md).
 
@@ -106,6 +106,11 @@ A first implementation should define the translation schema + stale/version sema
 
 ## Current product follow-ups
 
+- Rehearse `location_publication_20261203` upgrade/downgrade against a disposable PostgreSQL/PostGIS database, then review the identity-only selection counts before any DEV migration.
+- Deploy the matching Knowledge worker before enqueueing `creature_modifiers_renormalize`; keep legacy creature sync entrypoints as enqueue/compatibility wrappers rather than competing writers.
+- Verify the Hunt Planner public HTTP endpoint and boosted Creature/Boss links after controlled DEV deployment.
+- Run publication-aware Location/NPC normalization and remaining canonical relationship recovery only through bounded, observable jobs after deployment.
+- Execute representative end-to-end Assistant model turns only against an isolated copy of canonical knowledge or after controlled DEV deployment; unit/tool coverage is not a substitute for provider runtime evidence.
 - Finish and validate Cyclopedia shell/navigation/cache work from PR #59.
 - Footer with professional product/about/privacy/cookies/legal links.
 - Cookie/privacy consent with persisted preferences and configurable optional categories.

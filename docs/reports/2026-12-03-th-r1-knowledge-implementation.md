@@ -1,8 +1,20 @@
 # TH-R1 Knowledge Implementation Checkpoint
 
 **Assessment date:** 2026-12-03
-**Candidate:** `/forge/tibiahub-recovery-candidate`, branch `recovery/th-r0-candidate`
-**Status:** CP-01 deployment open; CP-02 implementation active
+**Candidate:** `/forge/tibiahub-cp02-integration`, branch `cp02/recovery-integration`
+**Status:** CP-02 integrated locally; controlled DEV deployment review pending
+
+## CP-02 recovery integration update — 2026-12-11
+
+The isolated `cp02/recovery-integration` branch now unifies the protected regression checkpoint (`a499712`), the TH-R0 recovery candidate (`5abdd92`), and the previously uncommitted Location publication unit. The merge reconciliation is recorded in `5bc9aa1`; publication-aware spatial knowledge is recorded in `8ff4a03`. The original dirty worktrees, backup archives, CP03 checkout, active services, and active DEV database were not modified.
+
+Semantic reconciliation preserved exact Creature damage percentages and their known/unknown/uncertain source states, distinct behavior/strategy/notes prose, one-to-one repeated-loot occurrence matching, provider/storage normalization, and extracted English, Spanish, and Brazilian Portuguese resources. The legacy monolithic translation object was not restored. Map translation validation now reads all three extracted locale resources, including interpolation and parity checks. The Hunt Planner null-minimum-level fix remains unchanged; missing minimum level is not treated as automatic ineligibility.
+
+The Location unit includes `location_publication_20261203`, shared publication queries, NPC/Location normalization, exact `nearby` graph relationships, Hunt Zone projection, publication-aware APIs, map/spatial services, and Assistant entity/tool filtering. Alembic reports one head with the new revision directly after `creature_semantics_20260912`; static SQL generation for that single step succeeds. No migration was executed against DEV. A full-chain offline SQL render remains unsuitable because the older `knowledge_2a1_20260723` migration contains JSONB bulk inserts that SQLAlchemy cannot literal-render; this does not affect the new step's ancestry or static rendering.
+
+Validation on the integrated worktree uses the existing compatible Python 3.12 environment and a worktree-local `npm ci`. Focused Creature/provider/sync coverage passed (128 tests), focused Location/NPC/spatial/map/Assistant coverage passed (91 tests), and the formerly environment-coupled subprocess tests now use the active Python interpreter. The full backend suite passes with **712 passed, 28 skipped, and 36 warnings**. Frontend TypeScript, lint (zero errors and 41 existing warnings), localization parity (**2,844 keys in each locale**), all registered checks, boosted navigation (seven destinations and both Home bindings), Cyclopedia/map/Assistant guards, and an isolated Vite production build pass. npm reports five moderate dependency advisories and the build retains its existing large-chunk warning; neither was hidden or auto-fixed.
+
+The Assistant's deterministic local paths, tool execution, entity materialization, provider failure handling, publication filtering, and request lifecycle are covered by executable tests. The configured runtime uses the external OpenAI Responses provider rather than a local model process. No end-to-end provider turn was claimed: there is no isolated canonical database copy, while the configured database is the active DEV instance and was kept outside this recovery candidate's acceptance run. Representative provider-backed verification therefore requires an isolated canonical database copy or the controlled DEV deployment checkpoint.
 
 ## Owner authorization and operating boundary
 
