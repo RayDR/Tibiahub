@@ -6,11 +6,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import or_
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.db.database import get_db
 from app.knowledge.models import (
     KnowledgeEntity, KnowledgeRelationship, SpatialEntityLocationLink, SpatialMapPoint, SpatialMapRegion, SpatialRoute,
+)
+from app.knowledge.services.location_publication import (
+    is_public_place_entity,
+    location_publication_states,
+    public_location_query,
 )
 from app.knowledge.services.spatial import PostGISUnavailableError, entities_inside_region, nearby_entities
 from app.models.external_data import TibiaWikiLocation
@@ -147,9 +152,38 @@ def _route(row: SpatialRoute) -> dict:
     }
 
 
+def _route_locations_public(db: Session, route: SpatialRoute) -> bool:
+    entity_ids = {
+        entity_id
+        for entity_id in (
+            route.start_location_entity_id,
+            route.end_location_entity_id,
+            *(step.location_entity_id for step in route.steps),
+        )
+        if entity_id is not None
+    }
+    if not entity_ids:
+        return True
+    entities = db.query(KnowledgeEntity).filter(KnowledgeEntity.uuid.in_(entity_ids)).all()
+    if len(entities) != len(entity_ids):
+        return False
+    if any(entity.status != "active" or entity.visibility != "public" for entity in entities):
+        return False
+    place_ids = {
+        entity.uuid for entity in entities
+        if entity.entity_type in {"location", "area", "town"}
+    }
+    place_states = location_publication_states(db, place_ids)
+    if any(
+        entity_id in place_states and place_states[entity_id] != "published"
+        for entity_id in place_ids
+    ):
+        return False
+    return True
+
+
 def _location_or_404(db: Session, identifier: str) -> TibiaWikiLocation:
-    query = db.query(TibiaWikiLocation)
-    row = query.filter(or_(
+    row = public_location_query(db).filter(or_(
         TibiaWikiLocation.external_id == identifier,
         TibiaWikiLocation.slug == identifier,
         TibiaWikiLocation.normalized_name == normalize_search_text(identifier),
@@ -170,6 +204,7 @@ def location_map_data(identifier: str, db: Session = Depends(get_db)):
         or_(SpatialRoute.start_location_entity_id == location.knowledge_entity_id,
             SpatialRoute.end_location_entity_id == location.knowledge_entity_id),
     ).order_by(SpatialRoute.name).limit(100).all()
+    routes = [row for row in routes if _route_locations_public(db, row)]
     return {"location_entity_id": location.knowledge_entity_id, "points": [_point(row) for row in points],
             "regions": [_region(row) for row in regions], "routes": [_route(row) for row in routes]}
 
@@ -178,13 +213,20 @@ def location_map_data(identifier: str, db: Session = Depends(get_db)):
 def entity_map_references(entity_id: UUID, skip: int = Query(0, ge=0, le=10000), limit: int = Query(25, ge=1, le=100),
                           db: Session = Depends(get_db)):
     entity = db.get(KnowledgeEntity, entity_id)
-    if entity is None:
+    if entity is None or entity.status != "active" or entity.visibility != "public":
+        raise HTTPException(status_code=404, detail={"code": "spatial_entity_not_found"})
+    if entity.entity_type in {"location", "area", "town"} and not is_public_place_entity(db, entity_id):
         raise HTTPException(status_code=404, detail={"code": "spatial_entity_not_found"})
     rows = db.query(SpatialEntityLocationLink).filter_by(source_entity_id=entity_id, is_current=True).filter(
         SpatialEntityLocationLink.verification_state != "rejected",
     ).order_by(
         SpatialEntityLocationLink.created_at.desc(),
     ).limit(1000).all()
+    linked_place_ids = {
+        row.location_entity_id for row in rows
+        if row.location_entity_id is not None
+    }
+    place_states = location_publication_states(db, linked_place_ids)
     items = [{
         "id": row.id,
         "location_entity_id": row.location_entity_id,
@@ -192,7 +234,11 @@ def entity_map_references(entity_id: UUID, skip: int = Query(0, ge=0, le=10000),
         "map_point": _point(row.map_point) if row.map_point else None,
         "map_region": _region(row.map_region) if row.map_region else None,
         "confidence": row.confidence, "verification_state": row.verification_state,
-    } for row in rows]
+    } for row in rows if (
+        row.location_entity_id is None
+        or row.location_entity_id not in place_states
+        or place_states[row.location_entity_id] == "published"
+    )]
 
     # Existing Quest/NPC/Creature graph links become useful immediately without
     # duplicating graph facts or making a provider call during the request.
@@ -204,7 +250,26 @@ def entity_map_references(entity_id: UUID, skip: int = Query(0, ge=0, le=10000),
         KnowledgeRelationship.target_entity_id.isnot(None),
         KnowledgeRelationship.resolution_state == "resolved",
         KnowledgeRelationship.is_current.is_(True),
+    ).options(
+        selectinload(KnowledgeRelationship.target_entity),
     ).order_by(KnowledgeRelationship.created_at.desc()).limit(1000).all()
+    relationship_place_ids = {
+        row.target_entity_id for row in relationships
+        if row.target_entity is not None
+        and row.target_entity.entity_type in {"location", "area", "town"}
+    }
+    relationship_place_states = location_publication_states(db, relationship_place_ids)
+    relationships = [
+        row for row in relationships
+        if row.target_entity is not None
+        and row.target_entity.status == "active"
+        and row.target_entity.visibility == "public"
+        and (
+            row.target_entity.entity_type not in {"location", "area", "town"}
+            or row.target_entity_id not in relationship_place_states
+            or relationship_place_states[row.target_entity_id] == "published"
+        )
+    ]
     location_ids = {row.target_entity_id for row in relationships}
     represented: dict[UUID, tuple[list[SpatialMapPoint], list[SpatialMapRegion]]] = {}
     if location_ids:
@@ -279,6 +344,8 @@ def route_detail(identifier: str, db: Session = Depends(get_db)):
     route = query.filter(or_(SpatialRoute.id == route_id, SpatialRoute.slug == identifier,
                              SpatialRoute.external_id == identifier)).first()
     if route is None:
+        raise HTTPException(status_code=404, detail={"code": "spatial_route_not_found"})
+    if not _route_locations_public(db, route):
         raise HTTPException(status_code=404, detail={"code": "spatial_route_not_found"})
     value = _route(route)
     value["steps"] = [{

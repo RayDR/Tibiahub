@@ -83,7 +83,8 @@ def ensure_access_destination_location(
             canonical_name=destination_name,
             language_neutral_id=f"location:tibiawiki-reference:{identity_hash}",
             source_priority=80,
-            search_weight=0.5,
+            search_weight=0,
+            visibility="internal",
         ),
     )
     db.add(
@@ -100,6 +101,10 @@ def ensure_access_destination_location(
             sublocations=[],
             provider_metadata={
                 "reference_only": True,
+                "normalization_state": "partial",
+                "publication_state": "incomplete",
+                "publication_contract_version": 1,
+                "incomplete_reason": "identity_only",
                 "source_entity_type": "quest",
                 "source_external_id": quest_external_id,
             },

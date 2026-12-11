@@ -76,6 +76,28 @@ After the protected backup, the new job type processed the 2,202 exact bridge-ma
 
 Persisted coverage now contains **9 elements, 1,716 weakness rows, and 4,931 resistance rows** (6,647 total, matching the exact non-baseline candidates). The 25-document canary produced 31 weakness and 118 resistance rows; its repeat left associations, mapping metadata, and `data_version` unchanged. The candidate API preview function returned the expected modifiers for Zoralurk and Ghazbaran, including exact 0% immunity values. No provider network request was used.
 
+## CP-02 — Increment 2: Location identity and publication safety
+
+### Implementation
+
+The Location adapter now extracts title-matched lead prose, `Infobox Geography` fields, map-file references, and exact named `near` references. It preserves `Mapper Coords` as provider text rather than treating it as coordinate evidence. Partial provider pages may establish an internal canonical identity, but the Location bridge remains unpublished until required semantic evidence is available.
+
+Identity resolution searches exact names and aliases across all canonical place types (`location`, `area`, and `town`) and rejects collisions instead of creating duplicates or guessing. This reuses existing Quest-reference identities such as Feyrist and preserves provider mappings on replay. A symmetric `nearby` relationship is recorded only for unique exact targets.
+
+Public Location APIs, graph relationships, map/spatial projections, NPC references, Hunt Zone and Item projections, and assistant lookup paths now apply the shared publication contract. Incomplete identity-only bridges and their relationship edges are withheld; canonical map-backed place entities without a legacy bridge remain eligible when their canonical status and visibility are public. No coordinates or areas are inferred.
+
+### Validation
+
+- Focused Location, publication, media, graph, API, assistant, quest, and spatial regressions: **118 passed**.
+- Full backend suite: **709 passed, 28 skipped**.
+- Python `compileall` for the changed map, spatial, publication-service, and migration modules: passed.
+- `git diff --check`: passed.
+- The new migration was applied to an isolated PostgreSQL 16.15/PostGIS database from the base revision. A matching identity-only probe row was marked incomplete and internal, while a near-match control row remained unchanged. Downgrade restored the matched row's previous public visibility and removed migration metadata; re-upgrade passed. The isolated database was then stopped and removed.
+
+### Data and operating boundary
+
+No DEV or production migration, Location replay, catalog continuation, worker operation, deployment, configuration change, commit, push, or remote Git-reference change occurred in this increment. The source checkout at `/forge/tibiahub` was not modified; the implementation remains uncommitted in `/forge/tibiahub-recovery-candidate`. Before any DEV write, verify the exact target and the migration's identity-only selection criteria against a protected backup, capture before-counts, and retain a tested rollback path.
+
 ## Data changes and current blockers
 
 The bounded modifier repair is persisted in verified DEV only. The protected pre-repair custom-format backup is `/forge/tibiahub-backups/deployments/th-r1-creature-modifiers-20261203T192146Z.dump` (119,309,333 bytes, mode 0600); its archive listing was verified with PostgreSQL 18 tools. The system PostgreSQL 16 `pg_restore` could not read the newer archive format; this was a tool-version mismatch, not a backup error.

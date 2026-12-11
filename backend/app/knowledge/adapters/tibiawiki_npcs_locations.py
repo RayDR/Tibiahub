@@ -33,7 +33,9 @@ MAX_REFERENCE_PAYLOAD_BYTES = MAX_CREATURE_PAYLOAD_BYTES
 MAX_REFERENCE_CATALOG_BATCH = 50
 MAX_NPC_DETAIL_BATCH_BYTES = 10 * 1024 * 1024
 NPC_CATALOG_CONTINUATION_PRIORITY = 190
+MAX_LOCATION_LEAD_DESCRIPTION_CHARS = 2000
 _UNSAFE_TEXT = re.compile(r"<\s*script\b|javascript\s*:|\bon(?:error|load)\s*=", re.I)
+_LOCATION_MAP_FILE_RE = re.compile(r"\[\[\s*(?:file|image)\s*:\s*([^|\]]+)", re.I)
 _NON_ENTITY_NPC_TITLES = frozenset({
     "...", "deprecated npcs", "npc outfitter codes", "npc sounds", "npcs", "traders",
 })
@@ -185,6 +187,29 @@ def _envelope(raw: dict[str, Any]) -> tuple[str, str, str, dict[str, str]]:
     return external_id, title, wikitext, _extract_infobox_param_map(wikitext)
 
 
+def _location_lead_description(wikitext: str, *names: str) -> str | None:
+    source = re.sub(r"<noinclude\b[^>]*>.*?</noinclude>", " ", wikitext, flags=re.I | re.S)
+    source = re.split(r"(?m)^\s*={2,}", source, maxsplit=1)[0]
+    accepted_names = tuple(normalize_name(value) for value in names if normalize_name(value))
+
+    for paragraph in re.split(r"\n\s*\n", source):
+        paragraph = re.sub(
+            r"(?is)^\s*'{0,5}see also\s*:.*?<br\s*/?>\s*",
+            "",
+            paragraph,
+        )
+        cleaned = _strip_markup(paragraph)
+        normalized = normalize_name(cleaned)
+        if (
+            len(cleaned) < 20
+            or not accepted_names
+            or not any(normalized.startswith(name) for name in accepted_names)
+        ):
+            continue
+        return cleaned[:MAX_LOCATION_LEAD_DESCRIPTION_CHARS]
+    return None
+
+
 def _npc_parts(raw: dict[str, Any]) -> tuple[str, str, str, NpcKnowledgeDTO]:
     external_id, page_title, wikitext, params = _envelope(raw)
     name, name_supplied = _text(params, "name", "actualname")
@@ -304,6 +329,9 @@ def _location_parts(raw: dict[str, Any]) -> tuple[str, str, str, LocationKnowled
     region, region_supplied = _text(params, "region", "city", "continent")
     parent, parent_supplied = _text(params, "parent", "parentlocation", "parent location")
     description, description_supplied = _text(params, "description", "notes")
+    if not description:
+        description = _location_lead_description(wikitext, canonical_name, page_title)
+        description_supplied = bool(description)
     premium_raw, premium_supplied = _first(params, "premium", "premiumonly", "premium required")
     minimum_raw, minimum_supplied = _first(params, "level", "minlevel", "minimumlevel")
     maximum_raw, maximum_supplied = _first(params, "maxlevel", "maximumlevel")
@@ -315,8 +343,20 @@ def _location_parts(raw: dict[str, Any]) -> tuple[str, str, str, LocationKnowled
     creatures, creatures_supplied = _names(params, "creatures", "monsters")
     quests, quests_supplied = _names(params, "quests", "relatedquests")
     sublocations, sublocations_supplied = _names(params, "sublocations", "subareas", "areas")
+    nearby_locations, nearby_supplied = _names(params, "near", "nearby", "nearby locations")
     access, access_supplied = _text(params, "access", "accessnotes", "access notes")
     media_evidence = explicit_provider_media_reference(wikitext, "location")
+    geography_parameters = {
+        key: params[key][:512]
+        for key in ("ruler", "implemented", "population", "near", "map", "map2", "map3")
+        if params.get(key)
+    }
+    map_image_references = tuple(dict.fromkeys(
+        match.group(1).strip()
+        for key in ("map", "map2", "map3")
+        for match in _LOCATION_MAP_FILE_RE.finditer(params.get(key, ""))
+        if match.group(1).strip()
+    ))
 
     # Body prose can describe access to a subarea rather than this canonical
     # location. Preserve it only in the immutable raw document.
@@ -327,7 +367,8 @@ def _location_parts(raw: dict[str, Any]) -> tuple[str, str, str, LocationKnowled
         "parent_location": parent_supplied, "description": description_supplied,
         "premium_required": premium_supplied, "minimum_level": minimum_supplied,
         "maximum_level": maximum_supplied, "npcs": npcs_supplied, "creatures": creatures_supplied,
-        "quests": quests_supplied, "sublocations": sublocations_supplied, "access_notes": access_supplied,
+        "quests": quests_supplied, "sublocations": sublocations_supplied,
+        "nearby_locations": nearby_supplied, "access_notes": access_supplied,
         "image_reference": media_evidence.eligible, "source_reference": True, "slug": True,
     }.items() if flag)
     aliases = () if normalize_name(page_title) == normalize_name(canonical_name) else (page_title,)
@@ -337,10 +378,14 @@ def _location_parts(raw: dict[str, Any]) -> tuple[str, str, str, LocationKnowled
         premium_required=_to_bool(premium_raw) if premium_supplied else None,
         minimum_level=minimum_level, maximum_level=_to_int(maximum_raw),
         npcs=npcs, creatures=creatures, quests=quests, sublocations=sublocations, access_notes=access,
+        nearby_locations=nearby_locations,
         image_reference=media_evidence.source_url, source_reference=_build_wiki_page_url(page_title),
         provider_metadata={
             "page_title": page_title,
             "template_parameters": sorted(params),
+            "geography_parameters": geography_parameters,
+            "map_image_references": list(map_image_references),
+            "nearby_location_names": [value.name for value in nearby_locations],
             "access_quest_names": [value.name for value in access_quests],
             "vocation_level_parameters": list(vocation_level_keys),
             "media_evidence_status": media_evidence.state,
@@ -349,7 +394,19 @@ def _location_parts(raw: dict[str, Any]) -> tuple[str, str, str, LocationKnowled
         },
         supplied_fields=supplied,
     )
-    return external_id, page_title, wikitext, replace(dto, is_partial=not dto.sufficient_detail)
+    dto = replace(dto, is_partial=not dto.sufficient_detail)
+    publication_state = "published" if dto.publication_ready else "incomplete"
+    incomplete_reason = None
+    if not dto.publication_ready:
+        incomplete_reason = "identity_only" if dto.is_partial else "insufficient_publication_evidence"
+    dto = replace(dto, provider_metadata={
+        **dto.provider_metadata,
+        "normalization_state": "partial" if dto.is_partial else "complete",
+        "publication_state": publication_state,
+        "publication_contract_version": 1,
+        **({"incomplete_reason": incomplete_reason} if incomplete_reason else {}),
+    })
+    return external_id, page_title, wikitext, dto
 
 
 class _TibiaWikiNamedEntityAdapter:
@@ -600,7 +657,7 @@ class _TibiaWikiNamedEntityAdapter:
         partial = dto.is_partial or not dto.sufficient_detail
         renormalize = document.metadata.get("normalization_mode") == "renormalize"
 
-        if partial and not renormalize:
+        if partial and not renormalize and self.entity_type != "location":
             return KnowledgeNormalizationResult(
                 action="noop",
                 warnings=(f"partial_{self.entity_type}_detail_not_normalized",),
@@ -615,9 +672,14 @@ class _TibiaWikiNamedEntityAdapter:
                 aliases=dto.aliases,
                 source_priority=20,
                 search_weight=1.0,
+                visibility=(
+                    "public" if dto.publication_ready else "internal"
+                ) if isinstance(dto, LocationKnowledgeDTO) else "public",
             ),
             warnings=(
-                (f"partial_{self.entity_type}_renormalize_existing_only",)
+                ("partial_location_identity_only",)
+                if partial and self.entity_type == "location"
+                else (f"partial_{self.entity_type}_renormalize_existing_only",)
                 if partial
                 else ()
             ),

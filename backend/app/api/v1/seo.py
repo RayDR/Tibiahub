@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.db.database import get_db
+from app.knowledge.services.location_publication import public_location_query
 from app.models.creature import Creature
 from app.models.external_data import Item, TibiaWikiLocation, TibiaWikiNpc, TibiaWikiQuest
 from app.models.hunt_zone import HuntZone
@@ -42,7 +43,11 @@ def canonical_public_paths(db: Session) -> list[str]:
         for row in db.query(HuntZone).order_by(HuntZone.id).limit(SITEMAP_ENTITY_LIMIT).all()
     )
     paths.extend(f"/npcs/{row.slug}" for row in db.query(TibiaWikiNpc).filter(TibiaWikiNpc.slug.isnot(None)).order_by(TibiaWikiNpc.id).limit(SITEMAP_ENTITY_LIMIT).all())
-    paths.extend(f"/locations/{row.slug}" for row in db.query(TibiaWikiLocation).filter(TibiaWikiLocation.slug.isnot(None)).order_by(TibiaWikiLocation.id).limit(SITEMAP_ENTITY_LIMIT).all())
+    paths.extend(
+        f"/locations/{row.slug}"
+        for row in public_location_query(db).filter(TibiaWikiLocation.slug.isnot(None))
+        .order_by(TibiaWikiLocation.id).limit(SITEMAP_ENTITY_LIMIT).all()
+    )
     return list(dict.fromkeys(paths))
 
 

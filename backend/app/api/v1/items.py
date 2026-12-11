@@ -33,6 +33,7 @@ from app.services.entity_metadata_service import EntityMetadataService
 from app.services import media_asset_service as media_svc
 from app.services.text_utils import normalize_search_text
 from app.knowledge.services import KnowledgeGraphService
+from app.knowledge.services.location_publication import public_location_query, public_relationships
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -290,10 +291,10 @@ def _hunt_zones(creature: Creature | None) -> list[dict]:
 def _canonical_item_drops(db: Session, item: ExternalItemModel) -> list[ItemDropCreature]:
     if item.knowledge_entity_id is None:
         return []
-    relationships = [
+    relationships = public_relationships(db, [
         *KnowledgeGraphService.incoming(db, item.knowledge_entity_id, relationship_type="dropped_by"),
         *KnowledgeGraphService.outgoing(db, item.knowledge_entity_id, relationship_type="dropped_by"),
-    ]
+    ])
     unique_relationships = {relationship.relationship_id: relationship for relationship in relationships}
     target_ids = {
         relationship.target_entity_id
@@ -383,7 +384,10 @@ def _item_related_entities(db: Session, item: ExternalItemModel) -> list[ItemRel
     if quest_names:
         rows.extend(("quest", row) for row in db.query(TibiaWikiQuest).filter(TibiaWikiQuest.normalized_name.in_(quest_names)).all())
     if location_names:
-        rows.extend(("location", row) for row in db.query(TibiaWikiLocation).filter(TibiaWikiLocation.normalized_name.in_(location_names)).all())
+        rows.extend(
+            ("location", row)
+            for row in public_location_query(db).filter(TibiaWikiLocation.normalized_name.in_(location_names)).all()
+        )
     by_kind_and_name = {
         (kind, normalize_search_text(row.name)): row
         for kind, row in rows

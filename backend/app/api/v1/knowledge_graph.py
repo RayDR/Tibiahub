@@ -9,6 +9,7 @@ from app.db.database import get_db
 from app.knowledge.models import KnowledgeEntity, KnowledgeRelationshipType
 from app.knowledge.schemas import KnowledgeRelationshipPage, KnowledgeRelationshipResponse
 from app.knowledge.services import KnowledgeGraphService
+from app.knowledge.services.location_publication import is_public_place_entity, public_relationships
 
 
 router = APIRouter(prefix="/knowledge", tags=["Knowledge Graph"])
@@ -42,7 +43,10 @@ def _page(db: Session, values, skip: int, limit: int) -> KnowledgeRelationshipPa
     visible_codes = {row[0] for row in db.query(KnowledgeRelationshipType.code).filter_by(
         active=True, user_visible=True,
     ).all()}
-    visible = [value for value in values if value.resolution_state != "ambiguous" and value.relationship_type in visible_codes]
+    visible = [
+        value for value in public_relationships(db, values)
+        if value.resolution_state != "ambiguous" and value.relationship_type in visible_codes
+    ]
     return KnowledgeRelationshipPage(
         items=[_response(value) for value in visible[skip:skip + limit]],
         total=len(visible), skip=skip, limit=limit,
@@ -50,7 +54,10 @@ def _page(db: Session, values, skip: int, limit: int) -> KnowledgeRelationshipPa
 
 
 def _entity(db: Session, entity_id: UUID) -> None:
-    if db.get(KnowledgeEntity, entity_id) is None:
+    entity = db.get(KnowledgeEntity, entity_id)
+    if entity is None or entity.status != "active" or entity.visibility != "public":
+        raise HTTPException(status_code=404, detail={"code": "knowledge_entity_not_found"})
+    if entity.entity_type in {"location", "area", "town"} and not is_public_place_entity(db, entity_id):
         raise HTTPException(status_code=404, detail={"code": "knowledge_entity_not_found"})
 
 

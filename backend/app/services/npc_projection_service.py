@@ -17,6 +17,7 @@ from app.knowledge.indexing import normalize_name
 from app.knowledge.models import (
     KnowledgeEntity, KnowledgeEntityAlias, KnowledgeRelationship, KnowledgeSearchMetadata,
 )
+from app.knowledge.services.location_publication import public_location_query
 from app.models.external_data import Item, TibiaWikiLocation, TibiaWikiNpc, TibiaWikiQuest
 from app.models.media_asset import MediaAsset
 from app.services.media_asset_service import (
@@ -239,9 +240,11 @@ def _bridges(db: Session, entity_ids: set[UUID]) -> dict[UUID, tuple[str, int, s
     result: dict[UUID, tuple[str, int, str | None]] = {}
     if not entity_ids:
         return result
-    for model, entity_type in ((Item, "item"), (TibiaWikiQuest, "quest"), (TibiaWikiLocation, "location")):
+    for model, entity_type in ((Item, "item"), (TibiaWikiQuest, "quest")):
         for row in db.query(model).filter(model.knowledge_entity_id.in_(entity_ids)).all():
             result[row.knowledge_entity_id] = (entity_type, row.id, row.slug)
+    for row in public_location_query(db).filter(TibiaWikiLocation.knowledge_entity_id.in_(entity_ids)).all():
+        result[row.knowledge_entity_id] = ("location", row.id, row.slug)
     return result
 
 

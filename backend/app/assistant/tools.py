@@ -31,6 +31,7 @@ from app.assistant.schemas import (
 )
 from app.knowledge.models import KnowledgeRelationship, SpatialRoute
 from app.knowledge.services import KnowledgeGraphService
+from app.knowledge.services.location_publication import public_location_query, public_relationships
 from app.models import Creature, HuntZone, Loot, SpawnLocation
 from app.models.external_data import Item, TibiaWikiLocation, TibiaWikiNpc, TibiaWikiQuest
 from app.services.text_utils import normalize_search_text
@@ -111,7 +112,9 @@ def _spawn_quantity(value: str | None) -> dict[str, Any] | None:
 
 
 def _relationship_values(db: Session, entity_id: UUID, limit: int = MAX_TOOL_ITEMS) -> list[dict[str, Any]]:
-    values = [*KnowledgeGraphService.outgoing(db, entity_id), *KnowledgeGraphService.incoming(db, entity_id)]
+    values = public_relationships(
+        db, [*KnowledgeGraphService.outgoing(db, entity_id), *KnowledgeGraphService.incoming(db, entity_id)],
+    )
     return [{
         "relationship_type": value.relationship_type,
         "target_name": value.target_name,
@@ -324,10 +327,10 @@ class TibiaHubAssistantTools:
                 })
                 entities.extend(self._related_references(buy_from, ["npc"], limit=limit))
                 if item.knowledge_entity_id:
-                    relationships = [
+                    relationships = public_relationships(self.db, [
                         *KnowledgeGraphService.incoming(self.db, item.knowledge_entity_id, relationship_type="dropped_by"),
                         *KnowledgeGraphService.outgoing(self.db, item.knowledge_entity_id, relationship_type="dropped_by"),
-                    ][:limit]
+                    ])[:limit]
                     for relation in relationships:
                         creature = self.db.query(Creature).filter(Creature.knowledge_entity_id == relation.target_entity_id).first() if relation.target_entity_id else None
                         creature_ref = creature_reference(creature) if creature else None
@@ -370,7 +373,9 @@ class TibiaHubAssistantTools:
         known = ConversationContextService.knows_access(self.context, query)
         if reference is None:
             return ToolExecution("location_access_context", evidence_key, {"query": query, "found": False, "already_known_access": known}, data_gaps=[f"No local location matched {query}."])
-        location = self.db.get(TibiaWikiLocation, int(reference.id))
+        location = public_location_query(self.db).filter(
+            TibiaWikiLocation.id == int(reference.id),
+        ).first()
         if location is None:
             return ToolExecution("location_access_context", evidence_key, {"query": query, "found": False, "already_known_access": known}, data_gaps=[f"Location record for {query} is unavailable."])
         known = known or ConversationContextService.knows_access(self.context, location.name)

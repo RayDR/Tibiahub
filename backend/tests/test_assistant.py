@@ -153,7 +153,7 @@ def test_marapur_access_context_exposes_normalized_quest_evidence(db):
         source_name="fixture",
         knowledge_entity_id=location_entity.uuid,
         npcs=[], creatures=[], quests=[], sublocations=[],
-        provider_metadata={"reference_only": True}, supplied_fields=[], protected_fields=[],
+        provider_metadata={"publication_state": "published"}, supplied_fields=[], protected_fields=[],
     )
     quest = TibiaWikiQuest(
         id=602,
@@ -195,7 +195,8 @@ def test_issavi_travel_context_uses_local_npc_destination_fixture(db):
         id=701,
         name="Issavi", normalized_name="issavi", slug="issavi", external_id="701",
         source_name="fixture", knowledge_entity_id=location_entity.uuid,
-        npcs=[], creatures=[], quests=[], sublocations=[], provider_metadata={}, supplied_fields=[], protected_fields=[],
+        npcs=[], creatures=[], quests=[], sublocations=[],
+        provider_metadata={"publication_state": "published"}, supplied_fields=[], protected_fields=[],
     )
     npc = TibiaWikiNpc(
         id=702,
@@ -290,7 +291,8 @@ def test_known_access_suppresses_unlock_guidance(db):
     location = TibiaWikiLocation(
         id=301, name="Yalahar", normalized_name="yalahar", slug="yalahar", external_id="301",
         source_name="test", knowledge_entity_id=entity.uuid, access_notes="Complete a long access quest.",
-        npcs=[], creatures=[], quests=[], sublocations=[], provider_metadata=[], supplied_fields=[], protected_fields=[],
+        npcs=[], creatures=[], quests=[], sublocations=[],
+        provider_metadata={"publication_state": "published"}, supplied_fields=[], protected_fields=[],
     )
     db.add(location); db.flush()
     context = AssistantConversationContext(known_access_unlocks=["Yalahar"])

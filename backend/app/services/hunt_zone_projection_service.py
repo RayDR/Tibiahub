@@ -15,6 +15,7 @@ from app.knowledge.models import (
     KnowledgeExternalMapping,
     KnowledgeRelationship,
 )
+from app.knowledge.services.location_publication import public_location_query
 from app.models import Creature, HuntZone, SpawnLocation
 from app.models.external_data import TibiaWikiLocation, TibiaWikiQuest
 from app.models.media_asset import MediaAsset
@@ -259,7 +260,7 @@ class HuntZoneProjectionService:
         locations_by_name: dict[str, TibiaWikiLocation] = {}
         if normalized_zone_names:
             grouped_locations: dict[str, list[TibiaWikiLocation]] = defaultdict(list)
-            for location in db.query(TibiaWikiLocation).filter(
+            for location in public_location_query(db).filter(
                 TibiaWikiLocation.normalized_name.in_(normalized_zone_names),
             ).all():
                 grouped_locations[location.normalized_name].append(location)

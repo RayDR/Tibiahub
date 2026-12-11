@@ -24,6 +24,7 @@ from app.knowledge.services.entities import (
 from app.knowledge.services.failures import InvalidNormalizationContractError
 from app.knowledge.services.graph import KnowledgeGraphService, RelationshipInput
 from app.knowledge.services.item_relationships import exact_entity_candidates
+from app.knowledge.services.location_publication import location_row_publication_ready
 from app.models.external_data import TibiaWikiLocation, TibiaWikiNpc
 from app.services.entity_metadata_service import EntityMetadataService
 from app.services.text_utils import normalize_search_text
@@ -73,8 +74,17 @@ def _resolve_entity(db: Session, result: KnowledgeNormalizationResult, dto, enti
     mapping = _provider_mapping(db, result.provider_code, entity_type, result.external_id)
     if mapping:
         return mapping.entity, False
-    matches = exact_entity_candidates(db, entity_type, dto.canonical_name)
-    available = [row for row in matches if _entity_mapping(db, result.provider_code, entity_type, row.uuid) is None]
+    matches = (
+        exact_place_candidates(db, dto.canonical_name)
+        if entity_type in PLACE_ENTITY_TYPES
+        else exact_entity_candidates(db, entity_type, dto.canonical_name)
+    )
+    if entity_type in PLACE_ENTITY_TYPES and len(matches) > 1:
+        raise NamedEntityIdentityConflictError()
+    available = [
+        row for row in matches
+        if _entity_mapping(db, result.provider_code, entity_type, row.uuid) is None
+    ]
     if len(available) > 1:
         raise NamedEntityIdentityConflictError()
     if len(available) == 1:
@@ -332,6 +342,12 @@ def _bridge_location(db: Session, entity: KnowledgeEntity, dto: LocationKnowledg
         )
         db.add(row)
         db.flush()
+    previous_metadata = dict(row.provider_metadata or {})
+    provider_metadata = dict(dto.provider_metadata)
+    if previous_metadata.get("reference_only"):
+        provider_metadata["reference_origin"] = previous_metadata
+    elif previous_metadata.get("reference_origin"):
+        provider_metadata["reference_origin"] = previous_metadata["reference_origin"]
     changed = _clear_legacy_location_inferences(
         row,
         dto,
@@ -350,9 +366,25 @@ def _bridge_location(db: Session, entity: KnowledgeEntity, dto: LocationKnowledg
         ("quests", [asdict(value) for value in dto.quests], "quests"),
         ("sublocations", [asdict(value) for value in dto.sublocations], "sublocations"),
         ("access_notes", dto.access_notes, "access_notes"),
-        ("provider_metadata", dict(dto.provider_metadata), None),
+        ("provider_metadata", provider_metadata, None),
         ("supplied_fields", sorted(dto.supplied_fields), None),
     ), created=created) or changed
+    publication_ready = location_row_publication_ready(row)
+    final_metadata = dict(row.provider_metadata or {})
+    final_metadata.update({
+        "publication_state": "published" if publication_ready else "incomplete",
+        "publication_contract_version": 1,
+        "normalization_state": "partial" if dto.is_partial else "complete",
+    })
+    if publication_ready:
+        final_metadata.pop("incomplete_reason", None)
+    else:
+        final_metadata["incomplete_reason"] = (
+            "identity_only" if dto.is_partial else "insufficient_publication_evidence"
+        )
+    if final_metadata != row.provider_metadata:
+        row.provider_metadata = final_metadata
+        changed = True
     if not created and changed:
         row.data_version = max(1, row.data_version or 1) + 1
     row.last_synced_at = datetime.now(UTC)
@@ -443,30 +475,44 @@ def _sync_npc_location_relationships(
                 context="npc.structured_transport_destination",
                 source_context={"price": destination.price, "currency": destination.currency},
             ))
-    elif entity.entity_type == "location":
-        relationship_types.add("contained_in")
-        parent = dto.parent_location or dto.region
-        if parent:
-            current_ids.add(_upsert_named_relationship(
-                db, source_entity=entity, relationship_type="contained_in",
-                target_name=parent, candidate_types=("area",), unresolved_type="area",
-                provider_id=provider_id, source_document_ref=source_document_ref,
-                source_scope="parent", context="location.parent_location_or_region",
-            ))
-    elif entity.entity_type == "area":
-        relationship_types.add("contained_in")
-        parent = dto.parent_location or dto.region
-        if parent:
-            current_ids.add(_upsert_named_relationship(
-                db, source_entity=entity, relationship_type="contained_in",
-                target_name=parent, candidate_types=("town",), unresolved_type="town",
-                provider_id=provider_id, source_document_ref=source_document_ref,
-                source_scope="parent", context="area.parent_location_or_region",
-            ))
-    if relationship_types:
+    elif entity.entity_type in PLACE_ENTITY_TYPES:
+        if {"parent_location", "region"} & dto.supplied_fields and entity.entity_type in {"location", "area"}:
+            parent_ids: set[UUID] = set()
+            parent = dto.parent_location or dto.region
+            if parent:
+                parent_type = "area" if entity.entity_type == "location" else "town"
+                parent_ids.add(_upsert_named_relationship(
+                    db, source_entity=entity, relationship_type="contained_in",
+                    target_name=parent, candidate_types=(parent_type,), unresolved_type=parent_type,
+                    provider_id=provider_id, source_document_ref=source_document_ref,
+                    source_scope="parent",
+                    context=f"{entity.entity_type}.parent_location_or_region",
+                ))
+            KnowledgeGraphService.reconcile_provider(
+                db, source_entity_id=entity.uuid, source_scope="parent",
+                provider_id=provider_id, relationship_types={"contained_in"},
+                current_ids=parent_ids,
+            )
+        if "nearby_locations" in dto.supplied_fields:
+            nearby_ids = {
+                _upsert_named_relationship(
+                    db, source_entity=entity, relationship_type="nearby",
+                    target_name=nearby.name, candidate_types=PLACE_ENTITY_TYPES,
+                    unresolved_type="location", provider_id=provider_id,
+                    source_document_ref=source_document_ref, source_scope="nearby",
+                    context="location.nearby",
+                )
+                for nearby in dto.nearby_locations
+            }
+            KnowledgeGraphService.reconcile_provider(
+                db, source_entity_id=entity.uuid, source_scope="nearby",
+                provider_id=provider_id, relationship_types={"nearby"},
+                current_ids=nearby_ids,
+            )
+    if isinstance(dto, NpcKnowledgeDTO) and relationship_types:
         KnowledgeGraphService.reconcile_provider(
             db, source_entity_id=entity.uuid,
-            source_scope="parent" if not isinstance(dto, NpcKnowledgeDTO) else "location",
+            source_scope="location",
             provider_id=provider_id,
             relationship_types=relationship_types - {"travels_to"}, current_ids=current_ids,
         )
@@ -568,25 +614,17 @@ class NpcLocationKnowledgeNormalizationService:
         if dto.is_partial:
             # Partial renormalization is repair-only. It must never create
             # canonical knowledge from an insufficient stored document.
-            mapping = _provider_mapping(
-                db,
-                result.provider_code or "",
-                entity_type,
-                result.external_id or "",
-            )
-            if mapping is None:
+            mapping = _provider_mapping(db, result.provider_code or "", entity_type, result.external_id or "")
+            if mapping is None and entity_type in PLACE_ENTITY_TYPES:
+                entity, created = _resolve_entity(db, result, dto, entity_type)
+            elif mapping is None:
                 raise InvalidNormalizationContractError()
+            else:
+                entity, created = mapping.entity, False
 
-            entity = mapping.entity
-            bridge = (
-                db.query(bridge_model)
-                .filter_by(knowledge_entity_id=entity.uuid)
-                .first()
-            )
-            if bridge is None:
+            bridge = db.query(bridge_model).filter_by(knowledge_entity_id=entity.uuid).first()
+            if bridge is None and entity_type not in PLACE_ENTITY_TYPES:
                 raise InvalidNormalizationContractError()
-
-            created = False
             _ensure_mapping(db, result, entity, dto, entity_type)
 
             entity_changed = False
@@ -599,10 +637,21 @@ class NpcLocationKnowledgeNormalizationService:
                 else _bridge_location(db, entity, dto)
             )
 
-            # Missing fields in a partial document are not evidence that
-            # existing graph relationships should be removed.
+            if entity_type in PLACE_ENTITY_TYPES:
+                bridge = db.query(TibiaWikiLocation).filter_by(knowledge_entity_id=entity.uuid).one()
+                if not location_row_publication_ready(bridge):
+                    if entity.visibility != "internal":
+                        entity.visibility = "internal"
+                        entity_changed = True
+                    if entity.search_weight != 0:
+                        entity.search_weight = 0
+                        entity_changed = True
+                references_resolved = _resolve_exact_references(db, entity)
+            else:
+                references_resolved = 0
+
+            # Partial source documents update only explicitly supplied fields.
             relationships_synced = 0
-            references_resolved = 0
         else:
             entity, created = _resolve_entity(
                 db,
@@ -623,6 +672,14 @@ class NpcLocationKnowledgeNormalizationService:
                 if entity_type == "npc"
                 else _bridge_location(db, entity, dto)
             )
+            if entity_type in PLACE_ENTITY_TYPES:
+                bridge = db.query(TibiaWikiLocation).filter_by(knowledge_entity_id=entity.uuid).one()
+                if not location_row_publication_ready(bridge) and (
+                    entity.visibility != "internal" or entity.search_weight != 0
+                ):
+                    entity.visibility = "internal"
+                    entity.search_weight = 0
+                    entity_changed = True
 
             relationships_synced = _sync_npc_location_relationships(
                 db,

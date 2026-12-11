@@ -288,7 +288,11 @@ def test_quest_and_destination_refs_use_exact_canonical_links(client, db):
     place = entity(db, "town", "Port Hope")
     db.add_all([
         TibiaWikiQuest(name="Explorer Society Quest", normalized_name="explorer society quest", slug="explorer-society-quest", external_id="quest:1", source_name="tibiawiki", is_group=False, knowledge_entity_id=quest.uuid),
-        TibiaWikiLocation(name="Port Hope", normalized_name="port hope", slug="port-hope", external_id="location:1", source_name="tibiawiki", knowledge_entity_id=place.uuid),
+        TibiaWikiLocation(
+            name="Port Hope", normalized_name="port hope", slug="port-hope",
+            external_id="location:1", source_name="tibiawiki",
+            knowledge_entity_id=place.uuid, provider_metadata={"publication_state": "published"},
+        ),
     ])
     row = npc(db, "Explorer", supplied_fields=["destinations", "related_quests"], destinations=[{"name": "Port Hope"}], related_quests=[{"name": "Explorer Society Quest"}])
     db.commit()

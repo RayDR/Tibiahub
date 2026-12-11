@@ -229,6 +229,7 @@ def test_local_apis_are_bounded_network_free_and_steps_are_ordered(client, db, s
     db.add(TibiaWikiLocation(
         name="Carlin Depot", normalized_name="carlin depot", slug="carlin-depot",
         external_id="500", source_name="tibiawiki", knowledge_entity_id=location.uuid,
+        provider_metadata={"publication_state": "published"},
     ))
     point = persist_map_point(db, MapPointDTO(
         "carlin-depot", "Carlin Depot Marker", 32324, 31782, 7,

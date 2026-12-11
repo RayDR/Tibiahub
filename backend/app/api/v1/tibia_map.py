@@ -17,6 +17,10 @@ from app.knowledge.models import (
     KnowledgeEntity, KnowledgeRelationship, SpatialEntityLocationLink, SpatialMapPoint,
     SpatialMapRegion, SpatialRoute,
 )
+from app.knowledge.services.location_publication import (
+    location_publication_states,
+    public_location_query,
+)
 from app.models.creature import Creature
 from app.models.external_data import Item, TibiaWikiLocation, TibiaWikiNpc, TibiaWikiQuest
 from app.models.hunt_zone import HuntZone
@@ -331,6 +335,28 @@ def _spatial_evidence_by_entity(db: Session, entity_ids: set) -> dict:
             KnowledgeRelationship.confidence.in_({"verified", "high"}),
             KnowledgeRelationship.is_current.is_(True),
         ).limit(500).all()
+        target_entities = {
+            row.uuid: row
+            for row in db.query(KnowledgeEntity).filter(
+                KnowledgeEntity.uuid.in_({relationship.target_entity_id for relationship in relationships}),
+            ).all()
+        } if relationships else {}
+        place_target_ids = {
+            entity_id for entity_id, target in target_entities.items()
+            if target.entity_type in {"location", "area", "town"}
+        }
+        place_states = location_publication_states(db, place_target_ids)
+        relationships = [
+            relationship for relationship in relationships
+            if (target := target_entities.get(relationship.target_entity_id)) is not None
+            and target.status == "active"
+            and target.visibility == "public"
+            and (
+                target.entity_type not in {"location", "area", "town"}
+                or target.uuid not in place_states
+                or place_states[target.uuid] == "published"
+            )
+        ]
         target_ids = {row.target_entity_id for row in relationships}
         target_geometry = _direct_spatial_evidence(db, target_ids)
         names = {
@@ -412,7 +438,7 @@ def _item_drop_creatures(db: Session, item_entity_ids: set) -> dict:
 
 def _rows_for_layer(db: Session, layer: str):
     if layer == "location":
-        return db.query(TibiaWikiLocation).filter(TibiaWikiLocation.knowledge_entity_id.isnot(None)).order_by(TibiaWikiLocation.name).all()
+        return public_location_query(db).order_by(TibiaWikiLocation.name).all()
     if layer == "npc":
         return db.query(TibiaWikiNpc).filter(TibiaWikiNpc.knowledge_entity_id.isnot(None)).order_by(TibiaWikiNpc.name).all()
     if layer == "quest":
@@ -704,8 +730,7 @@ def map_search(q: str = Query(..., min_length=2, max_length=100), layers: str = 
         TibiaWikiNpc.knowledge_entity_id.isnot(None),
         or_(TibiaWikiNpc.name.ilike(needle), TibiaWikiNpc.location_name.ilike(needle), TibiaWikiNpc.occupation.ilike(needle)),
     ).order_by(TibiaWikiNpc.name).limit(per_type).all() if "npc" in requested else []
-    locations = db.query(TibiaWikiLocation).filter(
-        TibiaWikiLocation.knowledge_entity_id.isnot(None),
+    locations = public_location_query(db).filter(
         or_(TibiaWikiLocation.name.ilike(needle), TibiaWikiLocation.region.ilike(needle)),
     ).order_by(TibiaWikiLocation.name).limit(per_type).all() if "location" in requested else []
 

@@ -94,7 +94,7 @@ def _location(db, name: str, external_id: str = "900") -> TibiaWikiLocation:
         source_url=f"https://tibia.fandom.com/wiki/{entity.slug}",
         image_url=f"https://provider.invalid/{entity.slug}.png",
         knowledge_entity_id=entity.uuid,
-        provider_metadata={},
+        provider_metadata={"publication_state": "published"},
         supplied_fields=[],
     )
     db.add(row)

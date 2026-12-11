@@ -33,6 +33,12 @@ def _pair(code: str, inverse: str, sources: tuple[str, ...], targets: tuple[str,
     )
 
 
+def _symmetric(code: str, entity_types: tuple[str, ...]):
+    return (RelationshipTypeDefinition(
+        code, code, entity_types, entity_types, directional=False, symmetric=True,
+    ),)
+
+
 INITIAL_RELATIONSHIP_TYPES = tuple(definition for pair in (
     _pair("drops", "dropped_by", ("creature",), ("item",)),
     _pair("sells_item", "sold_by_npc", ("npc",), ("item",)),
@@ -54,6 +60,7 @@ INITIAL_RELATIONSHIP_TYPES = tuple(definition for pair in (
     _pair("located_at", "hosts_npc", ("creature", "item", "quest", "npc", "boss", "hunt_zone", "access"), ("area", "town", "location")),
     _pair("travels_to", "served_by_npc", ("npc",), ("area", "town", "location")),
     _pair("contained_in", "contains", ("area", "location"), ("area", "town")),
+    _symmetric("nearby", ("area", "town", "location")),
     _pair("leads_to", "destination_of_access", ("access",), ("area", "town", "location")),
     _pair("represented_by", "represents_location", ("area", "town", "location", "hunt_zone", "access"), ("map_point", "map_region")),
     _pair("starts_at", "start_of_route", ("route",), ("area", "town", "location")),

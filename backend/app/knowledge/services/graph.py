@@ -59,6 +59,8 @@ class ConsolidatedRelationship:
     target_name: str
     target_type: str
     target_slug: str | None
+    target_status: str | None
+    target_visibility: str | None
     resolution_state: str
     confidence: str
     contributing_providers: tuple[str, ...]
@@ -304,6 +306,8 @@ class KnowledgeGraphService:
                 target_name=target_name,
                 target_type=row.target_entity.entity_type if row.target_entity else row.target_entity_type_id or "unknown",
                 target_slug=row.target_entity.slug if row.target_entity else None,
+                target_status=row.target_entity.status if row.target_entity else None,
+                target_visibility=row.target_entity.visibility if row.target_entity else None,
                 resolution_state=row.resolution_state,
                 confidence=row.confidence,
                 contributing_providers=tuple(sorted({entry.source_provider_id for entry, _ in entries if entry.source_provider_id})),
@@ -370,6 +374,7 @@ class KnowledgeGraphService:
                 relationship_type=inverse, display_translation_key=f"knowledgeGraph.relationships.{inverse}",
                 target_entity_id=source.uuid, target_name=source.canonical_name,
                 target_type=source.entity_type, target_slug=source.slug,
+                target_status=source.status, target_visibility=source.visibility,
                 resolution_state=row.resolution_state, confidence=row.confidence,
                 contributing_providers=tuple(sorted({entry.source_provider_id for entry, _ in entries if entry.source_provider_id})),
                 manual_verified=any(entry.manual_override and entry.confidence == "verified" for entry, _ in entries),

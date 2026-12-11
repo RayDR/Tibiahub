@@ -120,8 +120,18 @@ def test_independent_layers_preserve_multi_target_roles_and_floor_filter(client,
     creature_entity = _entity(db, "creature", "Many Places Beast")
     boss_entity = _entity(db, "creature", "Trusted Boss")
     db.add_all([
-        TibiaWikiLocation(name="First Place", normalized_name="first place", slug="first-place", external_id="loc:1", source_name="tibiawiki", knowledge_entity_id=first_location.uuid),
-        TibiaWikiLocation(name="Second Place", normalized_name="second place", slug="second-place", external_id="loc:2", source_name="tibiawiki", knowledge_entity_id=second_location.uuid),
+        TibiaWikiLocation(
+            name="First Place", normalized_name="first place", slug="first-place",
+            external_id="loc:1", source_name="tibiawiki",
+            knowledge_entity_id=first_location.uuid,
+            provider_metadata={"publication_state": "published"},
+        ),
+        TibiaWikiLocation(
+            name="Second Place", normalized_name="second place", slug="second-place",
+            external_id="loc:2", source_name="tibiawiki",
+            knowledge_entity_id=second_location.uuid,
+            provider_metadata={"publication_state": "published"},
+        ),
         TibiaWikiNpc(name="Trusted Guide", normalized_name="trusted guide", slug="trusted-guide", external_id="npc:1", source_name="tibiawiki", location_name="First Place", knowledge_entity_id=npc_entity.uuid),
         TibiaWikiNpc(name="Text Only Guide", normalized_name="text only guide", slug="text-only-guide", external_id="npc:2", source_name="tibiawiki", location_name="Somewhere nearby", knowledge_entity_id=text_npc_entity.uuid),
         TibiaWikiQuest(name="Many Places Quest", normalized_name="many places quest", slug="many-places-quest", external_id="quest:1", source_name="tibiawiki", is_group=False, knowledge_entity_id=quest_entity.uuid),
@@ -163,7 +173,12 @@ def test_bootstrap_uses_small_authoritative_location_set(client, db):
     edron = _entity(db, "location", "Edron")
     unmapped = _entity(db, "location", "Text Only Place")
     db.add_all([
-        TibiaWikiLocation(name="Edron", normalized_name="edron", slug="edron", external_id="loc:edron", source_name="tibiawiki", knowledge_entity_id=edron.uuid),
+        TibiaWikiLocation(
+            name="Edron", normalized_name="edron", slug="edron",
+            external_id="loc:edron", source_name="tibiawiki",
+            knowledge_entity_id=edron.uuid,
+            provider_metadata={"publication_state": "published"},
+        ),
         TibiaWikiLocation(name="Text Only Place", normalized_name="text only place", slug="text-only-place", external_id="loc:text", source_name="tibiawiki", knowledge_entity_id=unmapped.uuid),
     ])
     _marker(db, floor, edron, "Edron", 32830, 31797, 1)

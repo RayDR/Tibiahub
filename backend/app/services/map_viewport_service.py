@@ -18,6 +18,7 @@ from app.knowledge.models import (
     SpatialMapPoint,
     SpatialMapRegion,
 )
+from app.knowledge.services.location_publication import public_location_query
 from app.models.creature import Creature
 from app.models.external_data import TibiaWikiLocation, TibiaWikiNpc, TibiaWikiQuest
 from app.models.hunt_zone import HuntZone
@@ -304,7 +305,10 @@ def _media_urls(db: Session, rows: list[Any]) -> dict[tuple[type, int], str]:
 def _domain_rows(db: Session, entity_ids: set[UUID], layers: tuple[str, ...]) -> list[tuple[str, Any]]:
     rows: list[tuple[str, Any]] = []
     if "location" in layers:
-        rows.extend(("location", row) for row in db.query(TibiaWikiLocation).filter(TibiaWikiLocation.knowledge_entity_id.in_(entity_ids)).all())
+        rows.extend(
+            ("location", row)
+            for row in public_location_query(db).filter(TibiaWikiLocation.knowledge_entity_id.in_(entity_ids)).all()
+        )
     if "npc" in layers:
         rows.extend(("npc", row) for row in db.query(TibiaWikiNpc).filter(TibiaWikiNpc.knowledge_entity_id.in_(entity_ids)).all())
     if "quest" in layers:

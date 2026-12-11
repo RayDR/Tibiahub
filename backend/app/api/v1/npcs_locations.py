@@ -15,6 +15,7 @@ from app.core.config import settings
 from app.db.database import get_db
 from app.knowledge.services import KnowledgeGraphService
 from app.knowledge.models import KnowledgeEntityAlias
+from app.knowledge.services.location_publication import public_location_query, public_relationships
 from app.models.external_data import TibiaWikiLocation, TibiaWikiNpc
 from app.models.media_asset import MediaAsset
 from app.services.entity_metadata_service import EntityMetadataService
@@ -189,7 +190,10 @@ def _summary(row, *, local_image_url: str | None = None) -> NamedReferenceSummar
 
 
 def _relationships(db: Session, entity_id: UUID) -> list[NamedRelationship]:
-    values = [*KnowledgeGraphService.outgoing(db, entity_id), *KnowledgeGraphService.incoming(db, entity_id)]
+    values = public_relationships(
+        db,
+        [*KnowledgeGraphService.outgoing(db, entity_id), *KnowledgeGraphService.incoming(db, entity_id)],
+    )
     return [NamedRelationship(
         canonical_id=value.relationship_id, relationship_type=value.relationship_type,
         target_canonical_id=value.target_entity_id, target_name=value.target_name,
@@ -453,7 +457,7 @@ def search_locations(
     skip: int = Query(0, ge=0), limit: int = Query(50, ge=1, le=100),
     db: Session = Depends(get_db),
 ):
-    query = db.query(TibiaWikiLocation)
+    query = public_location_query(db)
     if search:
         query = query.filter(TibiaWikiLocation.normalized_name.contains(normalize_search_text(search)))
     if kind:
@@ -478,7 +482,7 @@ def search_locations(
 @router.get("/locations/{identifier}/image")
 def get_location_image(identifier: str, request: Request, db: Session = Depends(get_db)):
     """Serve exact canonical Location media from the local cache only."""
-    row = _find(db.query(TibiaWikiLocation), TibiaWikiLocation, identifier)
+    row = _find(public_location_query(db), TibiaWikiLocation, identifier)
     if row is None:
         raise HTTPException(status_code=404, detail="Location not found")
     descriptor = _media_descriptors(db, [row])[row.id]
@@ -510,7 +514,7 @@ def get_location_image(identifier: str, request: Request, db: Session = Depends(
 
 @router.get("/locations/{identifier}", response_model=LocationDetail)
 def get_location(identifier: str, db: Session = Depends(get_db)):
-    row = _find(db.query(TibiaWikiLocation), TibiaWikiLocation, identifier)
+    row = _find(public_location_query(db), TibiaWikiLocation, identifier)
     if row is None:
         raise HTTPException(status_code=404, detail="Location not found")
     descriptor = _media_descriptors(db, [row])[row.id]

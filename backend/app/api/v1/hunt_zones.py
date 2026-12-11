@@ -13,6 +13,7 @@ from app.models.external_data import TibiaWikiLocation, TibiaWikiQuest
 from app.models.user import User
 from app.models.workspace_audit import WorkspaceAudit
 from app.knowledge.models import KnowledgeEntity, KnowledgeEntityAlias
+from app.knowledge.services.location_publication import public_location_query
 from app.schemas import (
     HuntZone,
     HuntZoneAccess,
@@ -45,7 +46,7 @@ def _unique_location_knowledge(db: Session, zones: list[HuntZoneModel]) -> dict[
     normalized_names.discard("")
     if not normalized_names:
         return {}
-    rows = db.query(TibiaWikiLocation).filter(TibiaWikiLocation.normalized_name.in_(normalized_names)).all()
+    rows = public_location_query(db).filter(TibiaWikiLocation.normalized_name.in_(normalized_names)).all()
     grouped: dict[str, list[TibiaWikiLocation]] = defaultdict(list)
     for row in rows:
         grouped[row.normalized_name].append(row)

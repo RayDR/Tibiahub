@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, joinedload
 from app.assistant.schemas import AssistantEntityReference
 from app.assistant.routing import DirectMatchMode
 from app.knowledge.models import KnowledgeEntity, KnowledgeEntityAlias
+from app.knowledge.services.location_publication import is_public_place_entity, public_location_query
 from app.models import Creature, HuntZone, Loot
 from app.models.external_data import Item, TibiaWikiLocation, TibiaWikiNpc, TibiaWikiQuest
 from app.services.text_utils import normalize_search_text, slugify
@@ -141,6 +142,10 @@ def generic_reference(row: KnowledgeEntity) -> AssistantEntityReference | None:
 
 def domain_reference(db: Session, row: KnowledgeEntity) -> AssistantEntityReference | None:
     """Prefer the concrete local bridge so tool handlers receive usable IDs."""
+    if row.status != "active" or row.visibility != "public":
+        return None
+    if row.entity_type in {"location", "area", "town"} and not is_public_place_entity(db, row.uuid):
+        return None
     if row.entity_type == "creature":
         value = db.query(Creature).filter(Creature.knowledge_entity_id == row.uuid).first()
         return creature_reference(value) if value else generic_reference(row)
@@ -154,7 +159,9 @@ def domain_reference(db: Session, row: KnowledgeEntity) -> AssistantEntityRefere
         value = db.query(TibiaWikiNpc).filter(TibiaWikiNpc.knowledge_entity_id == row.uuid).first()
         return npc_reference(value) if value else generic_reference(row)
     if row.entity_type in {"location", "area", "town"}:
-        value = db.query(TibiaWikiLocation).filter(TibiaWikiLocation.knowledge_entity_id == row.uuid).first()
+        value = public_location_query(db).filter(
+            TibiaWikiLocation.knowledge_entity_id == row.uuid,
+        ).first()
         return location_reference(value) if value else generic_reference(row)
     return generic_reference(row)
 
@@ -281,7 +288,7 @@ class AssistantEntityResolver:
                 add(npc_reference(row))
 
         if allowed & {"location", "area", "town"}:
-            for row in self.db.query(TibiaWikiLocation).options(
+            for row in public_location_query(self.db).options(
                 joinedload(TibiaWikiLocation.knowledge_entity),
             ).filter(
                 canonical_match(TibiaWikiLocation.normalized_name, TibiaWikiLocation.name),
@@ -327,7 +334,9 @@ class AssistantEntityResolver:
                 continue
             bridge_query = self.db.query(model).filter(model.knowledge_entity_id.in_(entity_ids))
             if model is TibiaWikiLocation:
-                bridge_query = bridge_query.options(joinedload(TibiaWikiLocation.knowledge_entity))
+                bridge_query = public_location_query(self.db).filter(
+                    model.knowledge_entity_id.in_(entity_ids),
+                ).options(joinedload(TibiaWikiLocation.knowledge_entity))
             for row in bridge_query.limit(per_source_limit).all():
                 reference = {
                     "creature": creature_reference,
@@ -340,7 +349,10 @@ class AssistantEntityResolver:
                 }[entity_type](row)
                 alias_bridges[(entity_type, row.knowledge_entity_id)] = reference
         for alias in alias_rows:
-            reference = alias_bridges.get((alias.entity_type, alias.entity_uuid)) or generic_reference(alias.entity)
+            reference = alias_bridges.get((alias.entity_type, alias.entity_uuid))
+            if reference is None and alias.entity_type in {"location", "area", "town"}:
+                continue
+            reference = reference or generic_reference(alias.entity)
             if reference:
                 add(reference, (alias.alias,))
 
@@ -399,7 +411,9 @@ class AssistantEntityResolver:
 
         location_types = allowed & {"location", "area", "town"}
         if location_types:
-            rows = self.db.query(TibiaWikiLocation).filter(or_(TibiaWikiLocation.normalized_name.contains(normalized), TibiaWikiLocation.name.ilike(f"%{query}%"))).limit(40).all()
+            rows = public_location_query(self.db).filter(
+                or_(TibiaWikiLocation.normalized_name.contains(normalized), TibiaWikiLocation.name.ilike(f"%{query}%")),
+            ).limit(40).all()
             for row in rows:
                 reference = location_reference(row)
                 if reference.entity_type in location_types or "location" in location_types:

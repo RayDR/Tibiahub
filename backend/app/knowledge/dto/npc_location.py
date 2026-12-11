@@ -8,6 +8,36 @@ from typing import Any
 
 TOWN_LOCATION_KINDS = frozenset({"city", "settlement", "town", "village"})
 AREA_LOCATION_KINDS = frozenset({"area", "continent", "island", "region"})
+LOCATION_DESCRIPTION_MIN_CHARS = 40
+
+
+def location_publication_ready(
+    *,
+    description: str | None,
+    location_kind: str | None,
+    region: str | None,
+    parent_location: str | None,
+    minimum_level: int | None,
+    maximum_level: int | None,
+    access_notes: str | None,
+    npcs: tuple[NamedKnowledgeReference, ...] | list[Any],
+    creatures: tuple[NamedKnowledgeReference, ...] | list[Any],
+    quests: tuple[NamedKnowledgeReference, ...] | list[Any],
+    sublocations: tuple[NamedKnowledgeReference, ...] | list[Any],
+    nearby_locations: tuple[NamedKnowledgeReference, ...] | list[Any],
+) -> bool:
+    if description and len(" ".join(description.split())) >= LOCATION_DESCRIPTION_MIN_CHARS:
+        return True
+
+    semantic_groups = (
+        bool(location_kind and location_kind.strip()),
+        bool(region and region.strip()),
+        bool(parent_location and parent_location.strip()),
+        minimum_level is not None or maximum_level is not None,
+        bool(access_notes and access_notes.strip()),
+        bool(npcs or creatures or quests or sublocations or nearby_locations),
+    )
+    return sum(semantic_groups) >= 2
 
 
 def canonical_place_entity_type(location_kind: str | None) -> str:
@@ -112,6 +142,7 @@ class LocationKnowledgeDTO:
     creatures: tuple[NamedKnowledgeReference, ...] = ()
     quests: tuple[NamedKnowledgeReference, ...] = ()
     sublocations: tuple[NamedKnowledgeReference, ...] = ()
+    nearby_locations: tuple[NamedKnowledgeReference, ...] = ()
     access_notes: str | None = None
     image_reference: str | None = None
     source_reference: str | None = None
@@ -131,6 +162,23 @@ class LocationKnowledgeDTO:
     def sufficient_detail(self) -> bool:
         return bool(self.supplied_fields - {"canonical_name", "slug", "image_reference", "source_reference"})
 
+    @property
+    def publication_ready(self) -> bool:
+        return location_publication_ready(
+            description=self.description,
+            location_kind=self.location_kind,
+            region=self.region,
+            parent_location=self.parent_location,
+            minimum_level=self.minimum_level,
+            maximum_level=self.maximum_level,
+            access_notes=self.access_notes,
+            npcs=self.npcs,
+            creatures=self.creatures,
+            quests=self.quests,
+            sublocations=self.sublocations,
+            nearby_locations=self.nearby_locations,
+        )
+
     def to_canonical_data(self) -> dict[str, Any]:
         value = asdict(self)
         value["supplied_fields"] = sorted(self.supplied_fields)
@@ -140,7 +188,7 @@ class LocationKnowledgeDTO:
     def from_canonical_data(cls, value: dict[str, Any]) -> "LocationKnowledgeDTO":
         data = dict(value)
         data["aliases"] = tuple(data.get("aliases") or [])
-        for key in ("npcs", "creatures", "quests", "sublocations"):
+        for key in ("npcs", "creatures", "quests", "sublocations", "nearby_locations"):
             data[key] = tuple(NamedKnowledgeReference(**entry) for entry in data.get(key) or [])
         data["supplied_fields"] = frozenset(data.get("supplied_fields") or [])
         return cls(**data)

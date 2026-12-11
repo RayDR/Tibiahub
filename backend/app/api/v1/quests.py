@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.db.database import get_db
 from app.knowledge.services import KnowledgeGraphService
+from app.knowledge.services.location_publication import public_relationships
 from app.models.creature import Creature
 from app.models.entity_metadata import EntityMetadata
 from app.models.external_data import TibiaWikiQuest
@@ -156,7 +157,9 @@ def get_quest_detail(identifier: str, response: Response, db: Session = Depends(
     relations = []
     related_creatures = []
     if quest.knowledge_entity_id:
-        relation_rows = KnowledgeGraphService.outgoing(db, quest.knowledge_entity_id)
+        relation_rows = public_relationships(
+            db, KnowledgeGraphService.outgoing(db, quest.knowledge_entity_id),
+        )
         for relation in relation_rows:
             relation_type = {
                 "prerequisite_for": "unlocks_quest",

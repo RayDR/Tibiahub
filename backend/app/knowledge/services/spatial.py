@@ -432,6 +432,15 @@ def nearby_entities(db: Session, *, x: int, y: int, z: int, distance: int, skip:
         JOIN spatial_map_points AS point ON point.id=link.map_point_id AND point.is_current
         JOIN knowledge_entities AS entity ON entity.uuid=link.source_entity_id
         WHERE link.is_current AND link.verification_state <> 'rejected'
+          AND entity.status='active' AND entity.visibility='public'
+          AND (
+              entity.entity_type NOT IN ('location','area','town')
+              OR NOT EXISTS (
+                  SELECT 1 FROM tibiawiki_locations AS location
+                  WHERE location.knowledge_entity_id=entity.uuid
+                    AND location.provider_metadata->>'publication_state' IS DISTINCT FROM 'published'
+              )
+          )
           AND point.verification_state <> 'rejected' AND point.tibia_z=:z
           AND ST_3DDWithin(point.geom, ST_SetSRID(ST_MakePoint(:x,:y,:z),0), :distance)
         ORDER BY distance, entity.canonical_name OFFSET :skip LIMIT :limit
@@ -450,6 +459,15 @@ def entities_inside_region(db: Session, region_id: UUID, *, skip: int, limit: in
         JOIN spatial_map_points AS point ON point.id=link.map_point_id AND point.is_current
         JOIN knowledge_entities AS entity ON entity.uuid=link.source_entity_id
         WHERE region.id=:region_id AND region.is_current AND region.verification_state <> 'rejected'
+          AND entity.status='active' AND entity.visibility='public'
+          AND (
+              entity.entity_type NOT IN ('location','area','town')
+              OR NOT EXISTS (
+                  SELECT 1 FROM tibiawiki_locations AS location
+                  WHERE location.knowledge_entity_id=entity.uuid
+                    AND location.provider_metadata->>'publication_state' IS DISTINCT FROM 'published'
+              )
+          )
           AND link.verification_state <> 'rejected' AND point.verification_state <> 'rejected'
           AND ST_Covers(region.geom, point.geom)
         ORDER BY entity.canonical_name OFFSET :skip LIMIT :limit

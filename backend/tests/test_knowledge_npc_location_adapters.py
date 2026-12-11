@@ -26,9 +26,12 @@ from app.knowledge.registry import EntityTypeRegistry, ProviderRegistry
 from app.knowledge.schemas import KnowledgeEntityCreate
 from app.knowledge.services import EnqueueKnowledgeJob, KnowledgeEntityService, KnowledgeGraphService, KnowledgeJobService
 from app.knowledge.services.graph import RelationshipInput
-from app.knowledge.services.npc_location_normalization import sync_access_destination
-from app.knowledge.services.failures import InvalidNormalizationContractError
+from app.knowledge.services.npc_location_normalization import (
+    NamedEntityIdentityConflictError,
+    sync_access_destination,
+)
 from app.knowledge.services.normalization import KnowledgeNormalizationService
+from app.knowledge.services.quest_relationships import ensure_access_destination_location
 from app.knowledge.workers.knowledge_worker import KnowledgeWorker
 from app.models import TibiaWikiLocation, TibiaWikiNpc
 from app.models.workspace_audit import WorkspaceAudit
@@ -319,6 +322,72 @@ def test_location_detail_maps_levels_access_and_named_references():
     assert dto.access_notes.startswith("Travel by ship")
 
 
+def test_location_geography_parser_extracts_lead_nearby_and_map_provenance():
+    raw = {
+        "parse": {
+            "pageid": 3900,
+            "title": "Feyrist",
+            "wikitext": {
+                "*": (
+                    "{{Infobox Geography\n"
+                    "| name = Feyrist\n"
+                    "| type = Island\n"
+                    "| near = [[Issavi]], [[Thais]]\n"
+                    "| map = [[File:Feyrist Map.png|300px]]\n"
+                    "| Mapper Coords = 100,200,7\n"
+                    "}}\n\n"
+                    "Feyrist is a large island with several settlements and dense forests."
+                ),
+            },
+        },
+    }
+
+    dto = LocationKnowledgeDTO.from_canonical_data(
+        TibiaWikiLocationAdapter(FixtureClient("location")).normalize(
+            detail_document("location", raw), context("location"),
+        ).canonical_data,
+    )
+
+    assert dto.canonical_name == "Feyrist"
+    assert dto.location_kind == "Island"
+    assert dto.description == "Feyrist is a large island with several settlements and dense forests."
+    assert [value.name for value in dto.nearby_locations] == ["Issavi", "Thais"]
+    assert dto.provider_metadata["map_image_references"] == ["Feyrist Map.png"]
+    assert dto.image_reference is None
+    assert "coordinates" not in dto.to_canonical_data()
+    assert dto.publication_ready is True
+
+
+def test_nearby_relationships_are_exact_and_idempotent(db, named_registry):
+    apply_detail(db, "location", _place_fixture(
+        page_id=3901, name="Thais", kind="Town", parent="Tiquanda",
+    ))
+    raw = _place_fixture(
+        page_id=3902, name="Feyrist", kind="Island",
+    )
+    raw["parse"]["wikitext"]["*"] = raw["parse"]["wikitext"]["*"].replace(
+        "| type = Island\n",
+        "| type = Island\n| near = [[Thais]]\n",
+    ).replace(
+        "| description = Local fixture for Feyrist.",
+        "| description = Feyrist is a large island with several settlements and dense forests.",
+    )
+
+    first = apply_detail(db, "location", raw)
+    second = apply_detail(db, "location", raw)
+    relationships = db.query(KnowledgeRelationship).filter_by(
+        source_entity_id=first.entity_uuid,
+        relationship_type_code="nearby",
+        is_current=True,
+    ).all()
+
+    assert first.entity_uuid == second.entity_uuid
+    assert second.status == "unchanged"
+    assert len(relationships) == 1
+    assert relationships[0].target_entity.canonical_name == "Thais"
+    assert relationships[0].resolution_state == "resolved"
+
+
 def test_location_detail_keeps_iksupan_recommendations_and_body_access_noncanonical():
     raw = deepcopy(fixture("tibiawiki_location_detail.json"))
     raw["parse"]["pageid"] = 1999
@@ -450,7 +519,7 @@ def test_partial_location_renormalize_repairs_existing_only_without_graph_reconc
         detail_document("location", partial_raw),
         context("location"),
     )
-    assert ordinary.action == "noop"
+    assert ordinary.action == "upsert"
 
     renormalize_document = KnowledgeDocumentDTO(
         "tibiawiki",
@@ -484,10 +553,7 @@ def test_partial_location_renormalize_repairs_existing_only_without_graph_reconc
     assert db.get(KnowledgeRelationship, relation.id).is_current is True
 
 
-def test_partial_location_renormalize_cannot_create_new_canonical_entity(
-    db,
-    named_registry,
-):
+def test_partial_location_renormalize_creates_internal_identity_only(db, named_registry):
     raw = {
         "parse": {
             "title": "Unknown Partial Place",
@@ -512,23 +578,50 @@ def test_partial_location_renormalize_cannot_create_new_canonical_entity(
             "normalization_mode": "renormalize",
         },
     )
+    normalized = adapter.normalize(document, context("location"))
+    applied = KnowledgeNormalizationService.apply(db, normalized)
+    entity = db.get(KnowledgeEntity, applied.entity_uuid)
+    bridge = db.query(TibiaWikiLocation).one()
 
-    normalized = adapter.normalize(
-        document,
-        context("location"),
+    assert applied.status == "created"
+    assert entity.visibility == "internal" and entity.search_weight == 0
+    assert bridge.provider_metadata["publication_state"] == "incomplete"
+    assert bridge.provider_metadata["incomplete_reason"] == "identity_only"
+    repeated = adapter.normalize(document, context("location"))
+    assert KnowledgeNormalizationService.apply(db, repeated).status == "unchanged"
+    assert db.query(KnowledgeEntity).filter_by(canonical_name="Unknown Partial Place").count() == 1
+    assert db.query(KnowledgeExternalMapping).filter_by(external_id="2999").count() == 1
+
+
+def test_partial_location_renormalize_identity_is_hidden_from_public_apis(
+    client,
+    db,
+    named_registry,
+):
+    raw = {
+        "parse": {
+            "title": "Unknown Partial Place",
+            "pageid": 3999,
+            "wikitext": {
+                "*": "{{Infobox Location\n| name = Unknown Partial Place\n}}",
+            },
+        },
+    }
+    adapter = TibiaWikiLocationAdapter(FixtureClient("location"))
+    document = KnowledgeDocumentDTO(
+        "tibiawiki",
+        "location:3999",
+        raw,
+        metadata={"document_kind": "location_detail", "normalization_mode": "renormalize"},
     )
-
-    assert normalized.action == "upsert"
-
-    with pytest.raises(InvalidNormalizationContractError):
-        KnowledgeNormalizationService.apply(db, normalized)
-
-    assert (
-        db.query(KnowledgeEntity)
-        .filter_by(canonical_name="Unknown Partial Place")
-        .count()
-        == 0
+    applied = KnowledgeNormalizationService.apply(
+        db, adapter.normalize(document, context("location")),
     )
+    db.commit()
+
+    assert client.get("/api/v1/locations/", params={"search": "Unknown"}).json() == []
+    assert client.get("/api/v1/locations/unknown-partial-place").status_code == 404
+    assert client.get(f"/api/v1/knowledge/entities/{applied.entity_uuid}/relationships").status_code == 404
 
 
 def test_normalization_is_idempotent_preserves_protected_fields_and_resolves_exact_graph_refs(db, named_registry):
@@ -610,6 +703,100 @@ def _place_fixture(*, page_id: int, name: str, kind: str, parent: str | None = N
         "}}"
     )
     return raw
+
+
+def test_feyrist_location_reuses_quest_reference_identity_and_resolves_lineage(db, named_registry):
+    quest = KnowledgeEntityService.create(db, KnowledgeEntityCreate(
+        entity_type="quest", canonical_name="Feyrist Access", language_neutral_id="quest:test:feyrist-access",
+    ))
+    identity = ensure_access_destination_location(
+        db, destination_name="Feyrist", quest_external_id="feyrist-access",
+    )
+    unresolved = KnowledgeGraphService.upsert(db, RelationshipInput(
+        source_entity_id=quest.uuid,
+        relationship_type="occurs_at_location",
+        target_entity_type="location",
+        unresolved_name="Feyrist",
+        resolution_state="unresolved",
+        source_provider_id="tibiawiki",
+        source_document_ref="quest:feyrist-access",
+    )).relationship
+    raw = _place_fixture(page_id=4900, name="Feyrist", kind="Island")
+    raw["parse"]["wikitext"]["*"] = raw["parse"]["wikitext"]["*"].replace(
+        "| description = Local fixture for Feyrist.",
+        "| description = Feyrist is a large island with several settlements and dense forests.",
+    )
+
+    applied = apply_detail(db, "location", raw)
+    bridge = db.query(TibiaWikiLocation).filter_by(external_id="4900").one()
+    mapping = db.query(KnowledgeExternalMapping).filter_by(
+        provider_id="tibiawiki", external_id="4900",
+    ).one()
+    resolved = db.query(KnowledgeRelationship).filter_by(
+        source_entity_id=quest.uuid,
+        relationship_type_code="occurs_at_location",
+        is_current=True,
+    ).one()
+
+    assert applied.entity_uuid == identity.uuid
+    assert mapping.entity_uuid == identity.uuid
+    assert identity.language_neutral_id.startswith("location:tibiawiki-reference:")
+    assert identity.entity_type == "location" and identity.visibility == "public"
+    assert bridge.provider_metadata["reference_origin"]["reference_only"] is True
+    assert resolved.id != unresolved.id
+    assert resolved.target_entity_id == identity.uuid and resolved.resolution_state == "resolved"
+
+
+def test_location_external_mapping_is_preserved_when_replayed_by_provider_id(db, named_registry):
+    identity = KnowledgeEntityService.create(db, KnowledgeEntityCreate(
+        entity_type="location", canonical_name="Edron",
+        language_neutral_id="location:existing:edron", source_priority=80,
+        visibility="internal", search_weight=0,
+    ))
+    mapping = KnowledgeExternalMapping(
+        provider_id="tibiawiki", entity_type_id="location", external_id="1128",
+        entity_uuid=identity.uuid, provider_metadata={},
+    )
+    db.add(mapping)
+    db.flush()
+    raw = _place_fixture(page_id=1128, name="Edron", kind="Location")
+    raw["parse"]["wikitext"]["*"] = raw["parse"]["wikitext"]["*"].replace(
+        "| description = Local fixture for Edron.",
+        "| description = Edron is a large city with a populated harbor and surrounding countryside.",
+    )
+
+    applied = apply_detail(db, "location", raw)
+
+    assert applied.entity_uuid == identity.uuid
+    assert db.query(KnowledgeExternalMapping).filter_by(
+        provider_id="tibiawiki", external_id="1128",
+    ).count() == 1
+    assert mapping.entity_uuid == identity.uuid
+
+
+def test_location_identity_rejects_conflicting_exact_alias_and_name(db, named_registry):
+    aliased = KnowledgeEntityService.create(db, KnowledgeEntityCreate(
+        entity_type="location", canonical_name="Feyrist Shore",
+        language_neutral_id="location:test:feyrist-shore",
+    ))
+    KnowledgeEntityService.add_alias(db, aliased, "Feyrist")
+    KnowledgeEntityService.create(db, KnowledgeEntityCreate(
+        entity_type="area", canonical_name="Feyrist",
+        language_neutral_id="area:test:feyrist",
+    ))
+    raw = _place_fixture(page_id=4901, name="Feyrist", kind="Island")
+    raw["parse"]["wikitext"]["*"] = raw["parse"]["wikitext"]["*"].replace(
+        "| description = Local fixture for Feyrist.",
+        "| description = Feyrist is a large island with several settlements and dense forests.",
+    )
+
+    with pytest.raises(NamedEntityIdentityConflictError):
+        apply_detail(db, "location", raw)
+
+    assert db.query(KnowledgeExternalMapping).filter_by(
+        provider_id="tibiawiki", external_id="4901",
+    ).count() == 0
+    assert db.query(KnowledgeEntity).filter_by(canonical_name="Feyrist").count() == 1
 
 
 def test_named_places_and_access_use_canonical_entities_and_deduplicated_graph(db, named_registry):

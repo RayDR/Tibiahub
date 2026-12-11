@@ -52,6 +52,7 @@ def _location(db, entity, name: str):
     row = TibiaWikiLocation(
         name=name, normalized_name=name.lower(), slug=name.lower().replace(" ", "-"),
         external_id=f"loc:{name}", source_name="fixture", knowledge_entity_id=entity.uuid,
+        provider_metadata={"publication_state": "published"},
     )
     db.add(row)
     return row
