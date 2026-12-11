@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -98,7 +99,7 @@ def test_production_settings_load_external_secret_file(tmp_path):
     environment.pop("APP_ENV", None)
     environment["TIBIAHUB_SECRETS_FILE"] = str(secret_file)
     result = subprocess.run(
-        [str(ROOT / "backend" / "venv" / "bin" / "python"), "-c", "from app.core.config import settings; print(settings.database_name)"],
+        [sys.executable, "-c", "from app.core.config import settings; print(settings.database_name)"],
         cwd=ROOT / "backend",
         env=environment,
         capture_output=True,

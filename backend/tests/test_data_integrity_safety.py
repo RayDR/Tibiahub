@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -20,13 +21,13 @@ def test_cleanup_cli_defaults_to_dry_run_and_rejects_incomplete_mutation_flags()
     assert "delete(" not in source.lower()
     environment = os.environ.copy()
     result = subprocess.run(
-        [str(ROOT / "backend" / "venv" / "bin" / "python"), str(SCRIPT), "--apply"],
+        [sys.executable, str(SCRIPT), "--apply"],
         cwd=ROOT, env=environment, capture_output=True, text=True,
     )
     assert result.returncode == 2 and "Refusing mutation" in result.stderr
     relative = subprocess.run(
         [
-            str(ROOT / "backend" / "venv" / "bin" / "python"), str(SCRIPT), "--apply",
+            sys.executable, str(SCRIPT), "--apply",
             "--confirm", "APPLY-REVIEWED-NONDESTRUCTIVE-REPAIR",
             "--backup-output", "relative.dump",
         ],

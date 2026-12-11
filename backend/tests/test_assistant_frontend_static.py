@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 
@@ -6,6 +7,10 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def read(relative: str) -> str:
     return (ROOT / relative).read_text(encoding="utf-8")
+
+
+def read_json(relative: str) -> dict:
+    return json.loads(read(relative))
 
 
 def test_home_uses_functional_assistant_with_loading_and_failure_states():
@@ -43,16 +48,22 @@ def test_structured_response_renders_entity_links_routes_and_maps():
 
 def test_conversation_context_and_bilingual_strings_are_wired():
     chat = read("frontend/src/components/assistant/AssistantChat.tsx")
-    translations = read("frontend/src/i18n.ts")
+    english = read_json("frontend/src/locales/en/assistant.json")
+    spanish = read_json("frontend/src/locales/es/assistant.json")
+    portuguese = read_json("frontend/src/locales/pt-BR/assistant.json")
     assert "known_access_unlocks" in chat
     assert "sessionStorage.setItem" in chat
-    assert "Where can I hunt Werewolves?" in translations
-    assert "¿Dónde puedo cazar Werewolves?" in translations
+    assert english["starters"]["hunt"] == "Where can I hunt Werewolves?"
+    assert spanish["starters"]["hunt"] == "¿Dónde puedo cazar Werewolves?"
+    assert portuguese["starters"]["hunt"] == "Onde posso caçar Werewolves?"
 
 
 def test_boss_metadata_changes_the_type_label_but_is_not_rendered_as_a_raw_row():
     entity = read("frontend/src/components/assistant/AssistantEntity.tsx")
-    translations = read("frontend/src/i18n.ts")
+    labels = {
+        locale: read_json(f"frontend/src/locales/{locale}/assistant.json")["entity"]["types"]["boss"]
+        for locale in ("en", "es", "pt-BR")
+    }
     assert "entity.metadata?.is_boss === true" in entity
     assert "key !== 'is_boss'" in entity
-    assert '"boss": "Boss"' in translations
+    assert labels == {"en": "Boss", "es": "Boss", "pt-BR": "Chefe"}
