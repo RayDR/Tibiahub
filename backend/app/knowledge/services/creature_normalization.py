@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID
 
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -28,7 +29,8 @@ from app.knowledge.services.entities import (
 )
 from app.knowledge.services.failures import InvalidNormalizationContractError
 from app.knowledge.services.item_relationships import link_creature_loot
-from app.models import Creature, Loot
+from app.models import Creature, Element, Loot
+from app.models.creature import creature_resistances, creature_weaknesses
 from app.services.entity_metadata_service import EntityMetadataService
 from app.services.bestiary_source import (
     _extract_wiki_section,
@@ -199,6 +201,97 @@ def _update_entity(
         changed = True
     refresh_search_metadata(entity)
     return changed, aliases_created, warnings
+
+
+def _apply_creature_damage_modifiers(
+    db: Session,
+    creature: Creature,
+    dto: CreatureKnowledgeDTO,
+    protected_fields: set[str],
+) -> bool:
+    if protected_fields.intersection(
+        {"elements", "damage_modifiers", "weaknesses", "resistances"}
+    ):
+        return False
+
+    states = dto.provider_metadata.get("damage_modifier_states")
+    if not isinstance(states, dict):
+        return False
+
+    changed = False
+    for element_name, state in states.items():
+        if (
+            not isinstance(element_name, str)
+            or not isinstance(state, str)
+            or state not in {"known", "unknown"}
+        ):
+            continue
+
+        element = db.query(Element).filter_by(name=element_name).one_or_none()
+        percentage = dto.elements.get(element_name)
+        if state == "known" and (
+            not isinstance(percentage, int)
+            or isinstance(percentage, bool)
+            or percentage < 0
+        ):
+            continue
+
+        if element is None:
+            if state == "unknown" or percentage == 100:
+                continue
+            element = Element(name=element_name)
+            db.add(element)
+            db.flush()
+
+        target_table = (
+            creature_weaknesses
+            if state == "known" and percentage > 100
+            else creature_resistances
+            if state == "known" and percentage < 100
+            else None
+        )
+
+        for table in (creature_weaknesses, creature_resistances):
+            if table is target_table:
+                continue
+            result = db.execute(
+                delete(table).where(
+                    table.c.creature_id == creature.id,
+                    table.c.element_id == element.id,
+                )
+            )
+            changed = changed or bool(result.rowcount)
+
+        if target_table is None:
+            continue
+
+        current = db.execute(
+            select(target_table.c.percentage).where(
+                target_table.c.creature_id == creature.id,
+                target_table.c.element_id == element.id,
+            )
+        ).first()
+        if current is None:
+            db.execute(
+                target_table.insert().values(
+                    creature_id=creature.id,
+                    element_id=element.id,
+                    percentage=percentage,
+                )
+            )
+            changed = True
+        elif current[0] != percentage:
+            db.execute(
+                update(target_table)
+                .where(
+                    target_table.c.creature_id == creature.id,
+                    target_table.c.element_id == element.id,
+                )
+                .values(percentage=percentage)
+            )
+            changed = True
+
+    return changed
 
 
 
@@ -433,6 +526,15 @@ def _bridge_creature(db: Session, entity: KnowledgeEntity, dto: CreatureKnowledg
         assign("image_url", dto.image_reference, provided="image_reference")
     assign("locations", list(dto.locations), provided="locations")
     assign("related_tasks", list(dto.task_references), provided="task_references")
+    canonical_changed = (
+        _apply_creature_damage_modifiers(
+            db,
+            creature,
+            dto,
+            protected,
+        )
+        or canonical_changed
+    )
 
     # Explicit source-empty values are authoritative evidence, not merely an
     # omitted field. Opaque/global partial documents remain conservative.
@@ -551,16 +653,14 @@ def _bridge_creature(db: Session, entity: KnowledgeEntity, dto: CreatureKnowledg
         canonical_changed = True
     creature.missing_fields = list(dto.provider_metadata.get("missing_fields") or [])
 
-    existing_loot = {loot.normalized_name: loot for loot in creature.loot_items}
     if dto.loot and "loot" not in protected:
-        for item in dto.loot:
-            normalized = normalize_search_text(item.item_name)
-            loot = existing_loot.get(normalized)
-            if loot is None:
-                loot = Loot(creature_id=creature.id, item_name=item.item_name, normalized_name=normalized)
-                db.add(loot)
-                existing_loot[normalized] = loot
-                canonical_changed = True
+        from app.services.loot_occurrence_matching import (
+            match_loot_occurrences,
+        )
+
+        loot_items = list(dto.loot)
+
+        def knowledge_loot_matches(loot, item) -> bool:
             for field, value in (
                 ("item_name", item.item_name),
                 ("external_id", item.external_id),
@@ -571,7 +671,52 @@ def _bridge_creature(db: Session, entity: KnowledgeEntity, dto: CreatureKnowledg
                 ("item_image_url", item.image_reference),
                 ("source_url", item.source_reference),
             ):
-                if value not in (None, "") and getattr(loot, field) != value:
+                if (
+                    value not in (None, "")
+                    and getattr(loot, field) != value
+                ):
+                    return False
+            return True
+
+        matches = match_loot_occurrences(
+            existing_rows=list(creature.loot_items),
+            incoming_rows=loot_items,
+            existing_key=lambda loot: (
+                loot.normalized_name
+                or normalize_search_text(loot.item_name)
+            ),
+            incoming_key=lambda item: normalize_search_text(
+                item.item_name
+            ),
+            exact_match=knowledge_loot_matches,
+        )
+
+        for item, loot in matches:
+            normalized = normalize_search_text(item.item_name)
+
+            if loot is None:
+                loot = Loot(
+                    creature_id=creature.id,
+                    item_name=item.item_name,
+                    normalized_name=normalized,
+                )
+                db.add(loot)
+                canonical_changed = True
+
+            for field, value in (
+                ("item_name", item.item_name),
+                ("external_id", item.external_id),
+                ("rarity", item.rarity),
+                ("percentage", item.percentage),
+                ("min_amount", item.min_amount),
+                ("max_amount", item.max_amount),
+                ("item_image_url", item.image_reference),
+                ("source_url", item.source_reference),
+            ):
+                if (
+                    value not in (None, "")
+                    and getattr(loot, field) != value
+                ):
                     setattr(loot, field, value)
                     canonical_changed = True
 
@@ -590,6 +735,67 @@ def _bridge_creature(db: Session, entity: KnowledgeEntity, dto: CreatureKnowledg
 
 
 class CreatureKnowledgeNormalizationService:
+    @staticmethod
+    def apply_damage_modifiers(
+        db: Session,
+        result: KnowledgeNormalizationResult,
+    ) -> CreatureNormalizationApplied:
+        if result.provider_code != "tibiawiki" or not result.external_id or result.canonical_data is None:
+            raise InvalidNormalizationContractError()
+
+        entity, mapping = _mapped_entity(
+            db,
+            provider_code=result.provider_code,
+            external_id=result.external_id,
+        )
+        if entity is None or mapping is None or entity.entity_type != "creature":
+            raise CreatureIdentityConflictError()
+
+        creature = (
+            db.query(Creature)
+            .filter(
+                Creature.knowledge_entity_id == entity.uuid,
+                Creature.source_name == result.provider_code,
+                Creature.external_id == result.external_id,
+            )
+            .one_or_none()
+        )
+        if creature is None:
+            raise CreatureIdentityConflictError()
+
+        dto = CreatureKnowledgeDTO.from_canonical_data(result.canonical_data)
+        if dto.external_id != result.external_id:
+            raise CreatureIdentityConflictError()
+
+        protected = set(creature.protected_fields or [])
+        changed = _apply_creature_damage_modifiers(db, creature, dto, protected)
+        metadata = mapping.provider_metadata if isinstance(mapping.provider_metadata, dict) else {}
+        states = dto.provider_metadata.get("damage_modifier_states")
+        metadata_changed = False
+        if isinstance(states, dict):
+            updated_metadata = dict(metadata)
+            updated_metadata["damage_modifier_states"] = dict(states)
+            if updated_metadata != metadata:
+                mapping.provider_metadata = updated_metadata
+                metadata_changed = True
+
+        if changed:
+            creature.data_version = max(1, creature.data_version or 1) + 1
+            emit_event(
+                db,
+                KnowledgeEventType.ENTITY_UPDATED,
+                entity_uuid=entity.uuid,
+                payload={"source": "tibiawiki_creature_damage_modifier_normalization"},
+            )
+
+        return CreatureNormalizationApplied(
+            "updated" if changed or metadata_changed else "unchanged",
+            entity.uuid,
+            0,
+            0,
+            {},
+        )
+
     @staticmethod
     def apply(db: Session, result: KnowledgeNormalizationResult) -> CreatureNormalizationApplied:
         if result.canonical_data is None:

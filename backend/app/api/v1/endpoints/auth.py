@@ -151,25 +151,25 @@ def login_access_token(
     except SATimeoutError as exc:
         db.rollback()
         total_ms = int((time.perf_counter() - start) * 1000)
-        logger.error("login_failed category=database_timeout status=503 total_ms=%s error=%s", total_ms, exc)
+        logger.error("login_failed category=database_timeout status=503 total_ms=%s error_type=%s", total_ms, type(exc).__name__)
         raise HTTPException(status_code=503, detail="The server is temporarily unavailable. Please try again later.") from exc
     except OperationalError as exc:
         db.rollback()
         total_ms = int((time.perf_counter() - start) * 1000)
-        logger.error("login_failed category=database_error status=503 total_ms=%s error=%s", total_ms, exc)
+        logger.error("login_failed category=database_error status=503 total_ms=%s error_type=%s", total_ms, type(exc).__name__)
         raise HTTPException(status_code=503, detail="The server is temporarily unavailable. Please try again later.") from exc
     except SQLAlchemyError as exc:
         db.rollback()
         total_ms = int((time.perf_counter() - start) * 1000)
-        logger.error("login_failed category=database_error status=503 total_ms=%s error=%s", total_ms, exc)
+        logger.error("login_failed category=database_error status=503 total_ms=%s error_type=%s", total_ms, type(exc).__name__)
         raise HTTPException(status_code=503, detail="The server is temporarily unavailable. Please try again later.") from exc
     except TimeoutError as exc:
         total_ms = int((time.perf_counter() - start) * 1000)
-        logger.error("login_failed category=server_timeout status=503 total_ms=%s error=%s", total_ms, exc)
+        logger.error("login_failed category=server_timeout status=503 total_ms=%s error_type=%s", total_ms, type(exc).__name__)
         raise HTTPException(status_code=503, detail="The server is temporarily unavailable. Please try again later.") from exc
     except Exception as exc:
         total_ms = int((time.perf_counter() - start) * 1000)
-        logger.exception("login_failed category=unexpected_error status=500 total_ms=%s error=%s", total_ms, exc)
+        logger.error("login_failed category=unexpected_error status=500 total_ms=%s error_type=%s", total_ms, type(exc).__name__)
         raise HTTPException(status_code=500, detail="The server is temporarily unavailable. Please try again later.") from exc
 
 @router.post("/register", response_model=UserResponse)

@@ -64,7 +64,7 @@ class CreatureBrowsePage(BaseModel):
 
 class CreatureCombatModifier(BaseModel):
     name: str
-    kind: Literal["weakness", "resistance"]
+    kind: Literal["weakness", "resistance", "immunity"]
     damage_percent: Optional[int] = None
     delta_percent: Optional[int] = None
 
@@ -258,7 +258,7 @@ def _modifier_rows(db: Session, creature_id: int) -> list[CreatureCombatModifier
             result.append(
                 CreatureCombatModifier(
                     name=element.name,
-                    kind=kind,
+                    kind="immunity" if damage_percent == 0 else kind,
                     damage_percent=damage_percent,
                     delta_percent=(damage_percent - 100) if damage_percent is not None else None,
                 )

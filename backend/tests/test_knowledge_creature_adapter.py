@@ -3,12 +3,12 @@ from __future__ import annotations
 import json
 from copy import deepcopy
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -33,7 +33,7 @@ from app.knowledge.models import (
     KnowledgeProviderCursor,
 )
 from app.knowledge.registry import EntityTypeRegistry, ProviderRegistry
-from app.knowledge.schemas import KnowledgeEntityCreate
+from app.knowledge.schemas import KnowledgeDocumentCreate, KnowledgeEntityCreate
 from app.knowledge.services import (
     CreatureIdentityConflictError,
     EnqueueKnowledgeJob,
@@ -42,8 +42,10 @@ from app.knowledge.services import (
 )
 from app.knowledge.services.entities import DuplicateKnowledgeEntityError
 from app.knowledge.services.normalization import KnowledgeNormalizationService
+from app.knowledge.storage import KnowledgeDocumentStore
 from app.knowledge.workers.knowledge_worker import KnowledgeWorker
-from app.models import Creature
+from app.models import Creature, Element
+from app.models.creature import creature_resistances, creature_weaknesses
 from app.models.workspace_audit import WorkspaceAudit
 from app.services.bestiary_source import _build_creature_payload
 from app.services.text_utils import normalize_search_text
@@ -126,6 +128,27 @@ def test_catalog_adapter_preserves_envelope_and_creates_bounded_children():
     ]
     assert result.child_jobs[-1].scope["continuation"] == "page|44454d4f4e|321"
     assert all(child.allow_completed_recreate for child in result.child_jobs)
+
+
+def test_catalog_entity_limit_bounds_provider_page_and_detail_jobs():
+    class LimitedCatalogClient(FixtureCreatureClient):
+        requested_limit = None
+
+        def fetch_catalog(self, *, continuation: str | None, limit: int) -> dict:
+            self.requested_limit = limit
+            return super().fetch_catalog(continuation=continuation, limit=limit)
+
+    client = LimitedCatalogClient()
+    result = TibiaWikiCreatureAdapter(client).fetch(
+        request(
+            "creature_catalog",
+            scope={"batch_limit": 50, "entity_limit": 1},
+        )
+    )
+
+    assert client.requested_limit == 1
+    assert [child.payload.get("external_id") for child in result.child_jobs] == ["321"]
+    assert result.cursor == {"continuation": None, "members_processed": 1}
 
 
 def test_catalog_marks_invalid_members_as_partial_without_losing_valid_children():
@@ -284,6 +307,72 @@ def _apply_detail(db, raw: dict):
         metadata={"document_kind": "creature_detail"},
     )
     return KnowledgeNormalizationService.apply(db, adapter.normalize(document, normalization_context()))
+
+
+def test_damage_modifier_normalization_preserves_source_states(db, creature_registry):
+    raw = fixture("tibiawiki_creature_detail.json")
+    wikitext = raw["parse"]["wikitext"]["*"]
+    raw["parse"]["wikitext"]["*"] = wikitext.replace(
+        "| isboss = no",
+        "\n".join(
+            (
+                "| fireDmgMod = 50%",
+                "| energyDmgMod = 120%",
+                "| iceDmgMod = 30%",
+                "| earthDmgMod = 80%",
+                "| isboss = no",
+            )
+        ),
+    )
+
+    _apply_detail(db, raw)
+    creature = db.query(Creature).one()
+
+    def percentage(table, name: str):
+        element = db.query(Element).filter_by(name=name).one_or_none()
+        if element is None:
+            return None
+        row = db.execute(
+            select(table.c.percentage).where(
+                table.c.creature_id == creature.id,
+                table.c.element_id == element.id,
+            )
+        ).first()
+        return row[0] if row is not None else None
+
+    assert percentage(creature_resistances, "Fire") == 50
+    assert percentage(creature_weaknesses, "Energy") == 120
+    assert percentage(creature_resistances, "Ice") == 30
+    assert percentage(creature_resistances, "Earth") == 80
+
+    updated = fixture("tibiawiki_creature_detail.json")
+    wikitext = updated["parse"]["wikitext"]["*"]
+    updated["parse"]["wikitext"]["*"] = wikitext.replace(
+        "| isboss = no",
+        "\n".join(
+            (
+                "| energyDmgMod = ?",
+                "| iceDmgMod = 30%?",
+                "| earthDmgMod = 100%",
+                "| fireDmgMod =",
+                "| holyDmgMod = 0%",
+                "| isboss = no",
+            )
+        ),
+    )
+
+    _apply_detail(db, updated)
+    assert percentage(creature_resistances, "Fire") == 50
+    assert percentage(creature_weaknesses, "Energy") is None
+    assert percentage(creature_resistances, "Ice") == 30
+    assert percentage(creature_resistances, "Earth") is None
+    assert percentage(creature_resistances, "Holy") == 0
+    mapping = db.query(KnowledgeExternalMapping).filter_by(external_id="321").one()
+    assert mapping.provider_metadata["damage_modifier_states"]["Energy"] == "unknown"
+
+    repeated = _apply_detail(db, updated)
+    assert repeated.status == "unchanged"
+    assert percentage(creature_resistances, "Holy") == 0
 
 
 def test_identity_mapping_bridge_reuses_uuid_and_versions_only_canonical_changes(db, creature_registry):
@@ -544,6 +633,129 @@ def test_renormalize_job_uses_stored_document_without_provider_fetch():
         assert db.get(KnowledgeJob, renormalize_id).state == "succeeded"
         assert db.query(KnowledgeDocument).count() == 1
     assert fixture_client.detail_calls == 1
+    engine.dispose()
+
+
+def test_modifier_renormalize_job_preserves_unrelated_creature_data():
+    engine, factory = worker_database()
+    fixture_client = FixtureCreatureClient()
+    adapters = KnowledgeAdapterRegistry((TibiaWikiCreatureAdapter(fixture_client),))
+    worker = KnowledgeWorker(
+        worker_id="creature-modifier-renormalize-worker",
+        lease_seconds=60,
+        poll_seconds=0.1,
+        max_idle_seconds=1,
+        session_factory=factory,
+        adapters=adapters,
+    )
+    with factory.begin() as db:
+        detail_id = KnowledgeJobService.enqueue(
+            db,
+            EnqueueKnowledgeJob(
+                provider_id="tibiawiki",
+                job_type="creature_detail",
+                entity_type="creature",
+                payload={"external_id": "321", "page_title": "Demon"},
+            ),
+        ).job.id
+    worker.run_once()
+
+    changed_source = fixture("tibiawiki_creature_detail.json")
+    wikitext = changed_source["parse"]["wikitext"]["*"]
+    changed_source["parse"]["wikitext"]["*"] = wikitext.replace(
+        "| isboss = no",
+        "| fireDmgMod = 50%\n| isboss = no",
+    ).replace("8200", "9200")
+
+    with factory.begin() as db:
+        creature = db.query(Creature).one()
+        entity = db.get(KnowledgeEntity, creature.knowledge_entity_id)
+        mapping = db.query(KnowledgeExternalMapping).filter_by(external_id="321").one()
+        prior_document = db.query(KnowledgeDocument).one()
+        prior_sync_time = creature.last_synced_at
+        creature.hitpoints = 12345
+        creature.experience = 54321
+        creature.armor = 987
+        creature.speed = 321
+        entity.status = "inactive"
+        entity.visibility = "internal"
+        entity.search_weight = 4.5
+        mapping.provider_metadata = {"manual_note": "preserve"}
+        KnowledgeDocumentStore.persist(
+            db,
+            KnowledgeDocumentCreate(
+                provider_id="tibiawiki",
+                provider_document_id="creature:321",
+                raw_json=changed_source,
+                retrieved_at=prior_document.retrieved_at + timedelta(seconds=1),
+                metadata={"document_kind": "creature_detail"},
+                version="2",
+            ),
+        )
+        modifier_job_id = KnowledgeJobService.enqueue(
+            db,
+            EnqueueKnowledgeJob(
+                provider_id="tibiawiki",
+                job_type="creature_modifiers_renormalize",
+                entity_type="creature",
+                payload={"external_id": "321"},
+                trigger="renormalize",
+            ),
+        ).job.id
+
+    worker.run_once()
+    with factory() as db:
+        creature = db.query(Creature).one()
+        entity = db.get(KnowledgeEntity, creature.knowledge_entity_id)
+        mapping = db.query(KnowledgeExternalMapping).filter_by(external_id="321").one()
+        job = db.get(KnowledgeJob, modifier_job_id)
+        fire = db.query(Element).filter_by(name="Fire").one()
+        fire_percentage = db.execute(
+            select(creature_resistances.c.percentage).where(
+                creature_resistances.c.creature_id == creature.id,
+                creature_resistances.c.element_id == fire.id,
+            )
+        ).scalar_one()
+
+        assert db.get(KnowledgeJob, detail_id).state == "succeeded"
+        assert job.state in {"succeeded", "partially_succeeded"}
+        assert fixture_client.detail_calls == 1
+        assert (creature.hitpoints, creature.experience, creature.armor, creature.speed) == (
+            12345,
+            54321,
+            987,
+            321,
+        )
+        assert creature.last_synced_at == prior_sync_time
+        assert creature.data_version == 2
+        assert (entity.status, entity.visibility, entity.search_weight) == (
+            "inactive",
+            "internal",
+            4.5,
+        )
+        assert mapping.provider_metadata["manual_note"] == "preserve"
+        assert mapping.provider_metadata["damage_modifier_states"]["Fire"] == "known"
+        assert fire_percentage == 50
+
+    with factory.begin() as db:
+        repeated_job_id = KnowledgeJobService.enqueue(
+            db,
+            EnqueueKnowledgeJob(
+                provider_id="tibiawiki",
+                job_type="creature_modifiers_renormalize",
+                entity_type="creature",
+                payload={"external_id": "321"},
+                trigger="renormalize",
+                allow_completed_recreate=True,
+            ),
+        ).job.id
+
+    worker.run_once()
+    with factory() as db:
+        creature = db.query(Creature).one()
+        assert db.get(KnowledgeJob, repeated_job_id).state in {"succeeded", "partially_succeeded"}
+        assert creature.data_version == 2
+        assert fixture_client.detail_calls == 1
     engine.dispose()
 
 
@@ -978,6 +1190,450 @@ def test_creature_source_deduplicates_and_sanitizes_locations():
     assert feroxa["locations"] == [
         "Behind the teleport",
     ]
+
+
+def test_creature_source_parses_damage_modifiers_without_guessing():
+    payload = _build_creature_payload(
+        "Elemental Test",
+        """
+{{Infobox Creature
+| name = Elemental Test
+| hp = 100
+| exp = 100
+| physicalDmgMod = 100%
+| fireDmgMod = 0%
+| energyDmgMod = 120%
+| drownDmgMod = 40%
+| hpDrainDmgMod = 20%
+| iceDmgMod = 100%?
+| earthDmgMod = ?
+| holyDmgMod =
+| deathDmgMod = unsupported
+}}
+""",
+    )
+    dto = CreatureKnowledgeDTO.from_tibiawiki_payload(
+        payload,
+        external_id="999",
+        page_title="Elemental Test",
+    )
+
+    assert payload["elements"] == {
+        "Physical": 100,
+        "Fire": 0,
+        "Energy": 120,
+        "Drown": 40,
+        "Life Drain": 20,
+    }
+    assert payload["immunities"] == ["Fire"]
+    assert payload["damage_modifier_states"] == {
+        "Physical": "known",
+        "Fire": "known",
+        "Energy": "known",
+        "Drown": "known",
+        "Life Drain": "known",
+        "Ice": "uncertain",
+        "Earth": "unknown",
+        "Holy": "blank",
+        "Death": "invalid",
+    }
+    assert dto.elements == payload["elements"]
+    assert dto.immunities == ("Fire",)
+
+    uncertain = _build_creature_payload(
+        "Uncertain Beast",
+        """
+{{Infobox Creature
+| name = Uncertain Beast
+| hp = 100
+| exp = 100
+| physicalDmgMod = 101%>?
+| fireDmgMod = -100%
+}}
+""",
+    )
+    assert uncertain["elements"] == {}
+    assert uncertain["damage_modifier_states"] == {
+        "Physical": "uncertain",
+        "Fire": "unsupported",
+    }
+
+
+def test_creature_parser_removes_visual_media_from_strategy():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Annihilon\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| strategy = [[Image:Annihilon_trap.png|thumb|an example how to trap "
+        "'''Annihilon''']] He is very strong at [[Melee]] damage.\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Annihilon",
+        wikitext,
+    )
+
+    assert payload["strategy"] == (
+        "He is very strong at Melee damage."
+    )
+    assert "thumb" not in payload["strategy"]
+    assert "Annihilon_trap" not in payload["strategy"]
+
+
+def test_creature_parser_removes_nested_media_caption_as_one_block():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Nested Media Probe\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| strategy = [[File:2gs_bloodherbquest.jpg|2 [[Giant Spider]]s at the "
+        "[[Blood Herb Quest]]|thumb|right]] Treat it like a [[Spider]] in combat.\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Nested Media Probe",
+        wikitext,
+    )
+
+    assert payload["strategy"] == (
+        "Treat it like a Spider in combat."
+    )
+    assert "[[" not in payload["strategy"]
+    assert "thumb" not in payload["strategy"]
+    assert "right" not in payload["strategy"]
+
+
+def test_creature_parser_preserves_bare_media_label_in_semantic_prose():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Observer Probe\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| notes = It can also appear as [[File:An Observer Eye 2.gif]] "
+        "when its cord is cut.\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Observer Probe",
+        wikitext,
+    )
+
+    assert payload["notes"] == (
+        "It can also appear as An Observer Eye 2 when its cord is cut."
+    )
+    assert payload["description"] == payload["notes"]
+    assert "File:" not in payload["notes"]
+    assert ".gif" not in payload["notes"]
+
+
+def test_creature_parser_removes_visual_media_but_preserves_surrounding_prose():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Atab\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| notes = [[File:Atab Boundaries.png|thumb|left|300px]] "
+        "If you attempt to entice [[Atab]] beyond his designated boundaries, "
+        "he will despawn.\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Atab",
+        wikitext,
+    )
+
+    assert payload["notes"] == (
+        "If you attempt to entice Atab beyond his designated boundaries, "
+        "he will despawn."
+    )
+    assert "thumb" not in payload["notes"]
+    assert "300px" not in payload["notes"]
+
+
+def test_creature_parser_media_only_semantics_become_explicit_empty():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Media Only Probe\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| behaviour = [[File:Damage.png|thumb|Character taking [[Earth Damage]].]]\n"
+        "| strategy = [[File:Strategy.png|thumb]]\n"
+        "| notes = [[File:Screenshot.png|thumb|left|400px|Screenshot]]\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Media Only Probe",
+        wikitext,
+    )
+
+    assert payload["behavior"] is None
+    assert payload["strategy"] is None
+    assert payload["notes"] is None
+    assert payload["description"] is None
+
+    assert {
+        "behavior",
+        "strategy",
+        "notes",
+        "description",
+    }.issubset(
+        set(payload["source_clear_fields"])
+    )
+
+
+def test_creature_parser_bare_media_reference_drops_namespace_and_extension():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Primal Pack Probe\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| notes = It spawns with the shape of a spider egg "
+        "[[File:Primal Pack Beast.gif]] and changes form one second later.\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Primal Pack Probe",
+        wikitext,
+    )
+
+    assert payload["notes"] == (
+        "It spawns with the shape of a spider egg Primal Pack Beast "
+        "and changes form one second later."
+    )
+    assert "File:" not in payload["notes"]
+    assert ".gif" not in payload["notes"]
+
+
+
+def test_creature_parser_recovers_strategy_wikilink_wrapped_to_next_line():
+    from app.services.bestiary_source import _build_creature_payload
+
+    wikitext = (
+        "{{Infobox Creature\n"
+        "| name = Stone Rhino\n"
+        "| hp = 100\n"
+        "| exp = 100\n"
+        "| strategy = These creatures can only harm you in close combat, "
+        "so maintain your distance unless you're a [[Knight|\n"
+        "knight]]. If you plan to hunt them, a [[Dwarven Ring]] can help "
+        "you avoid [[Drunkenness]].\n"
+        "| location = [[Astral Shaper Ruins]]\n"
+        "}}\n"
+    )
+
+    payload = _build_creature_payload(
+        "Stone Rhino",
+        wikitext,
+    )
+
+    assert payload["strategy"] == (
+        "These creatures can only harm you in close combat, so maintain "
+        "your distance unless you're a knight. If you plan to hunt them, "
+        "a Dwarven Ring can help you avoid Drunkenness."
+    )
+
+    assert "[[" not in payload["strategy"]
+    assert "]]" not in payload["strategy"]
+
+
+def test_strategy_section_preserves_nested_heading_title_without_wiki_delimiters():
+    from app.services.bestiary_source import _strip_strategy_section_markup
+
+    raw = (
+        "First phase instructions.\n"
+        "==== Bakragore's Burden ====\n"
+        "The fight can be made harder and more rewarding."
+    )
+
+    cleaned = _strip_strategy_section_markup(
+        raw
+    )
+
+    assert cleaned == (
+        "First phase instructions. Bakragore's Burden "
+        "The fight can be made harder and more rewarding."
+    )
+
+    assert "====" not in cleaned
+
+
+
+def test_strip_markup_treats_br_as_whitespace_not_comma():
+    from app.services.bestiary_source import _strip_markup
+
+    assert (
+        _strip_markup(
+            "First sentence.<br/><br />Second sentence."
+        )
+        == "First sentence. Second sentence."
+    )
+
+
+def test_strip_markup_preserves_spoiler_section_semantics():
+    from app.services.bestiary_source import _strip_markup
+
+    raw = (
+        "Appears during "
+        "{{Spoiler Section|The Scatterbrained Sorcerer Quest|"
+        "Mission 3: Love's a Wicked Game}}."
+    )
+
+    assert _strip_markup(raw) == (
+        "Appears during The Scatterbrained Sorcerer Quest — "
+        "Mission 3: Love's a Wicked Game."
+    )
+
+
+def test_strip_markup_preserves_mapper_visible_text_only():
+    from app.services.bestiary_source import _strip_markup
+
+    raw = (
+        "The trap room is located "
+        "{{Mapper Coords|132.246|123.75|10|8|text=here}}."
+    )
+
+    assert _strip_markup(raw) == (
+        "The trap room is located here."
+    )
+
+    raw_named = (
+        "One spawn is in "
+        "{{Mapper Coords|text=Darashia Hill|129.7|126.104|7|3}}."
+    )
+
+    assert _strip_markup(raw_named) == (
+        "One spawn is in Darashia Hill."
+    )
+
+
+def test_strip_markup_preserves_sound_message_and_server_message_text():
+    from app.services.bestiary_source import _strip_markup
+
+    assert _strip_markup(
+        'It screams "{{Sound|DEVOUR ME! AHHHH!}}".'
+    ) == 'It screams "DEVOUR ME! AHHHH!".'
+
+    assert _strip_markup(
+        "It spawned at {{Server Message|12:03:55}}."
+    ) == "It spawned at 12:03:55."
+
+    assert _strip_markup(
+        "Yells {{Message|type=sound|Hwaaarrrh!!!}} when reborn."
+    ) == "Yells Hwaaarrrh!!! when reborn."
+
+
+def test_strip_markup_resolves_nested_keyword_inside_message():
+    from app.services.bestiary_source import _strip_markup
+
+    raw = (
+        "You must say "
+        "{{Message|type=chat|{{KW|DEMIHBOULDR SOMMBHA WITHER}}}}."
+    )
+
+    assert _strip_markup(raw) == (
+        "You must say DEMIHBOULDR SOMMBHA WITHER."
+    )
+
+
+def test_strip_markup_drops_ilink_without_leaving_punctuation_gap():
+    from app.services.bestiary_source import _strip_markup
+
+    raw = (
+        "It can be tamed using a "
+        "[[Library Ticket]] {{Ilink|Library Ticket}}."
+    )
+
+    assert _strip_markup(raw) == (
+        "It can be tamed using a Library Ticket."
+    )
+
+
+def test_strip_markup_unknown_template_does_not_join_words():
+    from app.services.bestiary_source import _strip_markup
+
+    assert _strip_markup(
+        "alpha{{Unknown Presentation|x}}beta"
+    ) == "alpha beta"
+
+
+def test_strategy_section_uses_semantic_template_resolution():
+    from app.services.bestiary_source import _strip_strategy_section_markup
+
+    raw = (
+        "The boss yells {{Sound|NOW!}}.<br>"
+        "Say {{Message|type=chat|{{KW|OPEN THE GATE}}}}."
+    )
+
+    assert _strip_strategy_section_markup(raw) == (
+        "The boss yells NOW! Say OPEN THE GATE."
+    )
+
+
+
+def test_semantic_template_boundaries_do_not_add_spaces_inside_quotes():
+    from app.services.bestiary_source import _strip_markup
+
+    assert _strip_markup(
+        'It screams "{{Sound|DEVOUR ME! AHHHH!}}".'
+    ) == 'It screams "DEVOUR ME! AHHHH!".'
+
+
+def test_semantic_template_boundaries_separate_adjacent_words():
+    from app.services.bestiary_source import _strip_markup
+
+    assert _strip_markup(
+        "say{{Sound|NOW!}}when ready"
+    ) == "say NOW! when ready"
+
+
+
+def test_strip_markup_preserves_literal_pipe_inside_nowiki_sound():
+    from app.services.bestiary_source import _strip_markup
+
+    raw = (
+        'Their shout '
+        '{{Sound|<nowiki>O(J-"L J-T =|-° oljent jeh fie!</nowiki>}} '
+        'means "defy the light!" and '
+        '{{Sound|VBOX°}} means "Death!".'
+    )
+
+    assert _strip_markup(raw) == (
+        'Their shout O(J-"L J-T =|-° oljent jeh fie! '
+        'means "defy the light!" and VBOX° means "Death!".'
+    )
+
+
+def test_strip_markup_removes_redundant_period_after_terminal_message_punctuation():
+    from app.services.bestiary_source import _strip_markup
+
+    assert _strip_markup(
+        "The message is {{Sound|You have been roped up!}}."
+    ) == "The message is You have been roped up!"
+
+    assert _strip_markup(
+        "Fight until death?."
+    ) == "Fight until death?"
+
+
 
 def test_field_aware_partial_updates_supplied_fields_while_preserving_missing_fields(
     creature_registry,
@@ -1506,3 +2162,253 @@ def test_synthetic_creature_image_fallback_is_not_authoritative():
         "image_reference"
         in exact_dto.provided_fields
     )
+
+
+def test_strip_markup_normalizes_external_mediawiki_links():
+    from app.services.bestiary_source import _strip_markup
+
+    assert (
+        _strip_markup(
+            "It is an allusion to "
+            "[https://en.wikipedia.org/wiki/Batman Batman]."
+        )
+        == "It is an allusion to Batman."
+    )
+
+    assert (
+        _strip_markup(
+            "Its creator Lionet "
+            "[http://forum.test.tibia.com/thread explained] "
+            "what's behind its story."
+        )
+        == "Its creator Lionet explained what's behind its story."
+    )
+
+    assert (
+        _strip_markup(
+            "The entrance is in the "
+            "[https://tibia.fandom.com/wiki/Mapper?coords=1-2-3 "
+            "Green Claw Swamp], with room to run."
+        )
+        == "The entrance is in the Green Claw Swamp, with room to run."
+    )
+
+
+def test_strip_markup_removes_editorial_reference_blocks():
+    from app.services.bestiary_source import _strip_markup
+
+    assert (
+        _strip_markup(
+            "It may be destroyed with a shovel "
+            "<ref>May 11, 2011 Content Fix "
+            "[https://www.tibia.com/news/?id=1701]</ref>."
+        )
+        == "It may be destroyed with a shovel."
+    )
+
+    assert (
+        _strip_markup(
+            "Visible prose <ref name=\"source\" /> continues."
+        )
+        == "Visible prose continues."
+    )
+
+
+def test_strip_markup_removes_bare_external_link_without_label():
+    from app.services.bestiary_source import _strip_markup
+
+    assert (
+        _strip_markup(
+            "Before [https://example.invalid/reference] after."
+        )
+        == "Before after."
+    )
+
+
+
+def test_duplicate_loot_occurrences_are_matched_one_to_one_and_idempotent(
+    db,
+    creature_registry,
+):
+    raw = fixture("tibiawiki_creature_detail.json")
+    original = "{{Loot Item|1-3|Demon Horn|Rare}}"
+    replacement = (
+        "{{Loot Item|1|Crystal Coin|common}}\n"
+        "{{Loot Item|500|Crystal Coin|very rare}}"
+    )
+
+    assert original in raw["parse"]["wikitext"]["*"]
+
+    raw["parse"]["wikitext"]["*"] = (
+        raw["parse"]["wikitext"]["*"].replace(
+            original,
+            replacement,
+        )
+    )
+
+    created = _apply_detail(db, raw)
+    db.flush()
+
+    creature = db.query(Creature).one()
+
+    def signatures():
+        return sorted(
+            (
+                loot.rarity,
+                loot.min_amount,
+                loot.max_amount,
+            )
+            for loot in creature.loot_items
+            if loot.normalized_name == "crystal coin"
+        )
+
+    assert created.status == "created"
+    assert signatures() == [
+        ("Common", 1, 1),
+        ("Very Rare", 500, 500),
+    ]
+
+    version = creature.data_version
+
+    unchanged = _apply_detail(db, raw)
+    db.flush()
+
+    assert unchanged.status == "unchanged"
+    assert creature.data_version == version
+    assert signatures() == [
+        ("Common", 1, 1),
+        ("Very Rare", 500, 500),
+    ]
+
+
+def test_duplicate_loot_occurrence_real_change_updates_only_one_row(
+    db,
+    creature_registry,
+):
+    raw = fixture("tibiawiki_creature_detail.json")
+    original = "{{Loot Item|1-3|Demon Horn|Rare}}"
+
+    initial = (
+        "{{Loot Item|1|Crystal Coin|common}}\n"
+        "{{Loot Item|500|Crystal Coin|very rare}}"
+    )
+
+    raw["parse"]["wikitext"]["*"] = (
+        raw["parse"]["wikitext"]["*"].replace(
+            original,
+            initial,
+        )
+    )
+
+    _apply_detail(db, raw)
+    db.flush()
+
+    creature = db.query(Creature).one()
+    version = creature.data_version
+
+    changed = fixture("tibiawiki_creature_detail.json")
+    updated = (
+        "{{Loot Item|2|Crystal Coin|uncommon}}\n"
+        "{{Loot Item|500|Crystal Coin|very rare}}"
+    )
+
+    changed["parse"]["wikitext"]["*"] = (
+        changed["parse"]["wikitext"]["*"].replace(
+            original,
+            updated,
+        )
+    )
+
+    result = _apply_detail(db, changed)
+    db.flush()
+
+    signatures = sorted(
+        (
+            loot.rarity,
+            loot.min_amount,
+            loot.max_amount,
+        )
+        for loot in creature.loot_items
+        if loot.normalized_name == "crystal coin"
+    )
+
+    assert result.status == "updated"
+    assert creature.data_version == version + 1
+    assert signatures == [
+        ("Uncommon", 2, 2),
+        ("Very Rare", 500, 500),
+    ]
+
+    replay_version = creature.data_version
+
+    replay = _apply_detail(db, changed)
+    db.flush()
+
+    assert replay.status == "unchanged"
+    assert creature.data_version == replay_version
+
+
+def test_duplicate_loot_occurrences_preserve_zero_amount_as_real_change(
+    db,
+    creature_registry,
+):
+    raw = fixture("tibiawiki_creature_detail.json")
+    original = "{{Loot Item|1-3|Demon Horn|Rare}}"
+
+    # Intentionally put the exact 100-row first. The matcher must reserve
+    # that occurrence before assigning the changed range to the other row.
+    initial = (
+        "{{Loot Item|100|Crystalline Arrow}}\n"
+        "{{Loot Item|1-100|Crystalline Arrow}}"
+    )
+
+    raw["parse"]["wikitext"]["*"] = (
+        raw["parse"]["wikitext"]["*"].replace(
+            original,
+            initial,
+        )
+    )
+
+    _apply_detail(db, raw)
+    db.flush()
+
+    creature = db.query(Creature).one()
+
+    changed = fixture("tibiawiki_creature_detail.json")
+    updated = (
+        "{{Loot Item|0-100|Crystalline Arrow}}\n"
+        "{{Loot Item|100|Crystalline Arrow}}"
+    )
+
+    changed["parse"]["wikitext"]["*"] = (
+        changed["parse"]["wikitext"]["*"].replace(
+            original,
+            updated,
+        )
+    )
+
+    result = _apply_detail(db, changed)
+    db.flush()
+
+    amounts = sorted(
+        (
+            loot.min_amount,
+            loot.max_amount,
+        )
+        for loot in creature.loot_items
+        if loot.normalized_name == "crystalline arrow"
+    )
+
+    assert result.status == "updated"
+    assert amounts == [
+        (0, 100),
+        (100, 100),
+    ]
+
+    version = creature.data_version
+
+    replay = _apply_detail(db, changed)
+    db.flush()
+
+    assert replay.status == "unchanged"
+    assert creature.data_version == version

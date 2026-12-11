@@ -23,6 +23,14 @@ from app.services.mock_data import MOCK_CREATURE
 logger = logging.getLogger(__name__)
 
 _LINK_RE = re.compile(r"\[\[(?:[^|\]]+\|)?([^\]]+)\]\]")
+_EXTERNAL_LINK_RE = re.compile(
+    r"\[(https?://[^\s\]]+)(?:\s+([^\]]+))?\]",
+    re.I,
+)
+_REF_RE = re.compile(
+    r"<ref\b[^>]*>.*?</ref\s*>|<ref\b[^>]*/\s*>",
+    re.I | re.S,
+)
 _HTML_RE = re.compile(r"<[^>]+>")
 _COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 _DANGLING_COMMENT_RE = re.compile(r"<!--.*$", re.S)
@@ -177,6 +185,194 @@ def _is_semantic_empty_text(value: object) -> bool:
     return marker in _SEMANTIC_EMPTY_TEXT
 
 
+def _replace_semantic_templates(
+    value: str,
+) -> str:
+    """
+    Resolve a bounded set of TibiaWiki templates whose visible arguments
+    carry semantic prose.
+
+    Unknown templates remain untouched here and are handled later by the
+    generic presentation-template cleanup.
+    """
+    text = value or ""
+
+    def with_boundaries(
+        match: re.Match,
+        visible: str,
+    ) -> str:
+        visible = str(
+            visible or ""
+        ).strip()
+
+        if not visible:
+            return " "
+
+        before = (
+            match.string[
+                match.start() - 1
+            ]
+            if match.start() > 0
+            else ""
+        )
+
+        after = (
+            match.string[
+                match.end()
+            ]
+            if match.end() < len(
+                match.string
+            )
+            else ""
+        )
+
+        prefix = (
+            " "
+            if (
+                before
+                and before.isalnum()
+                and visible[0].isalnum()
+            )
+            else ""
+        )
+
+        suffix = (
+            " "
+            if (
+                after
+                and after.isalnum()
+                and not visible[-1].isspace()
+            )
+            else ""
+        )
+
+        return (
+            prefix
+            + visible
+            + suffix
+        )
+
+    def replace(match: re.Match) -> str:
+        inner = match.group(0)[2:-2].strip()
+
+        if not inner:
+            return match.group(0)
+
+        parts = [
+            part.strip()
+            for part in inner.split("|")
+        ]
+
+        name = parts[0].casefold()
+
+        args = parts[1:]
+
+        positional = []
+        named = {}
+
+        for arg in args:
+            if not arg:
+                continue
+
+            named_match = re.match(
+                r"^([A-Za-z][A-Za-z0-9 _-]*)\s*=(.*)$",
+                arg,
+                flags=re.S,
+            )
+
+            if named_match is None:
+                positional.append(arg)
+                continue
+
+            key = (
+                named_match.group(1)
+                .strip()
+                .casefold()
+            )
+
+            raw_value = (
+                named_match.group(2)
+                .strip()
+            )
+
+            if key:
+                named[key] = raw_value
+
+        if name == "spoiler section":
+            if not positional:
+                return " "
+
+            return with_boundaries(
+                match,
+                " — ".join(
+                    positional
+                ),
+            )
+
+        if name == "mapper coords":
+            visible = str(
+                named.get("text")
+                or ""
+            ).strip()
+
+            return with_boundaries(
+                match,
+                visible,
+            )
+
+        if name in {
+            "sound",
+            "server message",
+            "kw",
+        }:
+            visible = "|".join(
+                positional
+            ).strip()
+
+            return with_boundaries(
+                match,
+                visible,
+            )
+
+        if name == "message":
+            visible = str(
+                named.get("text")
+                or "|".join(
+                    positional
+                )
+            ).strip()
+
+            return with_boundaries(
+                match,
+                visible,
+            )
+
+        # Ilink is an icon/display helper. The semantic item name normally
+        # already exists immediately next to it.
+        if name == "ilink":
+            return " "
+
+        return match.group(0)
+
+    # _TEMPLATE_RE matches innermost templates. Repeating allows constructs
+    # such as:
+    #
+    # {{Message|type=chat|{{KW|SOME WORDS}}}}
+    #
+    # to resolve KW first and Message second.
+    for _iteration in range(12):
+        updated = _TEMPLATE_RE.sub(
+            replace,
+            text,
+        )
+
+        if updated == text:
+            break
+
+        text = updated
+
+    return text
+
 
 def _strip_markup(value: str) -> str:
     text = html.unescape(value or "")
@@ -191,10 +387,27 @@ def _strip_markup(value: str) -> str:
     text = _COMMENT_RE.sub("", text)
     text = _DANGLING_COMMENT_RE.sub("", text)
 
-    text = (
-        text.replace("<br />", ", ")
-        .replace("<br/>", ", ")
-        .replace("<br>", ", ")
+    # References are provider/editorial provenance, not canonical
+    # creature prose. Remove the entire block rather than leaving
+    # citation labels or bare URLs behind.
+    text = _REF_RE.sub(" ", text)
+
+    # Preserve semantic arguments from known provider templates before the
+    # generic template cleanup removes presentation markup.
+    text = _replace_semantic_templates(text)
+
+    # Media wikilinks must be handled before the generic wikilink regex.
+    # _LINK_RE cannot safely parse nested links inside media captions.
+    text = _remove_media_wikilinks(
+        text,
+        preserve_bare_label=True,
+    )
+
+    text = re.sub(
+        r"<br\s*/?>",
+        " ",
+        text,
+        flags=re.I,
     )
 
     text = _LINK_RE.sub(
@@ -202,15 +415,38 @@ def _strip_markup(value: str) -> str:
         text,
     )
 
+    text = _EXTERNAL_LINK_RE.sub(
+        lambda match: (
+            f" {match.group(2).strip()} "
+            if match.group(2)
+            else " "
+        ),
+        text,
+    )
+
     previous = None
     while previous != text:
         previous = text
-        text = _TEMPLATE_RE.sub("", text)
+        text = _TEMPLATE_RE.sub(" ", text)
 
     text = _HTML_RE.sub("", text)
     text = text.replace("'''", "").replace("''", "")
     text = text.replace("&nbsp;", " ")
     text = re.sub(r"\s+", " ", text)
+
+    # Cleanup whitespace introduced when a presentation-only template or
+    # media block immediately precedes punctuation. Preserve spaced ellipses.
+    text = re.sub(
+        r"\s+([,;:!?]|\.(?!\.))",
+        r"\1",
+        text,
+    )
+
+    text = re.sub(
+        r"([!?])\.",
+        r"\1",
+        text,
+    )
 
     cleaned = text.strip(" ,")
 
@@ -247,8 +483,20 @@ def _parse_lsth_transclusion(
     }
 
 
-def _remove_media_wikilinks(value: str) -> str:
-    """Remove File:/Image: wikilinks, including links with nested captions."""
+def _remove_media_wikilinks(
+    value: str,
+    *,
+    preserve_bare_label: bool = False,
+) -> str:
+    """
+    Remove File:/Image: wikilinks, including links with nested captions.
+
+    For ordinary infobox prose, preserve_bare_label=True keeps the semantic
+    label of a bare media reference such as [[File:Alternate Form.gif]] while
+    removing the namespace and extension.
+
+    Media references with presentation options/captions are removed entirely.
+    """
     text = value or ""
     output: List[str] = []
     cursor = 0
@@ -289,7 +537,28 @@ def _remove_media_wikilinks(value: str) -> str:
         target = inner.split("|", 1)[0].strip().casefold()
 
         if target.startswith("file:") or target.startswith("image:"):
-            output.append(" ")
+            parts = inner.split("|")
+
+            if preserve_bare_label and len(parts) == 1:
+                label = parts[0].strip()
+
+                if ":" in label:
+                    label = label.split(":", 1)[1].strip()
+
+                label = re.sub(
+                    r"\.(?:gif|png|webp|jpe?g)$",
+                    "",
+                    label,
+                    flags=re.I,
+                )
+
+                output.append(
+                    f" {label} "
+                    if label
+                    else " "
+                )
+            else:
+                output.append(" ")
         else:
             output.append(block)
 
@@ -361,15 +630,11 @@ def _strip_strategy_section_markup(value: str) -> str:
     # File/Image links are presentation evidence, not strategy prose.
     text = _remove_media_wikilinks(text)
 
-    # Preserve message/dialogue text before removing the remaining templates.
-    previous = None
-    while previous != text:
-        previous = text
-
-        text = _MESSAGE_TEMPLATE_RE.sub(
-            lambda match: match.group(1).strip(),
-            text,
-        )
+    # Apply the same bounded semantic-template contract used by infobox
+    # fields before removing any remaining presentation templates.
+    text = _replace_semantic_templates(
+        text
+    )
 
     previous = None
     while previous != text:
@@ -415,6 +680,14 @@ def _strip_strategy_section_markup(value: str) -> str:
 
         if not line:
             continue
+
+        # Nested strategy subsections carry semantic structure, but the
+        # MediaWiki heading delimiters themselves are presentation markup.
+        # Preserve the title while removing sequences such as ==== ... ====.
+        heading_match = _WIKI_HEADING_RE.match(line)
+
+        if heading_match is not None:
+            line = heading_match.group(2).strip()
 
         cleaned = _strip_markup(line)
 
@@ -468,6 +741,66 @@ def _extract_infobox_param_map(wikitext: str) -> Dict[str, str]:
     return params
 
 
+def _complete_wrapped_wikilink_infobox_value(
+    wikitext: str,
+    key: str,
+    value: Optional[str],
+) -> Optional[str]:
+    """
+    Recover a provider value only when a MediaWiki [[wikilink is visibly
+    unfinished at the end of the first infobox line.
+
+    Continuation stops as soon as the wikilink balances. If another infobox
+    parameter begins before that happens, preserve the original value rather
+    than guessing.
+    """
+    original = str(value or "").strip()
+
+    if not original:
+        return value
+
+    if original.count("[[") <= original.count("]]"):
+        return value
+
+    key_re = re.compile(
+        rf"^\|\s*{re.escape(key)}\s*=\s*(.*)$",
+        re.I,
+    )
+    param_re = re.compile(
+        r"^\|\s*([^=\n]+?)\s*=\s*(.*)$"
+    )
+
+    lines = wikitext.splitlines()
+
+    for index, line in enumerate(lines):
+        match = key_re.match(line)
+
+        if match is None:
+            continue
+
+        pieces = [
+            match.group(1).strip()
+        ]
+
+        for continuation in lines[index + 1:]:
+            if param_re.match(continuation):
+                return value
+
+            continuation = continuation.strip()
+
+            if continuation:
+                pieces.append(continuation)
+
+            combined = " ".join(pieces).strip()
+
+            if combined.count("[[") <= combined.count("]]"):
+                return combined
+
+        return value
+
+    return value
+
+
 def _dedupe_reference_values(
     values: List[str],
 ) -> List[str]:
@@ -509,7 +842,19 @@ def _extract_links(value: str) -> List[str]:
     if links:
         return _dedupe_reference_values(links)
 
-    cleaned = _strip_markup(value)
+    # Mapper coordinates are spatial/presentation evidence, not location
+    # names. Keep their text= label in normal prose via _strip_markup(),
+    # but exclude the whole template from canonical location references.
+    location_value = re.sub(
+        r"\{\{\s*Mapper Coords\b[^{}]*\}\}",
+        " ",
+        value or "",
+        flags=re.I,
+    )
+
+    cleaned = _strip_markup(
+        location_value
+    )
 
     if not cleaned:
         return []
@@ -604,6 +949,65 @@ def _to_int(value: Optional[str]) -> Optional[int]:
 
 def _to_bool(value: Optional[str]) -> bool:
     return str(value or "").strip().lower() in {"yes", "true", "1"}
+
+
+_CREATURE_DAMAGE_MODIFIER_FIELDS = {
+    "physicaldmgmod": "Physical",
+    "firedmgmod": "Fire",
+    "icedmgmod": "Ice",
+    "energydmgmod": "Energy",
+    "earthdmgmod": "Earth",
+    "holydmgmod": "Holy",
+    "deathdmgmod": "Death",
+    "drowndmgmod": "Drown",
+    "hp" + "drain" + "dmg" + "mod": "Life Drain",
+}
+
+
+def _parse_creature_damage_modifiers(
+    params: Dict[str, str],
+) -> tuple[Dict[str, int], Dict[str, str]]:
+    values: Dict[str, int] = {}
+    states: Dict[str, str] = {}
+    unknown_values = {"?", "??", "--", "unknown", "unknown.", "n/a", "n.a.", "none"}
+
+    for parameter, element in _CREATURE_DAMAGE_MODIFIER_FIELDS.items():
+        if parameter not in params:
+            continue
+
+        raw_value = html.unescape(params[parameter]).strip()
+        normalized_value = raw_value.casefold()
+        if not raw_value:
+            states[element] = "blank"
+            continue
+        if normalized_value in unknown_values:
+            states[element] = "unknown"
+            continue
+
+        if re.fullmatch(r"-\d+\s*%.*", raw_value):
+            states[element] = "unsupported"
+            continue
+
+        match = re.fullmatch(r"(\d+)\s*%(.*)", raw_value)
+        if match is None:
+            states[element] = "invalid"
+            continue
+        suffix = match.group(2).strip()
+        if suffix and any(marker in suffix for marker in ("?", "<", ">", "~")):
+            states[element] = "uncertain"
+            continue
+        if suffix:
+            states[element] = "invalid"
+            continue
+
+        percentage = int(match.group(1))
+        if percentage > 2_147_483_647:
+            states[element] = "invalid"
+            continue
+        values[element] = percentage
+        states[element] = "known"
+
+    return values, states
 
 
 def _infer_classification(*, name: str, creature_class: Optional[str], bestiary_class: Optional[str]) -> Optional[str]:
@@ -864,7 +1268,11 @@ def _build_creature_payload(
         if "behaviour" in params
         else params.get("behavior")
     )
-    raw_strategy = params.get("strategy")
+    raw_strategy = _complete_wrapped_wikilink_infobox_value(
+        wikitext,
+        "strategy",
+        params.get("strategy"),
+    )
     raw_location = params.get("location")
 
     bestiary_text = optional_text(raw_bestiary_text)
@@ -891,6 +1299,119 @@ def _build_creature_payload(
 
     locations = _extract_links(raw_location or "")
     loot_items = _extract_loot_items(wikitext)
+    elements, damage_modifier_states = _parse_creature_damage_modifiers(params)
+    immunities = [
+        element
+        for element, percentage in elements.items()
+        if percentage == 0
+    ]
+
+    # Source absence, blank source fields, and explicit semantic-empty source
+    # values are three distinct contracts.
+    #
+    #   absent:
+    #       no provider evidence -> preserve canonical
+    #
+    #   present but blank:
+    #       provider currently supplies no value -> clear only a canonical
+    #       semantic placeholder, never useful canonical prose
+    #
+    #   present with Unknown/None/?/N/A or markup that sanitizes empty:
+    #       explicit semantic-empty evidence -> stale canonical may be cleared
+    #
+    # This prevents an empty "| behaviour =" from erasing useful historical
+    # knowledge while still removing legacy canonical values such as
+    # "Unknown." and "None.".
+    source_clear_fields: set[str] = set()
+    source_blank_fields: set[str] = set()
+
+    bestiary_text_supplied = (
+        "bestiarytext" in params
+    )
+    notes_supplied = (
+        "notes" in params
+    )
+    behavior_supplied = (
+        "behaviour" in params
+        or "behavior" in params
+    )
+    strategy_supplied = (
+        "strategy" in params
+    )
+    location_supplied = (
+        "location" in params
+    )
+
+    def classify_empty_source(
+        field: str,
+        *,
+        supplied: bool,
+        raw_values: tuple[object, ...],
+        parsed_value: object,
+    ) -> None:
+        if not supplied:
+            return
+
+        if parsed_value not in (None, "", [], ()):
+            return
+
+        supplied_raw = [
+            value
+            for value in raw_values
+            if value is not None
+        ]
+
+        has_nonblank_raw = any(
+            bool(str(value).strip())
+            for value in supplied_raw
+        )
+
+        if has_nonblank_raw:
+            source_clear_fields.add(field)
+        else:
+            source_blank_fields.add(field)
+
+    classify_empty_source(
+        "behavior",
+        supplied=behavior_supplied,
+        raw_values=(raw_behavior,),
+        parsed_value=behavior,
+    )
+
+    if strategy_transclusion is None:
+        classify_empty_source(
+            "strategy",
+            supplied=strategy_supplied,
+            raw_values=(raw_strategy,),
+            parsed_value=strategy,
+        )
+
+    classify_empty_source(
+        "description",
+        supplied=(
+            bestiary_text_supplied
+            or notes_supplied
+        ),
+        raw_values=(
+            raw_bestiary_text,
+            raw_notes,
+        ),
+        parsed_value=description,
+    )
+
+    classify_empty_source(
+        "notes",
+        supplied=notes_supplied,
+        raw_values=(raw_notes,),
+        parsed_value=notes,
+    )
+
+    classify_empty_source(
+        "locations",
+        supplied=location_supplied,
+        raw_values=(raw_location,),
+        parsed_value=locations,
+    )
 
     # Source absence, blank source fields, and explicit semantic-empty source
     # values are three distinct contracts.
@@ -1074,6 +1595,9 @@ def _build_creature_payload(
         "spawn_locations": [],
         "weaknesses": [],
         "resistances": [],
+        "elements": elements,
+        "immunities": immunities,
+        "damage_modifier_states": damage_modifier_states,
         "locations": locations,
         "related_tasks": [],
         "bestiary_class": bestiary_class,

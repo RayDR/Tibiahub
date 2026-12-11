@@ -83,6 +83,7 @@ def test_hunt_search_snapshot_expires_after_one_week(client, db):
     )
     db.add(old)
     db.commit()
+    old_activity_id = old.id
 
     response = client.get(
         "/api/v1/me/activity",
@@ -91,4 +92,4 @@ def test_hunt_search_snapshot_expires_after_one_week(client, db):
     )
     assert response.status_code == 200
     assert response.json() == []
-    assert db.query(UserActivity).filter(UserActivity.id == old.id).first() is None
+    assert db.query(UserActivity).filter(UserActivity.id == old_activity_id).first() is None

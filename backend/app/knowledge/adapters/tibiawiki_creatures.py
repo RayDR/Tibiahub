@@ -36,6 +36,7 @@ from app.services.creature_source_policy import (
 
 MAX_CREATURE_PAYLOAD_BYTES = 2 * 1024 * 1024
 MAX_CATALOG_BATCH = 50
+MAX_CATALOG_ENTITY_LIMIT = 1_000_000
 _UNSAFE_TEXT = re.compile(r"<\s*script\b|javascript\s*:|\bon(?:error|load)\s*=", re.I)
 
 
@@ -281,7 +282,12 @@ def _detail_parts(raw: dict[str, Any]) -> tuple[str, str, str, dict[str, Any]]:
 
 class TibiaWikiCreatureAdapter:
     provider_code = "tibiawiki"
-    job_types = ("creature_catalog", "creature_detail", "creature_renormalize")
+    job_types = (
+        "creature_catalog",
+        "creature_detail",
+        "creature_renormalize",
+        "creature_modifiers_renormalize",
+    )
 
     def __init__(self, client: TibiaWikiCreatureClient | None = None):
         self.client = client or HttpTibiaWikiCreatureClient()
@@ -296,8 +302,34 @@ class TibiaWikiCreatureAdapter:
                 raise ValueError("Creature catalog jobs require an explicit batch_limit between 1 and 50")
             if payload:
                 raise ValueError("Creature catalog jobs do not accept a payload")
-            if set(scope) != {"batch_limit"}:
-                raise ValueError("Manual creature catalog jobs accept only batch_limit")
+            if set(scope) - {"batch_limit", "entity_limit", "continuation", "members_seen"}:
+                raise ValueError("Creature catalog scope contains unsupported fields")
+            entity_limit = scope.get("entity_limit")
+            if entity_limit is not None and (
+                not isinstance(entity_limit, int)
+                or isinstance(entity_limit, bool)
+                or not 1 <= entity_limit <= MAX_CATALOG_ENTITY_LIMIT
+            ):
+                raise ValueError("Creature catalog entity_limit must be a positive bounded integer")
+            members_seen = scope.get("members_seen", 0)
+            if (
+                not isinstance(members_seen, int)
+                or isinstance(members_seen, bool)
+                or members_seen < 0
+                or (entity_limit is not None and members_seen >= entity_limit)
+                or (entity_limit is None and members_seen != 0)
+            ):
+                raise ValueError("Creature catalog members_seen is invalid")
+            continuation = scope.get("continuation")
+            if continuation is not None and (
+                not isinstance(continuation, str)
+                or not continuation
+                or len(continuation) > 512
+                or any(ord(character) < 32 for character in continuation)
+            ):
+                raise ValueError("Creature catalog continuation is invalid")
+            if members_seen and continuation is None:
+                raise ValueError("Creature catalog continuation is required after the first page")
             return
         allowed = {"external_id", "page_title"}
         if set(payload) - allowed or set(scope) - {"language"}:
@@ -310,13 +342,13 @@ class TibiaWikiCreatureAdapter:
             raise ValueError("TibiaWiki creature external IDs must be numeric page IDs")
         if page_title and (len(page_title) > 255 or any(ord(character) < 32 for character in page_title)):
             raise ValueError("Creature page titles must be safe and no longer than 255 characters")
-        if job_type == "creature_renormalize" and not external_id:
+        if job_type.endswith("_renormalize") and not external_id:
             raise ValueError("Creature renormalization requires the stable external ID")
 
     def fetch(self, request: KnowledgeFetchRequest) -> KnowledgeFetchResult:
         if request.job_type == "creature_catalog":
             return self._fetch_catalog(request)
-        if request.job_type == "creature_renormalize" and "_stored_document" in request.payload:
+        if request.job_type in {"creature_renormalize", "creature_modifiers_renormalize"} and "_stored_document" in request.payload:
             raw = request.payload["_stored_document"]
             if not isinstance(raw, dict):
                 raise MalformedProviderPayloadError()
@@ -326,6 +358,8 @@ class TibiaWikiCreatureAdapter:
                 partial=bool(payload.get("missing_fields")),
                 provider_metadata={"source": "stored_document"},
             )
+        if request.job_type == "creature_modifiers_renormalize":
+            raise MalformedProviderPayloadError()
         raw = self.client.fetch_detail(
             external_id=str(request.payload.get("external_id") or "").strip() or None,
             page_title=str(request.payload.get("page_title") or "").strip() or None,
@@ -343,8 +377,12 @@ class TibiaWikiCreatureAdapter:
 
     def _fetch_catalog(self, request: KnowledgeFetchRequest) -> KnowledgeFetchResult:
         continuation = str(request.scope.get("continuation") or "").strip() or None
-        limit = int(request.scope["batch_limit"])
-        raw = self.client.fetch_catalog(continuation=continuation, limit=limit)
+        batch_limit = int(request.scope["batch_limit"])
+        entity_limit = request.scope.get("entity_limit")
+        members_seen = int(request.scope.get("members_seen") or 0)
+        remaining = entity_limit - members_seen if entity_limit is not None else None
+        request_limit = min(batch_limit, remaining) if remaining is not None else batch_limit
+        raw = self.client.fetch_catalog(continuation=continuation, limit=request_limit)
         if _serialized_size(raw) > MAX_CREATURE_PAYLOAD_BYTES:
             raise OversizedProviderResponseError()
         if raw.get("error"):
@@ -354,6 +392,7 @@ class TibiaWikiCreatureAdapter:
             raise MalformedProviderPayloadError()
         children: list[KnowledgeChildJobRequest] = []
         invalid_members = 0
+        detail_jobs_added = 0
         for member in members:
             external_id = str(member.get("pageid") or "").strip() if isinstance(member, dict) else ""
             title = str(member.get("title") or "").strip() if isinstance(member, dict) else ""
@@ -365,6 +404,8 @@ class TibiaWikiCreatureAdapter:
             ):
                 invalid_members += 1
                 continue
+            if remaining is not None and detail_jobs_added >= remaining:
+                break
             children.append(
                 KnowledgeChildJobRequest(
                     job_type="creature_detail",
@@ -374,13 +415,21 @@ class TibiaWikiCreatureAdapter:
                     allow_completed_recreate=True,
                 )
             )
+            detail_jobs_added += 1
         next_token = str((raw.get("continue") or {}).get("cmcontinue") or "").strip() or None
-        if next_token:
+        next_members_seen = members_seen + detail_jobs_added
+        if next_token and (entity_limit is None or next_members_seen < entity_limit):
+            next_scope = {"batch_limit": batch_limit, "continuation": next_token}
+            if entity_limit is not None:
+                next_scope.update({
+                    "entity_limit": entity_limit,
+                    "members_seen": next_members_seen,
+                })
             children.append(
                 KnowledgeChildJobRequest(
                     job_type="creature_catalog",
                     entity_type="creature",
-                    scope={"batch_limit": limit, "continuation": next_token},
+                    scope=next_scope,
                     priority=90,
                     allow_completed_recreate=True,
                 )
@@ -390,11 +439,18 @@ class TibiaWikiCreatureAdapter:
             provider_document_id=f"catalog:creatures:{continuation or 'first'}",
             raw_json=raw,
             version="mediawiki-v1",
-            metadata={"document_kind": "creature_catalog", "batch_limit": limit},
+            metadata={
+                "document_kind": "creature_catalog",
+                "batch_limit": batch_limit,
+                "entity_limit": entity_limit,
+            },
         )
         return KnowledgeFetchResult(
             documents=(document,),
-            cursor={"continuation": next_token, "members_processed": len(children) - int(bool(next_token))},
+            cursor={
+                "continuation": next_token if entity_limit is None or next_members_seen < entity_limit else None,
+                "members_processed": next_members_seen,
+            },
             partial=invalid_members > 0,
             provider_metadata={"invalid_members": invalid_members},
             child_jobs=tuple(children),
@@ -471,7 +527,11 @@ class TibiaWikiCreatureAdapter:
         )
 
         return KnowledgeNormalizationResult(
-            action="upsert",
+            action=(
+                "damage_modifiers"
+                if context.job_type == "creature_modifiers_renormalize"
+                else "upsert"
+            ),
             candidate=CanonicalEntityCandidate(
                 entity_type="creature",
                 canonical_name=dto.canonical_name,

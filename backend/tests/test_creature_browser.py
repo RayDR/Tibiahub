@@ -1,5 +1,5 @@
 from app.models import Creature, Element, HuntZone, Loot, SpawnLocation
-from app.models.creature import creature_weaknesses
+from app.models.creature import creature_resistances, creature_weaknesses
 
 
 def seed_creature(db):
@@ -65,6 +65,27 @@ def test_creature_preview_contains_real_relationship_data(client, db):
         "damage_percent": 110,
         "delta_percent": 10,
     }]
+
+
+def test_creature_preview_projects_zero_damage_as_immunity(client, db):
+    creature = seed_creature(db)
+    fire = db.query(Element).filter_by(name="Fire").one()
+    db.execute(
+        creature_resistances.insert().values(
+            creature_id=creature.id,
+            element_id=fire.id,
+            percentage=0,
+        )
+    )
+    response = client.get(f"/api/v1/creatures/{creature.id}/preview")
+
+    assert response.status_code == 200
+    assert {
+        "name": "Fire",
+        "kind": "immunity",
+        "damage_percent": 0,
+        "delta_percent": -100,
+    } in response.json()["combat_modifiers"]
 
 
 def test_browser_page_returns_authoritative_total(client, db):

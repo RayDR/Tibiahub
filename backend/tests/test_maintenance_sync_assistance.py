@@ -12,6 +12,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.core.security import create_access_token
 from app.db.database import Base
+from app.knowledge.services.bootstrap import KnowledgeFullSyncResult, KnowledgeFullSyncService
 from app.models.maintenance_sync import MaintenanceHold, SyncJobPhase
 from app.models.raffle import RaffleEligibilitySnapshot, RaffleRun
 from app.models.workspace_audit import WorkspaceAudit
@@ -234,7 +235,7 @@ def test_full_plan_claim_recovery_cancel_and_retry_classification(db):
         operation_label="Full durable sync test", max_retries=2,
     )
     phases = db.query(SyncJobPhase).filter_by(job_id=job.id).order_by(SyncJobPhase.order_index).all()
-    assert [row.phase_key for row in phases] == ["creatures", "bosses", "items", "quests", "hunt-zones", "images", "knowledge", "guild-rosters"]
+    assert [row.phase_key for row in phases] == ["items", "quests", "hunt-zones", "images", "knowledge", "guild-rosters"]
     assert SyncService.claim_next(db, "worker-a") == job.id
     assert SyncService.claim_next(db, "worker-b") is None
     job.lease_expires_at = datetime.now(UTC) - timedelta(seconds=1); db.commit()
@@ -251,6 +252,29 @@ def test_full_plan_claim_recovery_cancel_and_retry_classification(db):
     assert SyncService.classify_provider_error(ValueError("bad payload"))[:2] == ("invalid_payload", False)
     database_error = DataError("INSERT", {}, OverflowError("integer out of range"))
     assert SyncService.classify_provider_error(database_error)[:2] == ("database_constraint", False)
+
+
+def test_creature_knowledge_phase_passes_total_limit_to_catalog_enqueue(db, monkeypatch):
+    job = SyncService.create_job(
+        db,
+        job_type="creatures",
+        job_limit=1,
+        batch_size=50,
+    )
+    phase = db.query(SyncJobPhase).filter_by(job_id=job.id, phase_key="creatures").one()
+    captured = {}
+
+    def enqueue(_db, **kwargs):
+        captured.update(kwargs)
+        return KnowledgeFullSyncResult((), created_count=0, skipped_count=0)
+
+    monkeypatch.setattr(KnowledgeFullSyncService, "enqueue", staticmethod(enqueue))
+    result = asyncio.run(SyncService._run_knowledge_phase(db, job, phase))
+
+    assert captured["entity_limit"] == 1
+    assert captured["provider_ids"] == {"tibiawiki"}
+    assert captured["entity_types"] == {"creature"}
+    assert result["processed"] == 0
 
 
 def test_generated_creature_ids_fit_postgresql_integer_range():
@@ -283,9 +307,9 @@ def test_worker_retries_temporary_failure_continues_after_permanent_phase_and_re
 
     async def fake_segment(_db, _job, target, **_kwargs):
         attempts[target] = attempts.get(target, 0) + 1
-        if target == "creatures":
+        if target == "items":
             raise ValueError("permanent invalid provider payload")
-        if target == "bosses" and attempts[target] == 1:
+        if target == "quests" and attempts[target] == 1:
             raise httpx.ReadTimeout("temporary timeout")
         return {"processed": 1, "failed": 0, "summary": {f"{target}_processed": 1}}
 
@@ -298,8 +322,8 @@ def test_worker_retries_temporary_failure_continues_after_permanent_phase_and_re
         job = check.get(sync_module.SyncJob, job_id)
         phases = {row.phase_key: row for row in check.query(SyncJobPhase).filter_by(job_id=job_id)}
         assert job.status == "completed_with_errors"
-        assert phases["creatures"].status == "failed" and phases["creatures"].error_category == "invalid_payload"
-        assert phases["bosses"].status == "completed" and phases["bosses"].attempt_count == 2
-        assert phases["items"].status == "completed"
+        assert phases["items"].status == "failed" and phases["items"].error_category == "invalid_payload"
+        assert phases["quests"].status == "completed" and phases["quests"].attempt_count == 2
+        assert phases["hunt-zones"].status == "completed"
         assert check.query(MaintenanceHold).filter_by(owner_job_id=job_id, released_at=None).count() == 0
     engine.dispose()

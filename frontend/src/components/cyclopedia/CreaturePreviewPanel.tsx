@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, ExternalLink, MapPin, Sparkles, Sword } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 
 import ImageWithFallback from '../ImageWithFallback';
 import { creatureBrowserApi, type CreatureCombatModifier, type CreaturePreview } from '../../services/creatureBrowser';
@@ -12,7 +13,8 @@ const difficultyClass = (difficulty?: string | null) => {
   return 'creature-difficulty creature-difficulty-success';
 };
 
-const modifierValue = (modifier: CreatureCombatModifier) => {
+const modifierValue = (modifier: CreatureCombatModifier, immunityLabel: string) => {
+  if (modifier.kind === 'immunity') return immunityLabel;
   if (modifier.delta_percent == null) return '—';
   const value = modifier.delta_percent;
   return `${value > 0 ? '+' : ''}${value}%`;
@@ -24,6 +26,7 @@ interface CreaturePreviewPanelProps {
 }
 
 export default function CreaturePreviewPanel({ creatureId, kind = 'creature' }: CreaturePreviewPanelProps) {
+  const { t } = useTranslation();
   const [preview, setPreview] = useState<CreaturePreview | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
@@ -96,10 +99,10 @@ export default function CreaturePreviewPanel({ creatureId, kind = 'creature' }: 
         <section>
           <h3 className="creature-preview-section-title"><Sword className="size-4 text-primary" />Elemental modifiers</h3>
           <div className="creature-preview-list">
-            {preview.combat_modifiers.length ? preview.combat_modifiers.slice(0, 7).map((modifier) => (
+            {preview.combat_modifiers.length ? preview.combat_modifiers.map((modifier) => (
               <div key={`${modifier.kind}-${modifier.name}`} className="creature-preview-row">
                 <span className="truncate">{modifier.name}</span>
-                <span className={modifier.kind === 'weakness' ? 'text-danger' : 'text-info'}>{modifierValue(modifier)}</span>
+                <span className={modifier.kind === 'weakness' ? 'text-danger' : 'text-info'}>{modifierValue(modifier, t('creatureDetail.immune'))}</span>
               </div>
             )) : <p className="py-3 text-xs text-content-muted">No documented modifiers.</p>}
           </div>

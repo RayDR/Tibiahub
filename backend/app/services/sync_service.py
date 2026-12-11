@@ -46,13 +46,11 @@ from app.services import media_asset_service
 from app.services.sync_error_service import SAFE_MESSAGES, classify_exception, record_sync_error
 from app.services.bestiary_source import (
     get_category_members,
-    get_creature_detail_by_name,
     get_page_links,
     get_quest_page_summary,
     get_tibiamaps_bounds,
     get_tibiamaps_markers,
 )
-from app.services.creature_storage_service import upsert_creature_payload
 from app.services.email_outbox_service import EmailOutboxService
 from app.services.text_utils import normalize_search_text
 
@@ -68,7 +66,6 @@ _SYNC_HEARTBEAT_EVERY_ITEMS = max(1, int(os.getenv("SYNC_HEARTBEAT_EVERY_ITEMS")
 class SyncService:
     SYNC_TARGETS = {"full", "creatures", "bosses", "items", "quests", "hunt-zones", "images", "knowledge", "guild-rosters"}
     FULL_PLAN = (
-        ("creatures", "tibiawiki", False), ("bosses", "tibiawiki", False),
         ("items", "tibiawiki", False), ("quests", "tibiawiki", False),
         ("hunt-zones", "tibiamaps", False), ("images", "resources", False),
         ("knowledge", "knowledge-platform", False), ("guild-rosters", "tibiadata", False),
@@ -162,6 +159,11 @@ class SyncService:
             if active_full:
                 raise RuntimeError("A full sync job is already running")
 
+            # Canonical Knowledge ingestion is mandatory for a truthful full
+            # synchronization. Legacy callers may still send false, but a full
+            # sync must never omit the only canonical creature writer.
+            include_knowledge = True
+
         job_id = hashlib.sha1(f"{job_type}:{datetime.now(UTC).isoformat()}".encode("utf-8")).hexdigest()[:32]
         job = SyncJob(
             id=job_id,
@@ -195,11 +197,19 @@ class SyncService:
         except IntegrityError as exc:
             db.rollback()
             raise RuntimeError("A full sync job is already running") from exc
-        plan = [(job_type, "external", False)] if job_type != "full" else list(SyncService.FULL_PLAN)
+        if job_type != "full":
+            phase_provider = (
+                "knowledge-platform"
+                if job_type in {"creatures", "bosses"}
+                else "external"
+            )
+            plan = [(job_type, phase_provider, False)]
+        else:
+            plan = list(SyncService.FULL_PLAN)
+
         if skip_images:
             plan = [row for row in plan if row[0] != "images"]
-        if job_type == "full" and not include_knowledge:
-            plan = [row for row in plan if row[0] != "knowledge"]
+
         if job_type == "full" and not include_guild_rosters:
             plan = [row for row in plan if row[0] != "guild-rosters"]
         for index, (phase_key, provider, required) in enumerate(plan):
@@ -260,9 +270,12 @@ class SyncService:
                         )
             if stale_ids:
                 db.commit()
-        except Exception:
+        except Exception as exc:
             db.rollback()
-            logger.exception("sync_stale_recovery_failed")
+            logger.error(
+                "sync_stale_recovery_failed error_type=%s",
+                type(exc).__name__,
+            )
         return stale_ids
 
     @staticmethod
@@ -504,7 +517,11 @@ class SyncService:
                 job.error = category; job.error_message = "The synchronization worker stopped safely."
                 SyncService._terminalize(db, job, "failed", "Sync worker stopped safely")
                 await SyncService._maybe_send_notification(db, job, success=False)
-            logger.exception("sync_job_failed job_id=%s error_type=%s", job_id, type(exc).__name__)
+            logger.error(
+                "sync_job_failed job_id=%s error_type=%s",
+                job_id,
+                type(exc).__name__,
+            )
         finally:
             db.close()
 
@@ -573,10 +590,15 @@ class SyncService:
         if not correlation_texts and checkpoint.get("correlation_id"):
             correlation_texts = [checkpoint["correlation_id"]]
         if not correlation_texts:
+            creature_only = phase.phase_key in {"creatures", "bosses"}
+
             result = KnowledgeFullSyncService.enqueue(
                 db,
                 batch_limit=min(50, max(1, int(job.batch_size or 50))),
+                entity_limit=job.job_limit if creature_only else None,
                 repair_existing=bool(job.force_refresh),
+                provider_ids={"tibiawiki"} if creature_only else None,
+                entity_types={"creature"} if creature_only else None,
                 enable_provider_ids={"tibiawiki"},
             )
             correlation_texts = sorted({str(row.correlation_id) for row in result.jobs})
@@ -795,26 +817,19 @@ class SyncService:
                 },
             }
 
-        if target == "creatures":
-            return await SyncService._sync_creatures_batched(
-                db,
-                job,
-                only_bosses=False,
-                limit=limit,
-                retry_count=retry_count,
-                timeout_seconds=timeout_seconds,
-                force=force,
+        if target in {"creatures", "bosses"}:
+            phase = (
+                db.query(SyncJobPhase)
+                .filter(
+                    SyncJobPhase.job_id == job.id,
+                    SyncJobPhase.phase_key == target,
+                )
+                .one()
             )
-
-        if target == "bosses":
-            return await SyncService._sync_creatures_batched(
+            return await SyncService._run_knowledge_phase(
                 db,
                 job,
-                only_bosses=True,
-                limit=limit,
-                retry_count=retry_count,
-                timeout_seconds=timeout_seconds,
-                force=force,
+                phase,
             )
 
         if target == "quests":
@@ -868,108 +883,41 @@ class SyncService:
         timeout_seconds: int,
         force: bool,
     ) -> dict[str, Any]:
-        _ = force
-        names = await get_category_members("Creatures")
-        if limit is not None and limit > 0:
-            names = names[:limit]
+        """Compatibility wrapper for callers that still use the old method.
 
-        total = len(names)
-        checkpoint = job.checkpoint or {}
-        offset = int(checkpoint.get("current_offset") or 0) if checkpoint.get("current_entity_type") in {"creatures", "bosses"} else 0
-        processed = 0
-        counters = defaultdict(int)
-        batch_size = int(job.batch_size or 100)
-        key_prefix = "bosses" if only_bosses else "creatures"
+        Creature and boss synchronization must flow through the canonical
+        TibiaWiki Knowledge catalog. There is no independent truthful boss
+        catalog in the provider, so the boss compatibility target refreshes
+        the same creature catalog.
+        """
 
-        while offset < total:
-            db.refresh(job)
-            if job.cancel_requested:
-                SyncService._save_checkpoint(db, job, entity_type="bosses" if only_bosses else "creatures", offset=offset)
-                break
+        _ = (
+            limit,
+            retry_count,
+            timeout_seconds,
+            force,
+        )
 
-            batch_names = names[offset: offset + batch_size]
-            if not batch_names:
-                break
+        phase_key = (
+            "bosses"
+            if only_bosses
+            else "creatures"
+        )
 
-            for name in batch_names:
-                operation = "updated"
-                normalized_name = normalize_search_text(name)
-                if not db.query(Creature).filter(Creature.normalized_name == normalized_name).first():
-                    operation = "created"
-
-                success = False
-                last_error: Exception | None = None
-                for attempt in range(retry_count + 1):
-                    try:
-                        if _FORCE_FAIL_NAME and _FORCE_FAIL_NAME in name.lower():
-                            raise RuntimeError(f"Injected sync failure for '{name}'")
-                        payload = await asyncio.wait_for(get_creature_detail_by_name(name), timeout=timeout_seconds)
-                        if bool(payload.get("is_boss")) != only_bosses:
-                            success = True
-                            break
-                        # Isolate each provider record. A malformed record must
-                        # roll back its own flush without poisoning the durable
-                        # job session or discarding prior successful records.
-                        with db.begin_nested():
-                            upsert_creature_payload(db, payload)
-                        counters[f"{key_prefix}_{operation}"] += 1
-                        job.last_successful_external_id = payload.get("slug") or payload.get("name") or name
-                        success = True
-                        break
-                    except Exception as exc:
-                        last_error = exc
-                        if attempt >= retry_count:
-                            break
-                        _category, retryable, retry_after = SyncService.classify_provider_error(exc)
-                        if not retryable:
-                            break
-                        await SyncService._sleep_with_heartbeat(db, job, SyncService.retry_delay(attempt + 1, retry_after))
-
-                processed += 1
-                job.processed_count = int(job.processed_count or 0) + 1
-                if not success:
-                    counters[f"{key_prefix}_failed"] += 1
-                    job.failed_count = int(job.failed_count or 0) + 1
-                    error_category = SyncService.classify_provider_error(last_error)[0] if last_error else "unknown_failure"
-                    response = last_error.response if isinstance(last_error, httpx.HTTPStatusError) else None
-                    record_sync_error(
-                        db, job_id=job.id, phase_key="bosses" if only_bosses else "creatures",
-                        entity_type="boss" if only_bosses else "creature", external_id=name,
-                        entity_name=name, category=error_category, message=SAFE_MESSAGES.get(error_category),
-                        provider="tibiawiki",
-                        source_url=str(response.request.url) if response is not None and response.request else None,
-                        http_status=response.status_code if response is not None else None,
-                        retryable=SyncService.classify_provider_error(last_error)[1] if last_error else False,
-                        checkpoint_offset=offset + processed, attempt=retry_count + 1,
-                    )
-
-                db.add(job)
-                if processed % _SYNC_HEARTBEAT_EVERY_ITEMS == 0:
-                    SyncService._heartbeat(db, job)
-
-            offset += len(batch_names)
-            db.commit()
-
-            SyncService._update_job_progress(
-                db,
-                job,
-                progress_current=offset,
-                progress_total=max(total, 1),
-                current_step=f"sync:{key_prefix}",
-                message=f"{key_prefix} {offset}/{total}",
+        phase = (
+            db.query(SyncJobPhase)
+            .filter(
+                SyncJobPhase.job_id == job.id,
+                SyncJobPhase.phase_key == phase_key,
             )
-            SyncService._save_checkpoint(
-                db,
-                job,
-                entity_type="bosses" if only_bosses else "creatures",
-                offset=offset,
-                last_successful_external_id=job.last_successful_external_id,
-            )
-            if _FORCE_FATAL_AFTER > 0 and processed >= _FORCE_FATAL_AFTER:
-                raise RuntimeError("Injected fatal sync stop after checkpoint")
+            .one()
+        )
 
-        db.commit()
-        return {"processed": processed, "summary": dict(counters)}
+        return await SyncService._run_knowledge_phase(
+            db,
+            job,
+            phase,
+        )
 
     @staticmethod
     async def _sync_catalog_batched(

@@ -2,6 +2,54 @@
 
 This file tracks product work that must not be lost between implementation passes. It is intentionally separate from active PR scope and from the P0 Knowledge Layer closure report.
 
+## Authoritative recovery roadmap (TH-R0–TH-R8)
+
+This section is TibiaHub's authoritative product sequence. TH-R0 is recovered in the local candidate; CP-01 runtime closure remains open, and TH-R1 implementation is active under the owner's DEV authorization. Remote integration is still a separate checkpoint.
+
+### TH-R0 — Project Recovery
+
+Status: local recovery candidate assembled and validated; deployment remains blocked until remote integration is authorized.
+
+Recover valuable local and branch work into an isolated candidate based on verified `develop`. Preserve provenance and history; the candidate is six commits ahead of `origin/develop` and includes `origin/master` through a normal merge. See the recovery report for runtime and deployment constraints.
+
+### TH-R1 — Knowledge Integrity
+
+Status: implementation in progress. Make canonical Knowledge the reliable source of truth for all consuming modules. Validate provider provenance, normalization, entity mappings, relationships, media bindings, idempotency, durable job recovery, and safe reconciliation. The owner authorizes bounded repairs and synchronization against the verified TibiaHub DEV database; do not modify unrelated applications, bypass operating-system permissions, expose credentials, or perform remote Git integration without its checkpoint.
+
+The first source-backed Creature/Boss damage-modifier normalization increment and current evidence are tracked in [the consolidated TH-R1 implementation report](./reports/2026-12-03-th-r1-knowledge-implementation.md).
+
+### TH-R2 — Complete Cyclopedia
+
+Complete and validate Creature, Item, NPC, Quest, and Hunt Zone coverage and relationships. Preserve explicit unknowns, source provenance, local-media safety, and canonical navigation. NPC commerce and buyer/seller Loot filters remain the dedicated follow-up described in Issue #60.
+
+### TH-R3 — World Explorer
+
+Evolve the existing World Map into a functional map-oriented exploration and planning experience. Spatial results must be canonical and evidence-backed; never infer or fabricate a location from prose or an entity name.
+
+### TH-R4 — Hunt Intelligence and player-contributed data
+
+Build Hunt Intelligence from canonical provider data, public character information, and voluntarily supplied clipboard/JSON hunt data. Validate and moderate contributed data, preserve provenance, and do not collect credentials or automate game actions.
+
+### TH-R5 — Character and Quest Intelligence
+
+Build on verified character ownership and character-scoped progress. Improve quest dependencies, access requirements, completion tracking, and recommendations while preserving account boundaries and explicit uncertainty.
+
+### TH-R6 — Fansite Readiness and Compliance
+
+Complete public product readiness, privacy/cookie controls, accessibility, localization review, operational documentation, and applicable CipSoft fansite requirements before representing compliance as achieved.
+
+### TH-R7 — Black Market (conditional)
+
+Do not begin until legal, safety, and CipSoft compliance review is complete. Any future feature must be a moderated in-game trade coordination surface only: no real-money trades, custody, payments, or automated game transactions.
+
+### TH-R8 — Guild Hub Expansion (lowest priority)
+
+Continue Guild Hub expansion only after the higher-priority knowledge, product, and compliance milestones are stable.
+
+### TibiaHub sustainability guardrails
+
+TibiaHub remains free. No donation collection or monetization is authorized at this stage. Voluntary support is blocked pending immigration, tax, and CipSoft compliance review and explicit owner approval.
+
 ## Issue #60 — NPC canonical knowledge and commerce relationships
 
 Status: pending

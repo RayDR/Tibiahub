@@ -232,7 +232,7 @@ export const questsApi = {
   ),
 };
 
-export type NpcDirectoryCategory = 'buys' | 'sells' | 'quests' | 'travel' | 'other';
+export type NpcDirectoryCategory = 'service' | 'trade' | 'information' | 'quests' | 'travel' | 'buys' | 'sells' | 'other';
 
 export const namedKnowledgeApi = {
   listNpcs: async (params: { search?: string; location?: string; category?: NpcDirectoryCategory; skip?: number; limit?: number } = {}, signal?: AbortSignal): Promise<NpcDirectoryPage> => (

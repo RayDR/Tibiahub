@@ -84,11 +84,12 @@ class KnowledgeNormalizationContext:
     correlation_id: UUID
     provider_code: str
     entity_type: str | None
+    job_type: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class KnowledgeNormalizationResult:
-    action: Literal["noop", "upsert"] = "noop"
+    action: Literal["noop", "upsert", "damage_modifiers"] = "noop"
     candidate: CanonicalEntityCandidate | None = None
     warnings: tuple[str, ...] = ()
     provider_code: str | None = None

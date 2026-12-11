@@ -14,6 +14,7 @@ const workspace = read('src/components/cyclopedia/CyclopediaCreatureWorkspace.ts
 const appTabs = read('src/components/ui/AppTabs.tsx');
 const previewStyles = read('src/styles/cyclopedia-preview-behavior.css');
 const cardPolish = read('src/styles/cyclopedia-card-polish.css');
+const gridLayout = read('src/styles/cyclopedia-grid-layout.css');
 const indexCss = read('src/index.css');
 
 assert.match(home, /tibiaApi\s*\.getBoosted\(controller\.signal\)/, 'Home must request the TibiaHub boosted endpoint after mount');
@@ -37,10 +38,10 @@ assert.match(creatureCard, /order: isBoosted \? -1 : undefined/, 'a boosted enti
 assert.match(previewStyles, /--cyclopedia-boosted-rgb: var\(--ds-accent\)/, 'Cyclopedia boosted styling must reuse the Home accent treatment');
 assert.match(previewStyles, /rgb\(var\(--ds-danger\) \/ 0\.92\)/, 'boosted styling must keep an alternate edge when accent and primary converge');
 
-assert.match(appTabs, /cyclopediaMode != null && cyclopediaMode !== 'creatures'/, 'Creature tabs must not share a wrapper with the personal-history strip that legacy CSS hides');
+assert.match(appTabs, /cyclopediaMode != null &&\s*cyclopediaMode !== 'creatures' &&\s*cyclopediaMode !== 'bosses'/, 'Creature and Boss tabs must not share a wrapper with the personal-history strip that legacy CSS hides');
 assert.match(appTabs, /data-variant=\{isCyclopediaTabs \? 'cyclopedia' : undefined\}/, 'Cyclopedia tablist must retain its stable variant hook');
 
-assert.match(workspace, /cardCenter >= gridCenter \? 'left' : 'right'/, 'desktop preview must open opposite the selected card');
+assert.match(workspace, /const nearestEdge: PreviewSide = cardCenter >= gridCenter \? 'right' : 'left';[\s\S]*?document\.documentElement\.dataset\.layout === 'wide'[\s\S]*?\? nearestEdge/, 'desktop preview must open opposite the selected card');
 assert.match(workspace, /data-preview-side=\{side\}/, 'preview side must be exposed to responsive styling');
 assert.match(workspace, /--cyclopedia-preview-card-left/, 'preview portal must expose the selected card left edge');
 assert.match(workspace, /--cyclopedia-preview-card-right/, 'preview portal must expose the selected card right edge');
@@ -63,8 +64,8 @@ assert.match(cardPolish, /\.npc-cyclopedia-card__crest[\s\S]*left: 0\.05rem/, 'N
 assert.match(cardPolish, /\.npc-cyclopedia-card__details[\s\S]*top: 0\.52rem[\s\S]*right: 0\.52rem/, 'NPC direct-detail action must move to the top-right edge');
 assert.match(previewStyles, /repeat\(6, minmax\(0, 1fr\)\)/, 'large Wide Creature/Boss grids must expose additional cards');
 assert.match(previewStyles, /repeat\(7, minmax\(0, 1fr\)\)/, 'extra-large Wide Creature/Boss grids must expose additional cards');
-assert.match(cardPolish, /html\[data-layout='wide'\] \.loot-cyclopedia-grid[\s\S]*repeat\(6, minmax\(0, 1fr\)\)/, 'large Wide Loot grids must expose additional cards');
-assert.match(cardPolish, /html\[data-layout='wide'\] \.loot-cyclopedia-grid[\s\S]*repeat\(7, minmax\(0, 1fr\)\)/, 'extra-large Wide Loot grids must expose additional cards');
+assert.match(gridLayout, /html\[data-layout='wide'\] \.loot-cyclopedia-grid[\s\S]*repeat\(8, minmax\(0, 1fr\)\)/, 'Wide Loot grids must expose eight cards under the canonical density contract');
+assert.match(gridLayout, /data-cyclopedia-preview-host='true'\]\[data-cyclopedia-preview-kind='item'\][\s\S]*repeat\(8, minmax\(0, 1fr\)\)/, 'opening a Wide Loot preview must not reduce the canonical grid density');
 
 for (const category of ['creatures', 'bosses', 'items', 'quests', 'zones', 'npcs']) {
   assert.match(home, new RegExp(`key: '${category}'`), `Home must retain the ${category} card`);

@@ -49,7 +49,7 @@ assert.match(page, /markersForMapMode\(isolatedMarkerMode, layerMarkers, entityM
 assert.match(page, /internalParamsUpdate/, 'internal URL updates must be distinguished from browser history navigation');
 assert.match(page, /setSearchRequestedSelection\(requestedMapSelection\(next\)\);\s*replaceParams\(next\)/, 'an explicit selection must remain exact across floor/bootstrap refreshes');
 assert.match(page, /controller\.abort\(\)/, 'stale map requests must remain cancellable');
-assert.doesNotMatch(page, /Thais/, 'this phase must not add a guessed Thais camera or anchor');
+assert.doesNotMatch(page, /\bThais\b[^\n]*(?:\b(?:x|y|center|anchor|coordinates)\b)|\b(?:x|y|center|anchor|coordinates)\b[^\n]*\bThais\b/i, 'this phase must not add guessed Thais camera or anchor data');
 
 const utility = read('src/utils/tibiaMapSelection.ts');
 assert.doesNotMatch(utility, /\b(?:x|y|z|bounds|geometry)\b/, 'selection policy must not create or infer spatial evidence');

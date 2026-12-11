@@ -14,9 +14,10 @@ def media_storage_root() -> Path:
     return root.resolve()
 
 
-def legacy_media_storage_root() -> Path:
+def legacy_media_storage_root(backend_root: Path | None = None) -> Path:
     """Return the historical PM2-CWD-derived cache root deterministically."""
-    return (BACKEND_ROOT / "backend" / "storage" / "media").resolve()
+    root = backend_root or BACKEND_ROOT
+    return (root / "backend" / "storage" / "media").resolve()
 
 
 def _contained(candidate: Path, root: Path) -> bool:
@@ -27,7 +28,11 @@ def _contained(candidate: Path, root: Path) -> bool:
         return False
 
 
-def resolve_media_local_path(stored_path: str | Path | None) -> Path | None:
+def resolve_media_local_path(
+    stored_path: str | Path | None,
+    *,
+    legacy_backend_root: Path | None = None,
+) -> Path | None:
     """Resolve a persisted path without consulting the process working directory.
 
     New rows store absolute paths below ``MEDIA_STORAGE_ROOT``. Historical rows
@@ -39,7 +44,7 @@ def resolve_media_local_path(stored_path: str | Path | None) -> Path | None:
         return None
     raw = Path(stored_path)
     configured_root = media_storage_root()
-    legacy_root = legacy_media_storage_root()
+    legacy_root = legacy_media_storage_root(legacy_backend_root)
 
     if raw.is_absolute():
         candidate = raw.resolve()

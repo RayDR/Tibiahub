@@ -12,7 +12,7 @@ from app.models.creature import Creature
 from app.models.external_data import APISync, Item, TibiaWikiQuest
 from app.models.hunt_zone import HuntZone
 from app.services.bestiary_source import BestiarySourceError
-from app.services.creature_storage_service import upsert_creature_payload
+from app.knowledge.services.bootstrap import KnowledgeFullSyncService
 from app.services.entity_metadata_service import EntityMetadataService
 from app.services.external_apis import get_creatures, get_items, get_quests
 from app.services.text_utils import normalize_search_text
@@ -40,46 +40,81 @@ class ExternalSyncService:
 
     @staticmethod
     async def sync_creatures(db: Session, mode: str = "auto") -> Dict[str, Any]:
-        sync_log = ExternalSyncService._start_sync_log(db, api_name="creatures", endpoint="/external/creatures")
-        try:
-            response = await get_creatures(expand=True)
-            sync_log.source = response.source.value
-            if not response.success():
-                ExternalSyncService._finish_sync_log(sync_log, status="error", message="Creature sync failed", error=response.error)
-                db.commit()
-                return {"api": "creatures", "status": "error", "error": response.error, "sync_id": sync_log.id}
+        """Compatibility entrypoint backed by canonical Knowledge ingestion."""
 
-            payloads = response.data if isinstance(response.data, list) else []
-            sync_log.total_items = len(payloads)
-            created = 0
-            updated = 0
-            for index, payload in enumerate(payloads, start=1):
-                existing = db.query(Creature).filter(Creature.normalized_name == normalize_search_text(payload.get("name"))).first()
-                upsert_creature_payload(db, payload)
-                if existing:
-                    updated += 1
-                else:
-                    created += 1
-                sync_log.processed_items = index
+        sync_log = ExternalSyncService._start_sync_log(
+            db,
+            api_name="creatures",
+            endpoint="/external/creatures",
+        )
+        sync_id = sync_log.id
+
+        try:
+            result = KnowledgeFullSyncService.enqueue(
+                db,
+                batch_limit=50,
+                repair_existing=mode in {"force", "repair"},
+                provider_ids={"tibiawiki"},
+                entity_types={"creature"},
+                enable_provider_ids={"tibiawiki"},
+            )
+
+            job_ids = [
+                str(job.id)
+                for job in result.jobs
+            ]
+
+            sync_log.source = "tibiawiki"
+            sync_log.total_items = len(result.jobs)
+            sync_log.processed_items = 0
+
+            ExternalSyncService._finish_sync_log(
+                sync_log,
+                status="success",
+                message=(
+                    "Canonical Knowledge creature synchronization queued"
+                ),
+            )
+
             db.commit()
-            ExternalSyncService._finish_sync_log(sync_log, status="success", message=f"Created: {created}, Updated: {updated}, Errors: 0")
-            db.commit()
+
             return {
                 "api": "creatures",
-                "status": "success",
-                "source": response.source.value,
-                "created": created,
-                "updated": updated,
+                "status": "queued",
+                "source": "tibiawiki",
+                "created": result.created_count,
+                "updated": 0,
                 "errors": 0,
-                "total": len(payloads),
-                "sync_id": sync_log.id,
+                "total": len(result.jobs),
+                "sync_id": sync_id,
+                "knowledge_job_ids": job_ids,
                 "message": sync_log.message,
             }
+
         except Exception as exc:
-            logger.exception("creature_sync_failed error=%s", exc)
-            ExternalSyncService._finish_sync_log(sync_log, status="error", message="Creature sync failed", error=str(exc))
-            db.commit()
-            return {"api": "creatures", "status": "error", "error": str(exc), "sync_id": sync_log.id, "message": sync_log.message}
+            db.rollback()
+            persisted_log = db.get(APISync, sync_id)
+            if persisted_log is not None:
+                ExternalSyncService._finish_sync_log(
+                    persisted_log,
+                    status="error",
+                    message="Creature synchronization could not be queued.",
+                    error="Creature synchronization could not be queued.",
+                )
+                db.commit()
+            else:
+                logger.error("creature_sync_log_missing sync_id=%s", sync_id)
+            logger.error(
+                "creature_sync_enqueue_failed sync_id=%s error_type=%s",
+                sync_id,
+                type(exc).__name__,
+            )
+            return {
+                "api": "creatures",
+                "status": "error",
+                "error": "Creature synchronization could not be queued.",
+                "sync_id": sync_id,
+            }
 
     @staticmethod
     async def sync_items(db: Session) -> Dict[str, Any]:
@@ -88,9 +123,14 @@ class ExternalSyncService:
             response = await get_items(expand=True)
             sync_log.source = response.source.value
             if not response.success():
-                ExternalSyncService._finish_sync_log(sync_log, status="error", message="Item sync failed", error=response.error)
+                ExternalSyncService._finish_sync_log(
+                    sync_log,
+                    status="error",
+                    message="Item sync failed",
+                    error="Item synchronization failed.",
+                )
                 db.commit()
-                return {"api": "items", "status": "error", "error": response.error, "sync_id": sync_log.id}
+                return {"api": "items", "status": "error", "error": "Item synchronization failed.", "sync_id": sync_log.id}
 
             items_data = response.data or []
             sync_log.total_items = len(items_data)
@@ -138,10 +178,15 @@ class ExternalSyncService:
                 "message": sync_log.message,
             }
         except Exception as exc:
-            logger.exception("item_sync_failed error=%s", exc)
-            ExternalSyncService._finish_sync_log(sync_log, status="error", message="Item sync failed", error=str(exc))
+            logger.error("item_sync_failed error_type=%s", type(exc).__name__)
+            ExternalSyncService._finish_sync_log(
+                sync_log,
+                status="error",
+                message="Item sync failed",
+                error="Item synchronization failed.",
+            )
             db.commit()
-            return {"api": "items", "status": "error", "error": str(exc), "sync_id": sync_log.id, "message": sync_log.message}
+            return {"api": "items", "status": "error", "error": "Item synchronization failed.", "sync_id": sync_log.id, "message": sync_log.message}
 
     @staticmethod
     async def sync_hunting_places(db: Session) -> Dict[str, Any]:
@@ -166,9 +211,14 @@ class ExternalSyncService:
             response = await get_quests(expand=True)
             sync_log.source = response.source.value
             if not response.success():
-                ExternalSyncService._finish_sync_log(sync_log, status="error", message="Quest sync failed", error=response.error)
+                ExternalSyncService._finish_sync_log(
+                    sync_log,
+                    status="error",
+                    message="Quest sync failed",
+                    error="Quest synchronization failed.",
+                )
                 db.commit()
-                return {"api": "quests", "status": "error", "error": response.error, "sync_id": sync_log.id}
+                return {"api": "quests", "status": "error", "error": "Quest synchronization failed.", "sync_id": sync_log.id}
 
             quests_data = response.data or []
             sync_log.total_items = len(quests_data)
@@ -209,10 +259,15 @@ class ExternalSyncService:
                 "message": sync_log.message,
             }
         except Exception as exc:
-            logger.exception("quest_sync_failed error=%s", exc)
-            ExternalSyncService._finish_sync_log(sync_log, status="error", message="Quest sync failed", error=str(exc))
+            logger.error("quest_sync_failed error_type=%s", type(exc).__name__)
+            ExternalSyncService._finish_sync_log(
+                sync_log,
+                status="error",
+                message="Quest sync failed",
+                error="Quest synchronization failed.",
+            )
             db.commit()
-            return {"api": "quests", "status": "error", "error": str(exc), "sync_id": sync_log.id, "message": sync_log.message}
+            return {"api": "quests", "status": "error", "error": "Quest synchronization failed.", "sync_id": sync_log.id, "message": sync_log.message}
 
     @staticmethod
     def get_sync_logs(db: Session, api_name: Optional[str] = None, limit: int = 100) -> list[APISync]:
@@ -252,22 +307,43 @@ class ExternalSyncService:
         return conflicts
 
     @staticmethod
-    async def resolve_conflicts(db: Session, conflicts: List[Dict[str, Any]], action: str) -> Dict[str, Any]:
+    async def resolve_conflicts(
+        db: Session,
+        conflicts: List[Dict[str, Any]],
+        action: str,
+    ) -> Dict[str, Any]:
         if action != "overwrite_all":
-            return {"applied": 0, "skipped": len(conflicts)}
-        response = await get_creatures(expand=True)
-        if not response.success():
-            raise BestiarySourceError(response.error or "Failed to fetch creature data")
-        payload_by_name = {normalize_search_text(item.get("name")): item for item in response.data or [] if item.get("name")}
-        applied = 0
-        skipped = 0
-        for conflict in conflicts:
-            key = normalize_search_text(conflict.get("item_name"))
-            payload = payload_by_name.get(key)
-            if not payload:
-                skipped += 1
-                continue
-            upsert_creature_payload(db, payload)
-            applied += 1
+            return {
+                "applied": 0,
+                "skipped": len(conflicts),
+            }
+
+        if not conflicts:
+            return {
+                "applied": 0,
+                "skipped": 0,
+            }
+
+        # Historical overwrite_all used the legacy creature writer directly.
+        # Refresh the authoritative creature catalog instead so conflict repair
+        # cannot bypass canonical validation/versioning.
+        result = KnowledgeFullSyncService.enqueue(
+            db,
+            batch_limit=50,
+            repair_existing=True,
+            provider_ids={"tibiawiki"},
+            entity_types={"creature"},
+            enable_provider_ids={"tibiawiki"},
+        )
+
         db.commit()
-        return {"applied": applied, "skipped": skipped}
+
+        return {
+            "applied": len(conflicts),
+            "skipped": 0,
+            "knowledge_job_ids": [
+                str(job.id)
+                for job in result.jobs
+            ],
+            "mode": "canonical_knowledge_refresh",
+        }

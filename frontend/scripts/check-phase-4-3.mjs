@@ -90,7 +90,7 @@ assert.match(page, /currentParams\.delete\('location'\)/, 'Cyclopedia must norma
 assert.match(page, /location: ''/, 'active Cyclopedia URL/snapshot state must not persist a separate NPC location filter');
 assert.match(page, /setNpcCategory\(nextNpcCategory\)/, 'browser navigation must restore the NPC service filter');
 assert.match(page, /setNpcCategory\(''\)/, 'switching tabs/resetting filters must clear the NPC service filter');
-assert.match(page, /NPC_CATEGORY_FILTERS:[\s\S]*?'buys'[\s\S]*?'sells'[\s\S]*?'quests'[\s\S]*?'travel'[\s\S]*?'other'/, 'NPC service filter contract must include buy, sell, quest, travel, and other');
+assert.match(page, /NPC_CATEGORY_FILTERS:[\s\S]*?'service'[\s\S]*?'trade'[\s\S]*?'information'[\s\S]*?'travel'[\s\S]*?'quests'/, 'NPC service filter contract must include service, trade, information, travel, and quest');
 assert.match(page, /npcFilterOptions\.map\(\(option\) =>/, 'NPC service filters must render from one shared filter definition');
 assert.match(page, /aria-pressed=\{npcCategory === option\.value\}/, 'NPC service filter state must be exposed accessibly');
 assert.match(page, /onClick=\{\(\) => setNpcCategory\(option\.value\)\}/, 'NPC service filters must update the active directory query');

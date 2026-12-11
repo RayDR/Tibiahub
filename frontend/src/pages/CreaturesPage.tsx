@@ -27,7 +27,6 @@ import {
   namedKnowledgeApi,
   questsApi,
   type CreatureCategoryPreview,
-  type NpcDirectoryCategory,
 } from '../services/api';
 import {
   itemBrowserApi,
@@ -91,10 +90,12 @@ const NPC_CATEGORY_FILTERS: Exclude<NpcCategoryFilter, ''>[] = [
   'quests',
 ];
 
-const normalizeNpcCategory = (value: string | null): NpcCategoryFilter =>
-  value && NPC_CATEGORY_FILTERS.includes(value as Exclude<NpcCategoryFilter, ''>)
+const normalizeNpcCategory = (value: string | null): NpcCategoryFilter => {
+  if (!value) return '';
+  return NPC_CATEGORY_FILTERS.includes(value as Exclude<NpcCategoryFilter, ''>)
     ? value as NpcCategoryFilter
     : '';
+};
 
 interface CyclopediaPreviewCard {
   id: string;
@@ -878,7 +879,7 @@ const CreaturesPage: React.FC = () => {
       } else {
         const page = await namedKnowledgeApi.listNpcs({
           search: normalized || undefined,
-          category: npcCategory ? npcCategory as NpcDirectoryCategory : undefined,
+          category: npcCategory || undefined,
           skip: nextSkip,
           limit: PAGE_SIZE,
         }, controller.signal);

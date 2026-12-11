@@ -150,7 +150,7 @@ export const Events: React.FC = () => {
         setSelectedEvent(updated);
       }
       toast.success(t("eventsUI.messages.joined"));
-    } catch (error: any) {
+    } catch {
       toast.error(t("eventsUI.messages.joinError"));
     }
   };
@@ -192,7 +192,7 @@ export const Events: React.FC = () => {
             const updated = await eventsApi.getEvent(eventId);
             setSelectedEvent(updated);
           }
-        } catch (error: any) {
+        } catch {
           toast.error(t("eventsUI.messages.drawError"));
         } finally {
           setIsDrawing(false);
