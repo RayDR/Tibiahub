@@ -66,3 +66,6 @@ backend/storage/media/
 *.db-shm
 *.db-wal
 backend/runtime-current
+
+# Historical media and cache storage
+/backend/backend/storage
