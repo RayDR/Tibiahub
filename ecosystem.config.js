@@ -1,8 +1,10 @@
+const path = require('node:path');
+
 module.exports = {
   apps: [
     {
       name: 'tibiahub-api',
-      cwd: '/forge/tibiahub/backend',
+      cwd: path.join(__dirname, 'backend'),
       script: 'runtime-current/bin/python',
       args: 'main.py',
       instances: 1,
@@ -23,7 +25,7 @@ module.exports = {
     },
     {
       name: 'tibiahub-frontend',
-      cwd: '/forge/tibiahub/frontend',
+      cwd: path.join(__dirname, 'frontend'),
       script: 'npx',
       args: 'vite preview --host 0.0.0.0 --port 5174',
       instances: 1,
@@ -41,7 +43,7 @@ module.exports = {
     },
     {
       name: 'tibiahub-raffle-scheduler',
-      cwd: '/forge/tibiahub/backend',
+      cwd: path.join(__dirname, 'backend'),
       script: 'runtime-current/bin/python',
       args: '-m app.workers.raffle_scheduler',
       instances: 1,
@@ -60,7 +62,7 @@ module.exports = {
     },
     {
       name: 'tibiahub-knowledge-worker',
-      cwd: '/forge/tibiahub/backend',
+      cwd: path.join(__dirname, 'backend'),
       script: 'runtime-current/bin/python',
       args: '-m app.knowledge.workers.knowledge_worker',
       instances: 1,
@@ -85,7 +87,7 @@ module.exports = {
     },
     {
       name: 'tibiahub-email-worker',
-      cwd: '/forge/tibiahub/backend',
+      cwd: path.join(__dirname, 'backend'),
       script: 'runtime-current/bin/python',
       args: '-m app.workers.email_worker',
       instances: 1,
@@ -109,7 +111,7 @@ module.exports = {
     },
     {
       name: 'tibiahub-sync-worker',
-      cwd: '/forge/tibiahub/backend',
+      cwd: path.join(__dirname, 'backend'),
       script: 'runtime-current/bin/python',
       args: '-m app.workers.sync_worker',
       instances: 1,

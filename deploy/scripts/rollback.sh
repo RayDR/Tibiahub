@@ -74,6 +74,7 @@ deploy_root_real="$(realpath -e "$DEPLOY_ROOT")"
 }
 
 metadata="$evidence_dir/metadata.env"
+rollback_pm2_config="$evidence_dir/rollback-ecosystem.config.js"
 snapshot="$evidence_dir/tibiahub.dump"
 pm2_state="$evidence_dir/pm2-state.tsv"
 restore_list="$evidence_dir/tibiahub.restore.list"
@@ -239,13 +240,52 @@ restore_frontend() {
   cp -a "$evidence_dir/frontend-dist-previous" "$ROOT/frontend/dist"
 }
 
+
+prepare_rollback_pm2_config() {
+  node - "$ROOT" "$rollback_pm2_config" <<'JS'
+const fs = require('node:fs');
+const path = require('node:path');
+const [root, destination] = process.argv.slice(2);
+const config = require(path.join(root, 'ecosystem.config.js'));
+
+const allowed = new Set([
+  'tibiahub-api',
+  'tibiahub-frontend',
+  'tibiahub-raffle-scheduler',
+  'tibiahub-knowledge-worker',
+  'tibiahub-email-worker',
+  'tibiahub-sync-worker'
+]);
+
+if (!Array.isArray(config.apps)) {
+  throw new Error('Invalid rollback ecosystem');
+}
+
+for (const app of config.apps) {
+  if (!allowed.has(app.name)) {
+    throw new Error('Unexpected rollback service');
+  }
+  app.cwd = path.join(
+    root,
+    app.name === 'tibiahub-frontend' ? 'frontend' : 'backend'
+  );
+}
+
+fs.writeFileSync(
+  destination,
+  'module.exports = ' + JSON.stringify(config, null, 2) + ';\n',
+  { mode: 0o600 }
+);
+JS
+}
+
 pm2_start_service() {
   local service="$1"
   if pm2 describe "$service" >/dev/null 2>&1; then
     pm2 delete "$service"
   fi
   env -i HOME="$HOME" USER="${USER:-}" PATH="$PATH" PM2_HOME="${PM2_HOME:-$HOME/.pm2}" \
-    pm2 start "$ROOT/ecosystem.config.js" --only "$service"
+    pm2 start "$rollback_pm2_config" --only "$service"
 }
 
 pm2_service_online() {
@@ -324,6 +364,7 @@ run_step "020-load-runtime-target" load_runtime_and_target
 run_step "030-stop-services" stop_services
 run_step "040-checkout-previous-commit" checkout_previous_commit
 run_step "045-restore-backend-runtime" restore_runtime
+run_step "046-prepare-rollback-pm2" prepare_rollback_pm2_config
 run_step "050-restore-database" restore_database
 run_step "060-verify-revision" verify_revision
 run_step "070-restore-frontend" restore_frontend

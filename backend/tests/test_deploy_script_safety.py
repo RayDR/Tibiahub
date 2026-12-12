@@ -172,12 +172,13 @@ def test_pm2_operations_are_bounded_to_the_declared_tibiahub_services():
     # Service definitions must be recreated rather than reloaded so PM2
     # cannot retain a stale executable path across runtime migrations.
     assert "startOrReload" not in combined
-    assert (
-        combined.count(
-            'pm2 start "$ROOT/ecosystem.config.js" --only "$service"'
-        )
-        == 2
-    )
+    assert combined.count(
+        'pm2 start "$ROOT/ecosystem.config.js" --only "$service"'
+    ) == 1
+    assert combined.count(
+        'pm2 start "$rollback_pm2_config" --only "$service"'
+    ) == 1
+    assert "prepare_rollback_pm2_config" in combined
     assert combined.count('pm2 delete "$service"') >= 2
 
 
@@ -248,3 +249,84 @@ def test_backend_runtime_is_versioned_activated_and_rollback_safe():
 
     assert "PyJWT[crypto]==2.15.1" in requirements
     assert "python-jose" not in requirements
+
+
+def test_pm2_ecosystem_uses_deployed_checkout():
+    import json
+
+    result = subprocess.run(
+        ["node", "-e",
+         "console.log(JSON.stringify(require(process.argv[1])))",
+         str(ROOT / "ecosystem.config.js")],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    apps = json.loads(result.stdout)["apps"]
+
+    assert {app["name"] for app in apps} == ALLOWED_SERVICES
+
+    for app in apps:
+        directory = (
+            "frontend"
+            if app["name"] == "tibiahub-frontend"
+            else "backend"
+        )
+        assert Path(app["cwd"]) == ROOT / directory
+
+
+def test_rollback_rebases_previous_ecosystem(tmp_path):
+    import json
+
+    old_config = {
+        "apps": [
+            {
+                "name": name,
+                "cwd": "/forge/tibiahub/" + (
+                    "frontend" if name == "tibiahub-frontend"
+                    else "backend"
+                )
+            }
+            for name in sorted(ALLOWED_SERVICES)
+        ]
+    }
+
+    (tmp_path / "ecosystem.config.js").write_text(
+        "module.exports = " + json.dumps(old_config)
+    )
+
+    destination = tmp_path / "rollback.config.js"
+
+    body = _text(ROLLBACK).split(
+        "prepare_rollback_pm2_config() {", 1
+    )[1].split("\nJS\n}\n", 1)[0] + "\nJS\n"
+
+    subprocess.run(
+        ["bash", "-c",
+         'set -euo pipefail\nROOT="$1"\n'
+         'rollback_pm2_config="$2"\n' + body,
+         "rollback-test", str(tmp_path), str(destination)],
+        check=True,
+    )
+
+    result = subprocess.run(
+        ["node", "-e",
+         "console.log(JSON.stringify(require(process.argv[1])))",
+         str(destination)],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    apps = json.loads(result.stdout)["apps"]
+
+    assert {app["name"] for app in apps} == ALLOWED_SERVICES
+
+    for app in apps:
+        directory = (
+            "frontend"
+            if app["name"] == "tibiahub-frontend"
+            else "backend"
+        )
+        assert Path(app["cwd"]) == tmp_path / directory
