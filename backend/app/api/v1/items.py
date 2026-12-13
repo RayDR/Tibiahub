@@ -99,21 +99,103 @@ def _descriptor_for_asset(
     )
 
 
-def _canonical_item_descriptor(db: Session, item: ExternalItemModel) -> LocalMediaDescriptor:
+def _canonical_item_descriptor(
+    db: Session,
+    item: ExternalItemModel,
+    *,
+    assets_by_id=None,
+    assets_by_key=None,
+) -> LocalMediaDescriptor:
     canonical_key = media_svc.build_canonical_item_asset_key(item.knowledge_entity_id)
     if item.image_asset_id is not None:
         return _descriptor_for_asset(
-            db.get(MediaAsset, item.image_asset_id),
+            (
+                assets_by_id.get(item.image_asset_id)
+                if assets_by_id is not None
+                else db.get(MediaAsset, item.image_asset_id)
+            ),
             fallback_key=canonical_key,
             label=item.name,
         )
 
     descriptor = _descriptor_for_asset(
-        media_svc.get_asset(db, canonical_key),
+        (
+            assets_by_key.get(canonical_key)
+            if assets_by_key is not None
+            else media_svc.get_asset(db, canonical_key)
+        ),
         fallback_key=canonical_key,
         label=item.name,
     )
-    return _bridge_legacy_item_descriptor(db, descriptor)
+    return _bridge_legacy_item_descriptor(
+        db, descriptor,
+        assets_by_key=assets_by_key,
+    )
+
+
+def _canonical_item_descriptors(
+    db: Session,
+    items: list[ExternalItemModel],
+) -> dict[int, LocalMediaDescriptor]:
+    """Resolve item media using one bounded batch query."""
+    asset_ids = {
+        item.image_asset_id
+        for item in items
+        if item.image_asset_id is not None
+    }
+
+    asset_keys = set()
+
+    for item in items:
+        if item.image_asset_id is not None:
+            continue
+
+        asset_keys.add(
+            media_svc.build_canonical_item_asset_key(
+                item.knowledge_entity_id
+            )
+        )
+
+        legacy_key = media_svc.build_legacy_item_asset_key(
+            item.name
+        )
+
+        if legacy_key:
+            asset_keys.add(legacy_key)
+
+    filters = []
+
+    if asset_ids:
+        filters.append(MediaAsset.id.in_(asset_ids))
+
+    if asset_keys:
+        filters.append(
+            MediaAsset.asset_key.in_(asset_keys)
+        )
+
+    assets = (
+        db.query(MediaAsset)
+        .filter(or_(*filters))
+        .all()
+        if filters else []
+    )
+
+    by_id = {asset.id: asset for asset in assets}
+
+    by_key = {
+        asset.asset_key: asset
+        for asset in assets
+    }
+
+    return {
+        item.id: _canonical_item_descriptor(
+            db,
+            item,
+            assets_by_id=by_id,
+            assets_by_key=by_key,
+        )
+        for item in items
+    }
 
 
 def _legacy_loot_descriptor(db: Session, loot: LootModel) -> LocalMediaDescriptor:
@@ -288,13 +370,21 @@ def _hunt_zones(creature: Creature | None) -> list[dict]:
     ]
 
 
-def _canonical_item_drops(db: Session, item: ExternalItemModel) -> list[ItemDropCreature]:
+def _canonical_item_drops(
+    db: Session, item: ExternalItemModel,
+    *, preloaded_relationships=None,
+) -> list[ItemDropCreature]:
     if item.knowledge_entity_id is None:
         return []
-    relationships = public_relationships(db, [
-        *KnowledgeGraphService.incoming(db, item.knowledge_entity_id, relationship_type="dropped_by"),
-        *KnowledgeGraphService.outgoing(db, item.knowledge_entity_id, relationship_type="dropped_by"),
-    ])
+    if preloaded_relationships is None:
+        preloaded_relationships = [
+            *KnowledgeGraphService.incoming(db, item.knowledge_entity_id, relationship_type="dropped_by"),
+            *KnowledgeGraphService.outgoing(db, item.knowledge_entity_id, relationship_type="dropped_by"),
+        ]
+
+    relationships = public_relationships(
+        db, preloaded_relationships,
+    )
     unique_relationships = {relationship.relationship_id: relationship for relationship in relationships}
     target_ids = {
         relationship.target_entity_id
@@ -321,6 +411,18 @@ def _canonical_item_drops(db: Session, item: ExternalItemModel) -> list[ItemDrop
     )
     legacy_by_creature_id = {row.creature_id: row for row in legacy_rows}
 
+    return _materialize_canonical_item_drops(
+        unique_relationships,
+        creatures_by_knowledge_id,
+        legacy_by_creature_id,
+    )
+
+
+def _materialize_canonical_item_drops(
+    unique_relationships,
+    creatures_by_knowledge_id,
+    legacy_by_creature_id,
+):
     drops: list[ItemDropCreature] = []
     for relationship in unique_relationships.values():
         creature = creatures_by_knowledge_id.get(relationship.target_entity_id)
@@ -343,6 +445,150 @@ def _canonical_item_drops(db: Session, item: ExternalItemModel) -> list[ItemDrop
             )
         )
     return drops
+
+
+def _canonical_item_drops_many(
+    db: Session,
+    items: list[ExternalItemModel],
+    relationships,
+):
+    unique_by_item = {}
+    target_ids = set()
+
+    for item in items:
+        outgoing, incoming = relationships.get(
+            item.knowledge_entity_id, ([], []),
+        )
+
+        visible = public_relationships(
+            db, [*incoming, *outgoing],
+        )
+
+        unique = {
+            relation.relationship_id: relation
+            for relation in visible
+        }
+
+        unique_by_item[item.id] = unique
+
+        target_ids.update(
+            relation.target_entity_id
+            for relation in unique.values()
+            if relation.target_entity_id is not None
+        )
+
+    creatures = (
+        db.query(Creature)
+        .options(
+            joinedload(Creature.spawn_locations)
+            .joinedload(SpawnLocation.hunt_zone)
+        )
+        .filter(
+            Creature.knowledge_entity_id.in_(target_ids)
+        )
+        .all()
+        if target_ids else []
+    )
+
+    creatures_by_knowledge_id = {
+        row.knowledge_entity_id: row
+        for row in creatures
+    }
+
+    creature_ids = {row.id for row in creatures}
+
+    names = {
+        item.normalized_name
+        for item in items
+        if item.normalized_name is not None
+    }
+
+    name_filters = []
+
+    if names:
+        name_filters.append(
+            LootModel.normalized_name.in_(names)
+        )
+
+    if any(
+        item.normalized_name is None
+        for item in items
+    ):
+        name_filters.append(
+            LootModel.normalized_name.is_(None)
+        )
+
+    legacy_rows = (
+        db.query(LootModel)
+        .filter(
+            LootModel.creature_id.in_(creature_ids),
+            or_(*name_filters),
+        )
+        .all()
+        if creature_ids and name_filters else []
+    )
+
+    legacy_by_pair = {}
+    duplicate_pairs = set()
+
+    for row in legacy_rows:
+        key = (row.normalized_name, row.creature_id)
+
+        if key in legacy_by_pair:
+            duplicate_pairs.add(key)
+
+        legacy_by_pair[key] = row
+
+    result = {}
+
+    for item in items:
+        unique = unique_by_item[item.id]
+
+        relevant_creature_ids = {
+            creatures_by_knowledge_id[
+                relation.target_entity_id
+            ].id
+            for relation in unique.values()
+            if relation.target_entity_id
+            in creatures_by_knowledge_id
+        }
+
+        # Preserve legacy behavior for ambiguous duplicate rows.
+        if any(
+            (item.normalized_name, creature_id)
+            in duplicate_pairs
+            for creature_id in relevant_creature_ids
+        ):
+            outgoing, incoming = relationships.get(
+                item.knowledge_entity_id, ([], []),
+            )
+
+            result[item.id] = _canonical_item_drops(
+                db, item,
+                preloaded_relationships=[
+                    *incoming, *outgoing,
+                ],
+            )
+            continue
+
+        legacy_by_creature_id = {
+            creature_id: legacy_by_pair[
+                (item.normalized_name, creature_id)
+            ]
+            for creature_id in relevant_creature_ids
+            if (item.normalized_name, creature_id)
+            in legacy_by_pair
+        }
+
+        result[item.id] = (
+            _materialize_canonical_item_drops(
+                unique,
+                creatures_by_knowledge_id,
+                legacy_by_creature_id,
+            )
+        )
+
+    return result
 
 
 def _record_name(value: object) -> str | None:
@@ -423,8 +669,17 @@ def _item_related_entities(db: Session, item: ExternalItemModel) -> list[ItemRel
     return output
 
 
-def _build_canonical_item_result(db: Session, item: ExternalItemModel) -> ItemSearchResult:
-    descriptor = _canonical_item_descriptor(db, item)
+def _build_canonical_item_result(
+    db: Session, item: ExternalItemModel,
+    *,
+    preloaded_drops=None,
+    preloaded_descriptor=None,
+) -> ItemSearchResult:
+    descriptor = (
+        preloaded_descriptor
+        if preloaded_descriptor is not None
+        else _canonical_item_descriptor(db, item)
+    )
     return ItemSearchResult(
         id=item.id,
         image_item_id=item.id,
@@ -442,12 +697,48 @@ def _build_canonical_item_result(db: Session, item: ExternalItemModel) -> ItemSe
         category=item.category,
         data_version=item.data_version or 1,
         last_synced_at=item.last_synced_at,
-        drops=_canonical_item_drops(db, item),
+        drops=(
+            preloaded_drops
+            if preloaded_drops is not None
+            else _canonical_item_drops(db, item)
+        ),
     )
 
 
+def _build_canonical_item_results(
+    db: Session, rows: list[ExternalItemModel],
+) -> list[ItemSearchResult]:
+    if not rows:
+        return []
+
+    relationships = KnowledgeGraphService.depth_one_many(
+        db,
+        [
+            row.knowledge_entity_id
+            for row in rows
+            if row.knowledge_entity_id is not None
+        ],
+        relationship_type="dropped_by",
+    )
+
+    drops_by_item = _canonical_item_drops_many(
+        db, rows, relationships,
+    )
+
+    descriptors = _canonical_item_descriptors(db, rows)
+
+    return [
+        _build_canonical_item_result(
+            db, row,
+            preloaded_drops=drops_by_item[row.id],
+            preloaded_descriptor=descriptors[row.id],
+        )
+        for row in rows
+    ]
+
+
 @router.get("/highlights", response_model=List[ItemSearchResult])
-async def get_item_highlights(
+def get_item_highlights(
     limit: int = Query(12, ge=1, le=50),
     db: Session = Depends(get_db),
 ):
@@ -487,7 +778,7 @@ async def get_item_highlights(
 
 
 @router.get("/popular", response_model=List[ItemSearchResult])
-async def get_popular_items(
+def get_popular_items(
     limit: int = Query(12, ge=1, le=30),
     db: Session = Depends(get_db),
 ):
@@ -509,12 +800,13 @@ async def get_popular_items(
         else []
     )
     by_id = {row.id: row for row in canonical}
-    results = [
-        _build_canonical_item_result(db, by_id[item_id])
-        for item_id in ids
+    ordered_ids = [
+        item_id for item_id in ids
         if item_id in by_id
-    ]
-    if len(results) < limit:
+    ][:limit]
+
+    ordered_rows = [by_id[item_id] for item_id in ordered_ids]
+    if len(ordered_rows) < limit:
         seen = {row.id for row in canonical}
         fallback = (
             db.query(ExternalItemModel)
@@ -523,15 +815,15 @@ async def get_popular_items(
                 ExternalItemModel.id.notin_(seen) if seen else True,
             )
             .order_by(ExternalItemModel.updated_at.desc().nullslast(), ExternalItemModel.id.asc())
-            .limit(limit - len(results))
+            .limit(limit - len(ordered_rows))
             .all()
         )
-        results.extend(_build_canonical_item_result(db, row) for row in fallback)
-    return results[:limit]
+        ordered_rows.extend(fallback)
+    return _build_canonical_item_results(db, ordered_rows[:limit])
 
 
 @router.get("/trending", response_model=List[ItemSearchResult])
-async def get_trending_items(
+def get_trending_items(
     limit: int = Query(12, ge=1, le=30),
     db: Session = Depends(get_db),
 ):
@@ -563,11 +855,11 @@ async def get_trending_items(
             ExternalItemModel.id.notin_(seen) if seen else True,
         ).order_by(ExternalItemModel.updated_at.desc().nullslast(), ExternalItemModel.id.desc()).limit(limit - len(ordered)).all()
         ordered.extend(fallback)
-    return [_build_canonical_item_result(db, row) for row in ordered[:limit]]
+    return _build_canonical_item_results(db, ordered[:limit])
 
 
 @router.get("/", response_model=List[ItemSearchResult])
-async def search_items(
+def search_items(
     search: str | None = Query(None, min_length=2, description="Search term for item name"),
     category: str | None = Query(None, min_length=1, max_length=100),
     item_type: str | None = Query(None, min_length=1, max_length=100),
@@ -689,7 +981,7 @@ async def search_items(
 
 
 @router.get("/{item_identifier}", response_model=ItemDetail)
-async def get_item_detail(
+def get_item_detail(
     item_identifier: str,
     response: Response,
     db: Session = Depends(get_db),

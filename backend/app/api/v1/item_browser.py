@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy import asc, desc, func
 from sqlalchemy.orm import Session
 
-from app.api.v1.items import _build_canonical_item_result
+from app.api.v1.items import _build_canonical_item_results
 from app.db.database import get_db
 from app.models.external_data import Item as ExternalItemModel
 from app.schemas import ItemSearchResult
@@ -80,4 +80,4 @@ def browse_items(
         .limit(limit)
         .all()
     )
-    return [_build_canonical_item_result(db, item) for item in rows]
+    return _build_canonical_item_results(db, rows)

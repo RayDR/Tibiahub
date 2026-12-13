@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import threading
 import time
 from collections import defaultdict, deque
@@ -12,13 +13,19 @@ from sqlalchemy.orm import Session
 
 from app.assistant.entities import FabricatedEntityReferenceError
 from app.assistant.openai_provider import OpenAIAssistantProvider
-from app.assistant.provider import AssistantProvider, AssistantProviderError
+from app.assistant.provider import (
+    AssistantProvider,
+    AssistantProviderError,
+    AssistantProviderFormatError,
+)
 from app.assistant.schemas import AssistantLanguage, AssistantRequest, AssistantResponse, AssistantSuggestion
 from app.assistant.service import AssistantService
 from app.assistant.suggestions import build_assistant_suggestions
 from app.core.config import settings
 from app.db.database import get_db
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/assistant", tags=["TibiaHub Assistant"])
 
@@ -110,8 +117,25 @@ async def ask_assistant(
         async with asyncio.timeout(settings.ASSISTANT_TIMEOUT_SECONDS):
             return await service.answer(payload)
     except TimeoutError as exc:
+        logger.warning(
+            "assistant_failure code=assistant_timeout"
+        )
         raise HTTPException(status_code=504, detail={"code": "assistant_timeout"}) from exc
+
     except FabricatedEntityReferenceError as exc:
+        logger.warning(
+            "assistant_failure code=assistant_grounding_rejected"
+        )
         raise HTTPException(status_code=502, detail={"code": "assistant_grounding_rejected"}) from exc
+
+    except AssistantProviderFormatError as exc:
+        logger.warning(
+            "assistant_failure code=assistant_provider_format"
+        )
+        raise HTTPException(status_code=502, detail={"code": "assistant_provider_unavailable"}) from exc
+
     except AssistantProviderError as exc:
+        logger.warning(
+            "assistant_failure code=assistant_provider_unavailable"
+        )
         raise HTTPException(status_code=502, detail={"code": "assistant_provider_unavailable"}) from exc

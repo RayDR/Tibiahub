@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from typing import Any
 
 import httpx
@@ -14,6 +15,86 @@ from app.assistant.schemas import (
     AssistantProviderTurn,
     AssistantToolCall,
 )
+
+
+logger = logging.getLogger(__name__)
+
+
+_SAFE_ERROR_CODES = {
+    "invalid_api_key",
+    "insufficient_quota",
+    "rate_limit_exceeded",
+    "model_not_found",
+    "permission_denied",
+    "insufficient_permissions",
+    "unsupported_country_region_territory",
+    "invalid_request_error",
+    "authentication_error",
+    "server_error",
+}
+
+
+def classify_openai_http_error(
+    response: httpx.Response,
+) -> dict[str, Any]:
+    """Extract bounded diagnostic fields without exposing raw content."""
+    status = response.status_code
+
+    try:
+        body = response.json()
+    except ValueError:
+        body = None
+
+    error = (
+        body.get("error")
+        if isinstance(body, dict)
+        else None
+    )
+
+    error = error if isinstance(error, dict) else {}
+
+    def safe_code(value):
+        return (
+            value
+            if isinstance(value, str)
+            and value in _SAFE_ERROR_CODES
+            else "unknown"
+        )
+
+    code = safe_code(error.get("code"))
+    error_type = safe_code(error.get("type"))
+
+    categories = {
+        400: "invalid_request",
+        401: "authentication",
+        403: "access_denied",
+        404: "resource_not_found",
+        429: "rate_limited",
+    }
+
+    category = categories.get(
+        status,
+        "upstream_failure"
+        if 500 <= status <= 599
+        else "unexpected_http_status",
+    )
+
+    if code == "insufficient_quota":
+        category = "quota"
+
+    elif code == "model_not_found":
+        category = "model_unavailable"
+
+    elif code == "unsupported_country_region_territory":
+        category = "region_restricted"
+
+    return {
+        "status": status,
+        "category": category,
+        "code": code,
+        "type": error_type,
+        "structured_error": bool(error),
+    }
 
 
 class OpenAIAssistantProvider:
@@ -52,11 +133,51 @@ class OpenAIAssistantProvider:
             response.raise_for_status()
             body = response.json()
         except httpx.TimeoutException as exc:
-            raise AssistantProviderError("OpenAI assistant request timed out") from exc
+            logger.warning(
+                "assistant_openai_error category=timeout"
+            )
+            raise AssistantProviderError(
+                "OpenAI assistant request timed out"
+            ) from exc
+
         except httpx.HTTPStatusError as exc:
-            raise AssistantProviderError(f"OpenAI assistant request failed with HTTP {exc.response.status_code}") from exc
-        except (httpx.HTTPError, ValueError) as exc:
-            raise AssistantProviderError("OpenAI assistant request failed") from exc
+            diagnostic = classify_openai_http_error(
+                exc.response
+            )
+
+            logger.warning(
+                "assistant_openai_error "
+                "status=%s category=%s code=%s "
+                "type=%s structured_error=%s",
+                diagnostic["status"],
+                diagnostic["category"],
+                diagnostic["code"],
+                diagnostic["type"],
+                diagnostic["structured_error"],
+            )
+
+            raise AssistantProviderError(
+                "OpenAI assistant request failed "
+                f"with HTTP {diagnostic['status']}"
+            ) from exc
+
+        except httpx.HTTPError as exc:
+            logger.warning(
+                "assistant_openai_error category=transport"
+            )
+            raise AssistantProviderError(
+                "OpenAI assistant request failed"
+            ) from exc
+
+        except ValueError as exc:
+            raise AssistantProviderFormatError(
+                "OpenAI returned invalid JSON"
+            ) from exc
+
+        if not isinstance(body, dict):
+            raise AssistantProviderFormatError(
+                "OpenAI returned an unexpected payload"
+            )
 
         output = body.get("output")
         if not isinstance(output, list):

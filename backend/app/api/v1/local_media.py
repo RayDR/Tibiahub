@@ -33,6 +33,8 @@ class LocalMediaDescriptor:
 def _bridge_legacy_item_descriptor(
     db: Session,
     descriptor: LocalMediaDescriptor,
+    *,
+    assets_by_key: dict[str, MediaAsset] | None = None,
 ) -> LocalMediaDescriptor:
     """Reuse an already-cached legacy item asset for a canonical item key."""
     canonical_file = resolve_media_local_path(descriptor.local_path)
@@ -48,7 +50,13 @@ def _bridge_legacy_item_descriptor(
     if not legacy_key:
         return descriptor
 
-    asset = db.query(MediaAsset).filter(MediaAsset.asset_key == legacy_key).first()
+    asset = (
+        assets_by_key.get(legacy_key)
+        if assets_by_key is not None
+        else db.query(MediaAsset)
+        .filter(MediaAsset.asset_key == legacy_key)
+        .first()
+    )
     if not asset or asset.status != "cached" or not asset.file_exists():
         return descriptor
 

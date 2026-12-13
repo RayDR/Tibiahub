@@ -354,6 +354,16 @@ class KnowledgeGraphService:
                 KnowledgeRelationshipType.inverse_code,
             ).filter(KnowledgeRelationshipType.code.in_(codes)).all()
         } if codes else {}
+        return cls._consolidate_incoming(
+            db, perspective, rows, inverse_by_code,
+            relationship_type=relationship_type,
+        )
+
+    @classmethod
+    def _consolidate_incoming(
+        cls, db, perspective, rows, inverse_by_code,
+        *, relationship_type=None,
+    ):
         groups: dict[tuple[str, str, UUID], list[tuple[KnowledgeRelationship, str]]] = {}
         for row in rows:
             inverse = inverse_by_code.get(row.relationship_type_code)
@@ -382,6 +392,82 @@ class KnowledgeGraphService:
                 source_scope=row.source_scope, provenance_count=len(entries),
             ))
         return sorted(output, key=lambda value: (value.relationship_type, value.target_name.lower()))
+
+
+    @classmethod
+    def depth_one_many(
+        cls, db: Session, entity_ids: list[UUID],
+        *, relationship_type: str | None = None,
+    ):
+        """Batch traversal preserving existing consolidation semantics."""
+        ids = list(dict.fromkeys(entity_ids))
+
+        if not ids:
+            return {}
+
+        base = db.query(KnowledgeRelationship).options(
+            joinedload(KnowledgeRelationship.source_entity),
+            joinedload(KnowledgeRelationship.target_entity),
+        ).filter_by(is_current=True)
+
+        outgoing_query = base.filter(
+            KnowledgeRelationship.source_entity_id.in_(ids)
+        )
+
+        if relationship_type:
+            outgoing_query = outgoing_query.filter_by(
+                relationship_type_code=relationship_type
+            )
+
+        outgoing_groups = {key: [] for key in ids}
+        incoming_groups = {key: [] for key in ids}
+
+        for row in outgoing_query.all():
+            outgoing_groups[row.source_entity_id].append(
+                (row, row.relationship_type_code)
+            )
+
+        incoming_rows = base.filter(
+            KnowledgeRelationship.target_entity_id.in_(ids)
+        ).all()
+
+        codes = {
+            row.relationship_type_code
+            for row in incoming_rows
+        }
+
+        inverse_by_code = {
+            code: inverse
+            for code, inverse in db.query(
+                KnowledgeRelationshipType.code,
+                KnowledgeRelationshipType.inverse_code,
+            ).filter(
+                KnowledgeRelationshipType.code.in_(codes)
+            ).all()
+        } if codes else {}
+
+        for row in incoming_rows:
+            incoming_groups[row.target_entity_id].append(row)
+
+        result = {}
+
+        for key in ids:
+            rows = incoming_groups[key]
+
+            incoming = cls._consolidate_incoming(
+                db,
+                rows[0].target_entity,
+                rows,
+                inverse_by_code,
+                relationship_type=relationship_type,
+            ) if rows else []
+
+            result[key] = (
+                cls._consolidate(outgoing_groups[key]),
+                incoming,
+            )
+
+        return result
 
     @classmethod
     def depth_one(cls, db: Session, entity_id: UUID, *, relationship_type: str | None = None):

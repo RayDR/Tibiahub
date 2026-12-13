@@ -23,8 +23,20 @@ class TibiaAPIError(Exception):
 
 
 async def _get_json(url: str) -> Dict[str, Any]:
+    relative_path = url.removeprefix(
+        settings.TIBIADATA_BASE_URL.rstrip("/") + "/"
+    )
+    operation = relative_path.split("/", 1)[0]
+
+    if operation not in {
+        "character", "guild", "worlds",
+        "creatures", "boostablebosses",
+    }:
+        operation = "other"
+
     data = await request_json_with_resilience(
         provider="tibiadata",
+        circuit_scope=operation,
         url=url,
         headers={"User-Agent": settings.TIBIAWIKI_USER_AGENT},
         timeout_seconds=TIMEOUT,
