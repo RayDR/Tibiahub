@@ -416,6 +416,7 @@
 }
 .hunt-planner-risk[data-risk='low'] { color: var(--success); }
 .hunt-planner-risk[data-risk='high'] { color: var(--danger); }
+.hunt-planner-risk[data-risk='unknown'] { color: var(--text-muted); }
 
 .hunt-planner-empty {
   padding: 4rem 1.5rem;

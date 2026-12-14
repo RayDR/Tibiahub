@@ -6,25 +6,10 @@ import { useTranslation } from 'react-i18next';
 import ImageWithFallback from '../ImageWithFallback';
 import BrandCategoryFallbackIcon, { type BrandCategoryKey } from '../icons/BrandCategoryFallbackIcon';
 import {
-  creaturesApi,
-  huntZonesApi,
-  itemsApi,
-  namedKnowledgeApi,
-  questsApi,
-} from '../../services/api';
-import { availableItemMediaUrl } from '../../utils/entityMedia';
-import { localNpcMediaUrl } from '../../utils/npcCyclopedia';
-
-type ResultKind = 'creatures' | 'bosses' | 'items' | 'quests' | 'zones' | 'npcs';
-
-interface SearchResult {
-  key: string;
-  kind: ResultKind;
-  label: string;
-  subtitle?: string;
-  to: string;
-  imageUrl?: string;
-}
+  loadUniversalKnowledgeSuggestions,
+  type KnowledgeSearchSection as ResultKind,
+  type KnowledgeSuggestion as SearchResult,
+} from '../../services/knowledgeSearch';
 
 interface GlobalCyclopediaSearchProps {
   className?: string;
@@ -32,15 +17,6 @@ interface GlobalCyclopediaSearchProps {
 }
 
 const resultLimit = 4;
-
-const categoryLabel = (kind: ResultKind): string => ({
-  creatures: 'Creatures',
-  bosses: 'Bosses',
-  items: 'Loot',
-  quests: 'Quests',
-  zones: 'Hunt Zones',
-  npcs: 'NPCs',
-})[kind];
 
 export default function GlobalCyclopediaSearch({ className = '', compact = false }: GlobalCyclopediaSearchProps) {
   const { t } = useTranslation();
@@ -51,6 +27,7 @@ export default function GlobalCyclopediaSearch({ className = '', compact = false
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [partialFailure, setPartialFailure] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -85,6 +62,8 @@ export default function GlobalCyclopediaSearch({ className = '', compact = false
   useEffect(() => {
     requestRef.current?.abort();
     const normalized = query.trim();
+    setPartialFailure(false);
+    setResults([]);
     if (normalized.length < 2) {
       setResults([]);
       setLoading(false);
@@ -96,67 +75,21 @@ export default function GlobalCyclopediaSearch({ className = '', compact = false
     const timer = window.setTimeout(async () => {
       setLoading(true);
       try {
-        const [creatures, bosses, items, quests, zones, npcPage] = await Promise.all([
-          creaturesApi.getAll({ search: normalized, limit: resultLimit, is_boss: false }, controller.signal),
-          creaturesApi.getBosses({ search: normalized, limit: resultLimit }, controller.signal),
-          itemsApi.search(normalized, resultLimit, controller.signal),
-          questsApi.search(normalized, resultLimit, controller.signal),
-          huntZonesApi.getAll({ search: normalized, limit: resultLimit }, controller.signal),
-          namedKnowledgeApi.listNpcs({ search: normalized, limit: resultLimit }, controller.signal),
-        ]);
+        const response = await loadUniversalKnowledgeSuggestions(
+          normalized,
+          controller.signal,
+          resultLimit,
+        );
+
         if (controller.signal.aborted) return;
 
-        setResults([
-          ...creatures.map((row) => ({
-            key: `creature:${row.id}`,
-            kind: 'creatures' as const,
-            label: row.name,
-            subtitle: row.classification || row.difficulty || undefined,
-            to: `/creatures/${row.slug || row.id}`,
-            imageUrl: `/api/v1/creatures/${row.id}/image?placeholder=false`,
-          })),
-          ...bosses.map((row) => ({
-            key: `boss:${row.id}`,
-            kind: 'bosses' as const,
-            label: row.name,
-            subtitle: row.difficulty || undefined,
-            to: `/creatures/${row.slug || row.id}`,
-            imageUrl: `/api/v1/creatures/${row.id}/image?placeholder=false`,
-          })),
-          ...items.map((row) => ({
-            key: `item:${row.id || row.normalized_name}`,
-            kind: 'items' as const,
-            label: row.item_name,
-            subtitle: row.item_type || row.category || undefined,
-            to: `/items/${row.slug || row.normalized_name.split(' ').join('-')}`,
-            imageUrl: availableItemMediaUrl(row.media) || undefined,
-          })),
-          ...quests.map((row) => ({
-            key: `quest:${row.id || row.slug || row.name}`,
-            kind: 'quests' as const,
-            label: row.name,
-            subtitle: row.group_name || row.category || undefined,
-            to: row.slug || row.id ? `/quests/${row.slug || row.id}` : `/cyclopedia?tab=quests&q=${encodeURIComponent(row.name)}`,
-          })),
-          ...zones.map((row) => ({
-            key: `zone:${row.id}`,
-            kind: 'zones' as const,
-            label: row.name,
-            subtitle: row.region || row.city || undefined,
-            to: `/hunt-zones/${row.slug || row.id}`,
-            imageUrl: `/api/v1/hunt-zones/${row.id}/map-image?placeholder=false`,
-          })),
-          ...npcPage.items.map((row) => ({
-            key: `npc:${row.canonical_id}`,
-            kind: 'npcs' as const,
-            label: row.name,
-            subtitle: row.title || row.occupation || row.location_name || undefined,
-            to: `/npcs/${row.canonical_id}`,
-            imageUrl: localNpcMediaUrl(row.media) || undefined,
-          })),
-        ]);
-      } catch (error: any) {
-        if (error?.name !== 'CanceledError' && error?.code !== 'ERR_CANCELED') setResults([]);
+        setResults(response.suggestions);
+        setPartialFailure(response.failedSections.length > 0);
+      } catch {
+        if (!controller.signal.aborted) {
+          setResults([]);
+          setPartialFailure(true);
+        }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
       }
@@ -170,7 +103,7 @@ export default function GlobalCyclopediaSearch({ className = '', compact = false
 
   const grouped = useMemo(() => {
     const map = new Map<ResultKind, SearchResult[]>();
-    for (const row of results) map.set(row.kind, [...(map.get(row.kind) || []), row]);
+    for (const row of results) map.set(row.section, [...(map.get(row.section) || []), row]);
     return map;
   }, [results]);
 
@@ -205,10 +138,11 @@ export default function GlobalCyclopediaSearch({ className = '', compact = false
   const resultsPanel = open && query.trim().length >= 2 ? (
     <div className={`${compact ? 'app-global-search-results--compact mt-2' : 'ds-dropdown app-global-search-results absolute left-0 right-0 top-full mt-2'} max-h-[70vh] overflow-y-auto p-2`}>
       {loading && results.length === 0 ? <div className="px-3 py-5 text-center text-xs text-content-muted">{t('common.loading')}</div> : null}
-      {!loading && results.length === 0 ? <div className="px-3 py-5 text-center text-xs text-content-muted">{t('common.noResults', { defaultValue: 'No results' })}</div> : null}
+      {!loading && !partialFailure && results.length === 0 ? <div className="px-3 py-5 text-center text-xs text-content-muted">{t('common.noResults', { defaultValue: 'No results' })}</div> : null}
+      {partialFailure ? <div role="status" className="px-3 py-2 text-xs text-content-muted">{t('common.error')}</div> : null}
       {[...grouped.entries()].map(([kind, rows]) => (
         <section key={kind} className="mb-2 last:mb-0">
-          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">{categoryLabel(kind)}</div>
+          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">{t(`nav.${kind === 'items' ? 'loot' : kind}`)}</div>
           {rows.map((row) => (
             <button key={row.key} type="button" onClick={() => choose(row)} className="flex min-h-12 w-full items-center gap-3 rounded-md px-2 py-1.5 text-left hover:bg-surface-hover">
               {row.imageUrl ? (

@@ -39,6 +39,7 @@ import { useAuth } from '../context/AuthContext';
 import { activityApi } from '../services/activity';
 import { huntZonesApi, tibiaApi } from '../services/api';
 import type { HuntZoneSpatial } from '../types';
+import { formatRecommendationLevel, recommendationRisk } from '../utils/huntRecommendationDisplay';
 
 const VOCATIONS = [
   { id: 'knight', icon: Shield },
@@ -138,13 +139,6 @@ const matchPercent = (score: number) => {
   return Math.max(0, Math.min(100, Math.round(normalized)));
 };
 
-const riskKey = (value?: string | null): 'low' | 'medium' | 'high' => {
-  const normalized = String(value || '').toLowerCase();
-  if (/hard|high|danger|deadly|extreme|challeng/.test(normalized)) return 'high';
-  if (/low|easy|safe|beginner|trivial/.test(normalized)) return 'low';
-  return 'medium';
-};
-
 const isSnapshotFresh = (savedAt: string) => {
   const timestamp = new Date(savedAt).getTime();
   return Number.isFinite(timestamp) && Date.now() - timestamp <= SEARCH_TTL_MS;
@@ -168,19 +162,19 @@ export default function HuntRecommendationsPage() {
   const copy = useMemo(() => locale === 'es' ? {
     setup: 'Configuración', reset: 'Restablecer', targetRange: 'Rango de nivel objetivo', duration: 'Duración', budget: 'Presupuesto (opcional)', priority: 'Prioridad', find: 'Buscar hunts', scouting: 'Buscando…',
     recommended: 'Recomendadas', compare: 'Comparar', mapView: 'Mapa', saved: 'Planes guardados', showing: 'Mostrando', recommendedHunts: 'hunts recomendadas', sort: 'Ordenar', bestOverall: 'Mejor resultado', bestXp: 'Más EXP', bestProfit: 'Más ganancia',
-    huntLocation: 'Zona', recommendedFor: 'Recomendado para', risk: 'Riesgo', match: 'Match', preview: 'Selecciona una hunt para ver el preview', schedule: 'Plan de sesión', today: 'Hoy', break: 'Descanso', session: 'sesión',
+    huntLocation: 'Zona', recommendedFor: 'Nivel de zona', risk: 'Riesgo', match: 'Match', preview: 'Selecciona una hunt para ver el preview', schedule: 'Plan de sesión', today: 'Hoy', break: 'Descanso', session: 'sesión',
     savedCharacter: 'La última búsqueda se guarda 7 días para el personaje activo.', savedSession: 'La última búsqueda se guarda 7 días en esta sesión.', restored: 'Búsqueda anterior restaurada.', highlightBoosted: 'Priorizar hunts con boosted', planningBudget: 'Solo se conserva como dato del plan; no altera el ranking hasta contar con costos de supplies documentados.',
     closePreview: 'Cerrar preview',
   } : locale === 'pt-BR' ? {
     setup: 'Configuração', reset: 'Redefinir', targetRange: 'Faixa de nível', duration: 'Duração', budget: 'Orçamento (opcional)', priority: 'Prioridade', find: 'Buscar caçadas', scouting: 'Pesquisando…',
     recommended: 'Recomendadas', compare: 'Comparar', mapView: 'Mapa', saved: 'Planos salvos', showing: 'Exibindo', recommendedHunts: 'caçadas recomendadas', sort: 'Ordenar', bestOverall: 'Melhor resultado', bestXp: 'Mais EXP', bestProfit: 'Mais lucro',
-    huntLocation: 'Zona', recommendedFor: 'Recomendado para', risk: 'Risco', match: 'Compatibilidade', preview: 'Selecione uma caçada para abrir a prévia', schedule: 'Plano de sessão', today: 'Hoje', break: 'Intervalo', session: 'sessão',
+    huntLocation: 'Zona', recommendedFor: 'Nível da zona', risk: 'Risco', match: 'Compatibilidade', preview: 'Selecione uma caçada para abrir a prévia', schedule: 'Plano de sessão', today: 'Hoje', break: 'Intervalo', session: 'sessão',
     savedCharacter: 'A última busca é mantida por 7 dias para o personagem ativo.', savedSession: 'A última busca é mantida por 7 dias nesta sessão.', restored: 'Busca anterior restaurada.', highlightBoosted: 'Priorizar caçadas com criaturas impulsionadas', planningBudget: 'Salvo apenas no plano; não altera o ranking até haver dados documentados de custos de suprimentos.',
     closePreview: 'Fechar prévia',
   } : {
     setup: 'Planner Setup', reset: 'Reset', targetRange: 'Target Level Range', duration: 'Hunt Duration', budget: 'Budget (optional)', priority: 'Priority', find: 'Find Hunts', scouting: 'Scouting…',
     recommended: 'Recommended', compare: 'Compare', mapView: 'Map View', saved: 'Saved Plans', showing: 'Showing', recommendedHunts: 'recommended hunts', sort: 'Sort by', bestOverall: 'Best overall', bestXp: 'Most XP', bestProfit: 'Most profit',
-    huntLocation: 'Hunt Location', recommendedFor: 'Recommended For', risk: 'Risk', match: 'Match', preview: 'Select a hunt to open its preview', schedule: 'Hunt Schedule', today: 'Today', break: 'Break', session: 'session',
+    huntLocation: 'Hunt Location', recommendedFor: 'Zone Level', risk: 'Risk', match: 'Match', preview: 'Select a hunt to open its preview', schedule: 'Hunt Schedule', today: 'Today', break: 'Break', session: 'session',
     savedCharacter: 'The last search is retained for 7 days for the active character.', savedSession: 'The last search is retained for 7 days in this session.', restored: 'Previous search restored.', highlightBoosted: 'Prioritize hunts with boosted creatures', planningBudget: 'Stored with the plan only; it does not affect ranking until documented supply-cost data is available.',
     closePreview: 'Close preview',
   }, [locale]);
@@ -452,16 +446,8 @@ export default function HuntRecommendationsPage() {
   const maxExp = useMemo(() => Math.max(1, ...sortedRecommendations.map((item) => item.avg_exp_hour || 0)), [sortedRecommendations]);
   const maxProfit = useMemo(() => Math.max(1, ...sortedRecommendations.map((item) => item.avg_profit_hour || 0)), [sortedRecommendations]);
 
-  const recommendedFor = (item: RecommendationItem) => {
-    const range = item.min_level
-      ? `Lv. ${item.min_level}${item.max_level ? `–${item.max_level}` : '+'}`
-      : mode === 'solo'
-        ? `Lv. ${minLevel}–${maxLevel}`
-        : `${party.length} players`;
-    return mode === 'solo'
-      ? `${range} · ${t(`plannerRecovery.vocations.${soloVocation}`)}`
-      : `${range} · ${party.length} players`;
-  };
+  const recommendedFor = (item: RecommendationItem) =>
+    formatRecommendationLevel(item) || t('common.unknown');
 
   const selectedIdentifier = selected ? String(selected.zone_slug || selected.zone_id) : null;
 
@@ -498,6 +484,13 @@ export default function HuntRecommendationsPage() {
                     <AppInput type="number" min={8} max={2000} value={maxLevel} onChange={(event) => setMaxLevel(clampLevel(Number(event.target.value)))} aria-label={`${copy.targetRange} maximum`} />
                   </div>
                   <div className="hunt-planner-level-track" aria-hidden="true" />
+                  <p className="text-xs text-content-muted">
+                    {locale === 'es'
+                      ? `Nivel utilizado para la búsqueda: ${effectiveSoloLevel}`
+                      : locale === 'pt-BR'
+                        ? `Nível usado na pesquisa: ${effectiveSoloLevel}`
+                        : `Level used for recommendations: ${effectiveSoloLevel}`}
+                  </p>
                 </div>
 
                 <div className="hunt-planner-field">
@@ -596,7 +589,7 @@ export default function HuntRecommendationsPage() {
 
             {sortedRecommendations.map((item, index) => {
               const boosted = isBoostedRecommendation(item);
-              const risk = riskKey(item.danger || item.difficulty);
+              const risk = recommendationRisk(item.danger || item.difficulty);
               const match = matchPercent(item.score);
               const firstCreature = item.creatures?.[0];
               const place = [item.city, item.region].filter(Boolean).join(' · ') || t('common.unknown');
@@ -625,7 +618,7 @@ export default function HuntRecommendationsPage() {
                   <span className="hunt-planner-result__recommended">{recommendedFor(item)}</span>
                   <Metric value={item.avg_exp_hour} max={maxExp} />
                   <Metric value={item.avg_profit_hour} max={maxProfit} profit />
-                  <span className="hunt-planner-result__risk-cell"><span className="hunt-planner-risk" data-risk={risk}>{item.danger || item.difficulty || risk}</span></span>
+                  <span className="hunt-planner-result__risk-cell"><span className="hunt-planner-risk" data-risk={risk}>{item.danger || item.difficulty || t('common.unknown')}</span></span>
                   <Metric value={match} max={100} match suffix="%" />
                 </button>
               );

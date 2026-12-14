@@ -20,7 +20,7 @@ import {
   createCyclopediaRouteState,
   resolveCyclopediaReturnTarget,
 } from '../utils/cyclopediaNavigation';
-import { hasDetailedQuestData } from '../utils/questPresentation';
+import { cleanQuestText, hasDetailedQuestData } from '../utils/questPresentation';
 
 function Names({ values }: { values: QuestNamedValue[] }) {
   return <ul className="quest-codex__list space-y-2">{values.map((value, index) => <li key={`${value.name}-${index}`} className="quest-codex__list-item rounded-lg border px-3 py-2 text-sm">{value.name}</li>)}</ul>;
@@ -76,7 +76,7 @@ export default function QuestDetailPage() {
   const { isAuthenticated } = useAuth();
   useSeoMetadata(quest ? {
     title: `${quest.name} — Tibia quest`,
-    description: quest.summary || quest.description || `Requirements, missions, rewards and access for ${quest.name}.`,
+    description: cleanQuestText(quest.summary) || cleanQuestText(quest.description) || `Requirements, missions, rewards and access for ${quest.name}.`,
     canonicalPath: `/quests/${quest.slug || quest.id}`,
     type: 'article',
     breadcrumbs: [{ name: 'Home', path: '/' }, { name: 'Cyclopedia', path: '/cyclopedia' }, { name: quest.name, path: `/quests/${quest.slug || quest.id}` }],
@@ -144,7 +144,7 @@ export default function QuestDetailPage() {
           <p className="mt-3 text-xs font-bold uppercase tracking-[0.25em]">{t('questDetail.codexEntry')}</p>
           <h1 className="mx-auto mt-3 max-w-4xl font-serif text-3xl font-bold sm:text-5xl">{quest.name}</h1>
           {quest.group_name && <p className="mt-3 text-sm font-semibold">{t('questDetail.group', { name: quest.group_name })}</p>}
-          <p className="mx-auto mt-6 max-w-3xl text-left text-lg leading-8 sm:text-center">{quest.summary || quest.description || t('questDetail.noDetails')}</p>
+          <p className="mx-auto mt-6 max-w-3xl text-left text-lg leading-8 sm:text-center">{cleanQuestText(quest.summary) || cleanQuestText(quest.description) || t('questDetail.noDetails')}</p>
         </header>
 
         <div className="quest-codex__mobile-sticky-title" aria-label={quest.name}>
@@ -189,9 +189,9 @@ export default function QuestDetailPage() {
             return <article id={`mission-${mission.id}`} key={mission.id} className="quest-codex__mission relative scroll-mt-28 pl-11">
               <div className="quest-codex__mission-marker absolute left-0 top-0 grid size-8 place-items-center rounded-full border text-sm font-bold">{mission.sequence}</div>
               <p className="text-xs font-semibold uppercase tracking-wide">{t('questDetail.chapter', { number: mission.sequence })}</p>
-              <h3 className="mt-1 font-serif text-xl font-bold">{mission.title}</h3>
-              {mission.description && <p className="mt-3 whitespace-pre-line text-sm leading-7">{mission.description}</p>}
-              {mission.objectives.length > 0 && <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">{mission.objectives.map((value, index) => <li key={index}>{value}</li>)}</ul>}
+              <h3 className="mt-1 font-serif text-xl font-bold">{cleanQuestText(mission.title)}</h3>
+              {cleanQuestText(mission.description) && <p className="mt-3 whitespace-pre-line text-sm leading-7">{cleanQuestText(mission.description)}</p>}
+              {mission.objectives.length > 0 && <ul className="mt-3 list-disc space-y-2 pl-5 text-sm">{mission.objectives.map(cleanQuestText).filter(Boolean).map((value, index) => <li key={index}>{value}</li>)}</ul>}
               {(mission.required_items.length > 0 || mission.rewarded_items.length > 0) ? <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {mission.required_items.length > 0 ? <div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide">{t('questEnhancement.requirementItems')}</h4><div className="space-y-2">{mission.required_items.map((item, index) => <QuestReference key={`${item.name}-${index}`} value={item} kind="item" relationships={missionRelationships} linkState={cyclopediaState} compact />)}</div></div> : null}
                 {mission.rewarded_items.length > 0 ? <div><h4 className="mb-2 text-xs font-semibold uppercase tracking-wide">{t('questEnhancement.rewardItems')}</h4><div className="space-y-2">{mission.rewarded_items.map((item, index) => <QuestReference key={`${item.name}-${index}`} value={item} kind="item" relationships={missionRelationships} linkState={cyclopediaState} compact />)}</div></div> : null}

@@ -38,7 +38,6 @@ import {
 } from '../services/tibiaMap';
 import { formatDisplayFloor } from '../utils/tibiaFloors';
 import {
-  markersForMapMode,
   requestedMapSelection,
   resolveMapSearchSelection,
 } from '../utils/tibiaMapSelection';
@@ -152,7 +151,7 @@ export default function TibiaMapPage() {
   const viewportRequestSequence = useRef(0);
   const internalParamsUpdate = useRef<string | null>(null);
   const [navigationRequestKey, setNavigationRequestKey] = useState(() => params.toString());
-  const requestedSelection = useMemo(() => requestedMapSelection(params), [params]);
+  const hasBootstrap = Boolean(bootstrap);
   const [searchRequestedSelection, setSearchRequestedSelection] = useState(() => requestedMapSelection(params));
   const locale = normalizeLocale(i18n.resolvedLanguage || i18n.language);
 
@@ -287,8 +286,7 @@ export default function TibiaMapPage() {
 
   const activeLayersKey = [...activeLayers].sort().join(',');
   useEffect(() => {
-    const isolated = Boolean(selected || requestedSelection || query.trim().length >= 2);
-    if (!bootstrap || !viewport || viewport.floor !== floor || isolated || !activeLayersKey) return undefined;
+    if (!bootstrap || !viewport || viewport.floor !== floor || !activeLayersKey) return undefined;
     const controller = new AbortController();
     const sequence = ++viewportRequestSequence.current;
     const requested = activeLayersKey.split(',') as TibiaMapLayer[];
@@ -311,7 +309,7 @@ export default function TibiaMapPage() {
         });
     }, 275);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [activeLayersKey, bootstrap, floor, query, requestedSelection, selected, viewport]);
+  }, [activeLayersKey, bootstrap, floor, viewport]);
 
   useEffect(() => {
     const normalized = query.trim();
@@ -335,7 +333,9 @@ export default function TibiaMapPage() {
           const combined = [...townMatches, ...data];
           setResults(combined);
           const next = resolveMapSearchSelection(combined, searchRequestedSelection);
-          selectResult(next, false, false, params.get('location'));
+          if (next?.id !== selected?.id) {
+            selectResult(next, false, false, params.get('location'));
+          }
         })
         .catch(() => {
           if (current && !controller.signal.aborted) {
@@ -348,7 +348,7 @@ export default function TibiaMapPage() {
     return () => { current = false; window.clearTimeout(timer); controller.abort(); };
   // Internal URL replacements do not restart search; external history navigation does.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [bootstrap?.towns, navigationRequestKey, query, searchRequestedSelection]);
+  }, [hasBootstrap, navigationRequestKey, query, searchRequestedSelection]);
 
   useEffect(() => {
     setContext(null);
@@ -381,12 +381,13 @@ export default function TibiaMapPage() {
         x: row.x,
         y: row.y,
         label: row.label || selected?.name || '',
+        imageUrl: selected?.image_url?.startsWith('/') ? selected.image_url : undefined,
         subtitle: row.role
           ? t(`map.roles.${row.role}`, { defaultValue: row.relationship || row.role })
           : row.relationship || undefined,
         kind: selected?.entity_type === 'town' ? 'location' as const : selected?.entity_type || 'location' as const,
       }));
-  }, [context, floor, selected?.entity_type, selected?.name, selectedEvidence, t]);
+  }, [context, floor, selected?.entity_type, selected?.name, selected?.image_url, selectedEvidence, t]);
 
   const layerMarkers = useMemo(() => {
     const values = [...activeLayers].flatMap((layer) => (layerResults[layer] || []).flatMap((row) =>
@@ -418,12 +419,32 @@ export default function TibiaMapPage() {
     });
   }, [activeLayers, floor, layerResults, t]);
 
-  const isolatedMarkerMode = Boolean(selected || requestedSelection || query.trim().length >= 2);
   const mapMarkers = useMemo(
-    () => markersForMapMode(isolatedMarkerMode, layerMarkers, entityMarkers),
-    [entityMarkers, isolatedMarkerMode, layerMarkers],
+    () => [
+      ...layerMarkers.filter((marker) => !entityMarkers.some(
+        (entity) => entity.x === marker.x
+          && entity.y === marker.y
+          && entity.label === marker.label,
+      )),
+      ...entityMarkers,
+    ],
+    [entityMarkers, layerMarkers],
   );
   const focus = focusedEvidence && (focusedEvidence.z == null || focusedEvidence.z === floor) ? focusedEvidence : null;
+  const mapCenter = useMemo(
+    () => focus ? { x: focus.x, y: focus.y } : undefined,
+    [focus],
+  );
+  const mapFocusBounds = useMemo(
+    () => focus?.bounds ? {
+      minX: focus.bounds.min_x,
+      minY: focus.bounds.min_y,
+      maxX: focus.bounds.max_x,
+      maxY: focus.bounds.max_y,
+    } : undefined,
+    [focus],
+  );
+
   const regions = useMemo(() => {
     if (focus?.bounds) return [{
       minX: focus.bounds.min_x,
@@ -432,7 +453,6 @@ export default function TibiaMapPage() {
       maxY: focus.bounds.max_y,
       label: focus.label || selected?.name || '',
     }];
-    if (isolatedMarkerMode) return [];
     return [...activeLayers].flatMap((layer) => (layerResults[layer] || []).flatMap((row) =>
       (row.spatial_evidence || [])
         .filter((evidence) => evidence.bounds && (evidence.z == null || evidence.z === floor))
@@ -444,7 +464,7 @@ export default function TibiaMapPage() {
           label: row.name,
         })),
     ));
-  }, [activeLayers, floor, focus, isolatedMarkerMode, layerResults, selected?.name]);
+  }, [activeLayers, floor, focus, layerResults, selected?.name]);
 
   const map = bootstrap?.world_map;
   const selectedOnAnotherFloor = focusedEvidence?.z != null && focusedEvidence.z !== floor;
@@ -455,7 +475,9 @@ export default function TibiaMapPage() {
   );
 
   const nearbyResults = useMemo<NearbyResult[]>(() => {
-    if (!focusedEvidence) return [];
+    if (!focusedEvidence || (
+      focusedEvidence.z != null && focusedEvidence.z !== floor
+    )) return [];
     const candidates = layers.flatMap((layer) => layerResults[layer] || []);
     return candidates
       .filter((row) => row.id !== selected?.id)
@@ -742,13 +764,8 @@ export default function TibiaMapPage() {
               floor={floor}
               floorLabel={t('map.floor', { floor: formatDisplayFloor(floor) })}
               mapBounds={map.bounds}
-              center={focus ? { x: focus.x, y: focus.y } : undefined}
-              focusBounds={focus?.bounds ? {
-                minX: focus.bounds.min_x,
-                minY: focus.bounds.min_y,
-                maxX: focus.bounds.max_x,
-                maxY: focus.bounds.max_y,
-              } : undefined}
+              center={mapCenter}
+              focusBounds={mapFocusBounds}
               markers={mapMarkers}
               onViewportChange={setViewport}
               onMarkerSelect={(marker) => {

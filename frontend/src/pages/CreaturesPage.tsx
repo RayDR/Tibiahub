@@ -1,3 +1,9 @@
+import {
+  loadUniversalKnowledgeSuggestions,
+  type UniversalKnowledgeSearchResult,
+} from '../services/knowledgeSearch';
+import { normalizeLocale } from '../i18n';
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Link,
@@ -305,7 +311,7 @@ function CreatureCategoryMedia({
 
 const CreaturesPage: React.FC = () => {
   const PAGE_SIZE = NPC_CYCLOPEDIA_PAGE_SIZE;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -398,6 +404,48 @@ const CreaturesPage: React.FC = () => {
   const effectiveSearchTerm =
     searchTerm.trim() || selectedSuggestion?.query || '';
 
+  const [searchAllSections, setSearchAllSections] = useState(false);
+  const [universalSearch, setUniversalSearch] = useState<
+    (UniversalKnowledgeSearchResult & { query: string }) | null
+  >(null);
+
+  const searchLocale = normalizeLocale(
+    i18n.resolvedLanguage || i18n.language,
+  );
+
+  const allSectionsLabel = searchLocale === 'es'
+    ? 'Sugerencias de todas las categorías'
+    : searchLocale === 'pt-BR'
+      ? 'Sugestões de todas as categorias'
+      : 'Suggestions from all categories';
+
+  useEffect(() => {
+    const query = searchTerm.trim();
+
+    if (!searchAllSections || query.length < 2) {
+      setUniversalSearch(null);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+
+    const timer = window.setTimeout(() => {
+      void loadUniversalKnowledgeSuggestions(
+        query,
+        controller.signal,
+      ).then(response => {
+        if (!controller.signal.aborted) {
+          setUniversalSearch({ ...response, query });
+        }
+      });
+    }, 300);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchAllSections, searchTerm]);
+
   const searchSuggestions = useMemo<
     KnowledgeSuggestion[]
   >(() => {
@@ -458,6 +506,19 @@ const CreaturesPage: React.FC = () => {
       imageUrl: `/api/v1/hunt-zones/${zone.id}/map-image`,
     }));
   }, [creatures, items, mode, npcs, quests, zones]);
+
+  const universalSearchCurrent =
+    universalSearch?.query === searchTerm.trim();
+
+  const visibleSearchSuggestions = searchAllSections
+    ? universalSearchCurrent
+      ? universalSearch.suggestions
+      : []
+    : searchSuggestions;
+
+  const visibleSearchLoading = searchAllSections
+    ? searchTerm.trim().length >= 2 && !universalSearchCurrent
+    : loading;
 
   const resetResults = () => {
     setCreatures([]);
@@ -1075,6 +1136,11 @@ const CreaturesPage: React.FC = () => {
   };
 
   const handleSuggestionSelect = (suggestion: KnowledgeSuggestion) => {
+    if (searchAllSections || suggestion.section !== mode) {
+      persistCyclopediaState();
+      navigate(suggestion.to, { state: cyclopediaRouteState });
+      return;
+    }
     const isQuestDetail = suggestion.kind === 'quest' && suggestion.to.startsWith('/quests/');
     if (suggestion.kind === 'creature' || suggestion.kind === 'boss' || suggestion.kind === 'npc' || isQuestDetail) {
       persistCyclopediaState();
@@ -1182,25 +1248,17 @@ const CreaturesPage: React.FC = () => {
     { value: 'quests', label: t('npcCard.services.quests', { defaultValue: 'Quests' }) },
   ];
 
-  return (
-    <Page className="space-y-6">
-      <div className="contents">
-        <div className="ds-enter mb-5">
-          <PageHeader title={t('nav.search')} subtitle={t('hero.subtitle')} icon={faBook} size="md" />
-        </div>
-
-        <div ref={searchOriginRef} className="h-px w-full" aria-hidden="true" />
-        <div className={`mx-auto mb-5 w-full ${isSearchCompact ? 'app-sticky-offset sticky z-sticky' : 'relative z-base'}`}>
-          <AppCard className={`flex flex-col shadow-2xl ${isSearchCompact ? 'gap-1 border-primary/20 bg-surface-overlay/95 p-1 backdrop-blur-xl' : 'gap-2 p-2'}`}>
-            {!isSearchCompact && (mode === 'creatures' || mode === 'bosses') && mostVisitedPreviewCards.length > 0 ? (
+  const renderSearchControls = (compact: boolean) => (
+          <AppCard className={`flex flex-col shadow-2xl ${compact ? 'gap-1 border-primary/20 bg-surface-overlay/95 p-1 backdrop-blur-xl' : 'gap-2 p-2'}`}>
+            {!compact && (mode === 'creatures' || mode === 'bosses') && mostVisitedPreviewCards.length > 0 ? (
               <div><CompactEntityStrip title={t('cyclopedia.cards.mostVisited')} items={mostVisitedPreviewCards} variant="chips" linkState={cyclopediaRouteState} onNavigate={persistCyclopediaState} /></div>
             ) : null}
 
-            <div className={isSearchCompact ? 'flex min-w-0 items-center gap-1' : ''}>
+            <div className={compact ? 'flex min-w-0 items-center gap-1' : ''}>
               <AppTabs
-                className={isSearchCompact ? 'min-w-0 flex-1 overflow-x-auto' : 'min-w-0'}
-                compact={isSearchCompact}
-                iconOnly={isSearchCompact}
+                className={compact ? 'min-w-0 flex-1 overflow-x-auto' : 'min-w-0'}
+                compact={compact}
+                iconOnly={compact}
                 activeKey={mode}
                 onChange={(key) => {
                   const nextMode = key as SearchMode;
@@ -1219,10 +1277,26 @@ const CreaturesPage: React.FC = () => {
                 }))}
               />
 
-              {isSearchCompact ? <button type="button" title={t('nav.search')} aria-label={t('nav.search')} aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen((current) => !current)} className="app-button-ghost grid size-9 shrink-0 place-items-center rounded-lg md:hidden">{mobileSearchOpen ? <X className="size-4" /> : <Search className="size-4" />}</button> : null}
+              {compact ? <button type="button" title={t('nav.search')} aria-label={t('nav.search')} aria-expanded={mobileSearchOpen} onClick={() => setMobileSearchOpen((current) => !current)} className="app-button-ghost grid size-9 shrink-0 place-items-center rounded-lg md:hidden">{mobileSearchOpen ? <X className="size-4" /> : <Search className="size-4" />}</button> : null}
             </div>
 
-            {!isSearchCompact ? (
+            <label className="flex items-center gap-2 px-2 text-xs text-content-secondary">
+              <input
+                type="checkbox"
+                checked={searchAllSections}
+                onChange={event => {
+                  setUniversalSearch(null);
+                  setSearchAllSections(event.target.checked);
+                }}
+                className="accent-primary"
+              />
+              {allSectionsLabel}
+            </label>
+            {searchAllSections && universalSearchCurrent && universalSearch.failedSections.length > 0
+              ? <p role="status" className="px-2 text-xs text-content-muted">{t('common.error')}</p>
+              : null}
+
+            {!compact ? (
               <KnowledgeSearchBox
                 section={mode}
                 query={searchTerm}
@@ -1237,16 +1311,16 @@ const CreaturesPage: React.FC = () => {
                 onQueryChange={handleQueryChange}
                 onSuggestionSelect={handleSuggestionSelect}
                 showSectionSelect={false}
-                externalSuggestions={searchSuggestions}
-                externalLoading={loading}
+                externalSuggestions={visibleSearchSuggestions}
+                externalLoading={visibleSearchLoading}
                 placeholder={mode === 'npcs' ? t('cyclopedia.npcs.searchPlaceholder') : undefined}
               />
             ) : (
               <>
                 <div className="hidden md:block">
-                  <KnowledgeSearchBox section={mode} query={searchTerm} onSectionChange={(nextMode) => { inPageTabSwitchRef.current = true; setMode(nextMode); setSearchTerm(''); setSelectedResult(''); resetTabFilters(); pendingScrollRestoreRef.current = null; }} onQueryChange={handleQueryChange} onSuggestionSelect={handleSuggestionSelect} showSectionSelect={false} externalSuggestions={searchSuggestions} externalLoading={loading} placeholder={mode === 'npcs' ? t('cyclopedia.npcs.searchPlaceholder') : undefined} compact />
+                  <KnowledgeSearchBox section={mode} query={searchTerm} onSectionChange={(nextMode) => { inPageTabSwitchRef.current = true; setMode(nextMode); setSearchTerm(''); setSelectedResult(''); resetTabFilters(); pendingScrollRestoreRef.current = null; }} onQueryChange={handleQueryChange} onSuggestionSelect={handleSuggestionSelect} showSectionSelect={false} externalSuggestions={visibleSearchSuggestions} externalLoading={visibleSearchLoading} placeholder={mode === 'npcs' ? t('cyclopedia.npcs.searchPlaceholder') : undefined} compact />
                 </div>
-                {mobileSearchOpen ? <div className="md:hidden"><KnowledgeSearchBox section={mode} query={searchTerm} onSectionChange={(nextMode) => { inPageTabSwitchRef.current = true; setMode(nextMode); setSearchTerm(''); setSelectedResult(''); resetTabFilters(); pendingScrollRestoreRef.current = null; }} onQueryChange={handleQueryChange} onSuggestionSelect={handleSuggestionSelect} showSectionSelect={false} externalSuggestions={searchSuggestions} externalLoading={loading} placeholder={mode === 'npcs' ? t('cyclopedia.npcs.searchPlaceholder') : undefined} compact /></div> : null}
+                {mobileSearchOpen ? <div className="md:hidden"><KnowledgeSearchBox section={mode} query={searchTerm} onSectionChange={(nextMode) => { inPageTabSwitchRef.current = true; setMode(nextMode); setSearchTerm(''); setSelectedResult(''); resetTabFilters(); pendingScrollRestoreRef.current = null; }} onQueryChange={handleQueryChange} onSuggestionSelect={handleSuggestionSelect} showSectionSelect={false} externalSuggestions={visibleSearchSuggestions} externalLoading={visibleSearchLoading} placeholder={mode === 'npcs' ? t('cyclopedia.npcs.searchPlaceholder') : undefined} compact /></div> : null}
               </>
             )}
 
@@ -1266,7 +1340,7 @@ const CreaturesPage: React.FC = () => {
               </div>
             ) : null}
 
-            {(mode === 'creatures' || mode === 'bosses') && !isSearchCompact ? (
+            {(mode === 'creatures' || mode === 'bosses') && !compact ? (
               <div className="space-y-2">
                 {mode === 'creatures' && <div className="flex justify-end"><button type="button" onClick={toggleCategories} className="app-button-ghost h-9 px-3 text-xs">{showCategories ? t('cyclopedia.categories.hide') : t('cyclopedia.categories.show')}</button></div>}
                 {mode === 'creatures' && showCategories && (
@@ -1301,7 +1375,31 @@ const CreaturesPage: React.FC = () => {
               </div>
             ) : null}
           </AppCard>
+  );
+
+  return (
+    <Page className="space-y-6">
+      <div className="contents">
+        <div className="ds-enter mb-5">
+          <PageHeader title={t('nav.search')} subtitle={t('hero.subtitle')} icon={faBook} size="md" />
         </div>
+
+        <div
+          className="app-sticky-offset sticky z-sticky h-0 [overflow-anchor:none]"
+          data-cyclopedia-sticky-controls
+        >
+          {isSearchCompact ? renderSearchControls(true) : null}
+        </div>
+
+        <div className="relative z-base mx-auto mb-5 w-full">
+          {renderSearchControls(false)}
+        </div>
+
+        <div
+          ref={searchOriginRef}
+          className="h-px w-full"
+          aria-hidden="true"
+        />
       </div>
 
       {mode === 'quests' ? <QuestLibraryShelves linkState={cyclopediaRouteState} onNavigate={persistCyclopediaState} /> : null}

@@ -45,7 +45,11 @@ assert.match(page, /useState<TibiaMapResult \| null>\(null\)/, 'initial map sele
 assert.doesNotMatch(page, /selectResult\(bootstrap\.default_results\[0\]/, 'bootstrap results must never be auto-selected');
 assert.doesNotMatch(page, /\|\| combined\[0\]/, 'failed exact deep links must not fall back to a combined result');
 assert.match(page, /resolveMapSearchSelection\(combined, searchRequestedSelection\)/, 'search/deep-link resolution must use the exact selection policy');
-assert.match(page, /markersForMapMode\(isolatedMarkerMode, layerMarkers, entityMarkers\)/, 'map marker visibility must honor isolated selection/filter mode');
+assert.doesNotMatch(page, /isolatedMarkerMode/, 'map exploration must not isolate active layers');
+assert.match(page, /\.\.\.entityMarkers/, 'selected markers must remain visible alongside layers');
+assert.match(page, /center=\{mapCenter\}/, 'camera center must use a stable memoized value');
+assert.match(page, /focusBounds=\{mapFocusBounds\}/, 'camera bounds must use a stable memoized value');
+assert.match(page, /\[hasBootstrap, navigationRequestKey, query, searchRequestedSelection\]/, 'floor bootstrap refreshes must not restart entity search');
 assert.match(page, /internalParamsUpdate/, 'internal URL updates must be distinguished from browser history navigation');
 assert.match(page, /setSearchRequestedSelection\(requestedMapSelection\(next\)\);\s*replaceParams\(next\)/, 'an explicit selection must remain exact across floor/bootstrap refreshes');
 assert.match(page, /controller\.abort\(\)/, 'stale map requests must remain cancellable');
