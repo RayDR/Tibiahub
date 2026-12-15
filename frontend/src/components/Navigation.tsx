@@ -16,6 +16,7 @@ import { Container } from './ui';
 import KnowledgeCategoryIcon, { categoryForTab } from './knowledge/KnowledgeCategoryIcon';
 import BrandNavigationIcon, { type BrandNavigationIconKey } from './icons/BrandNavigationIcon';
 import GlobalCyclopediaSearch from './search/GlobalCyclopediaSearch';
+import { BRAND_LOGO, BRAND_NAME } from '../assets/brand/logo';
 import {
   DEFAULT_SITE_PRESENTATION,
   sitePresentationApi,
@@ -89,9 +90,12 @@ export default function Navigation() {
       <header className="app-primary-nav fixed inset-x-0 top-0 z-navbar">
         <Container className="app-nav-container pt-2 sm:pt-3">
           <div className="app-nav-shell app-nav-grid rounded-xl px-2 py-1.5 shadow-lg backdrop-blur-md sm:px-3">
-            <Link to="/" className="app-nav-brand flex min-h-11 min-w-0 items-center gap-2 rounded-lg px-1.5" aria-label={t('shell.homeLabel')}>
-              <img src="/assets/logo/tibiahub.png" alt="" className="size-8 shrink-0 rounded-lg sm:size-9" />
-              <span className="hidden font-serif text-sm font-bold text-content-primary sm:inline"><span className="text-primary">Tibia</span>Hub</span>
+            <Link to="/" className="app-nav-brand flex min-h-11 min-w-0 items-center rounded-lg px-1.5" aria-label={t('shell.homeLabel')}>
+              {/* Canonical TH brand (BRAND_SYSTEM.md › Logo): nav lockup (28 px from lg, where the bar is tightest; 32 px below); mark only below sm (640 px). Never recoloured by themes. */}
+              <picture className="flex shrink-0">
+                <source media="(max-width: 639px)" srcSet={BRAND_LOGO.mark.src} width={BRAND_LOGO.mark.width} height={BRAND_LOGO.mark.height} />
+                <img src={BRAND_LOGO.navLockup.src} alt={BRAND_NAME} width={BRAND_LOGO.navLockup.width} height={BRAND_LOGO.navLockup.height} decoding="async" className="block h-8 w-auto lg:h-7" />
+              </picture>
             </Link>
 
             <div className="app-nav-center hidden min-w-0 items-center gap-3 lg:flex" data-alignment={presentation.navbar_alignment} data-layout={layout}>
