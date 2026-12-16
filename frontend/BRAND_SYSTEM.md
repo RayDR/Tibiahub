@@ -71,7 +71,13 @@ The banner logo, the banner lockup, the flat mark and the monochrome (`currentCo
 - **Navigation** uses the navigation lockup, not the banner: the banner is vertical and its TH becomes tiny at nav height.
 - The monogram and the name are never translated; the surrounding site text stays in EN/ES/PT-BR.
 - The logo is decorative imagery with an accessible name: `alt="TibiaHub"` or an equivalent accessible label on its link.
-- **Typeface and provenance:** letters are Grenze Bold (SIL Open Font License 1.1), converted to outlines; the font is not installed or distributed. The mark evokes the fantasy register (bevelled gold on dark) without reproducing the "TIBIA" lettering, dragon, frame or green gem of CipSoft's logo. Proximity to the game's style is pending review against the CipSoft Fansite Programme.
+
+### Provenance and legal status
+
+- **Artwork:** original work created for TibiaHub (AI-assisted, with Claude) in the TibiaHub Themes v4.3.0 package. Every shipped piece is generated from source in that package: `assets/source/brand.py`, `brand_kit.py` and `outline.py` produce the SVGs, and the PNG/ICO files are renders of those SVGs (favicons from the flat mark, app icons and the social image from their SVG sources). No third-party artwork, stock imagery or game assets are used.
+- **Typeface:** the letters are Grenze Bold, licensed under the SIL Open Font License 1.1 (licence text in the package at `assets/source/OFL-grenze.txt`). The glyphs are converted to outlines; the font itself is not installed, bundled or distributed by the product.
+- **Distance from the game's identity:** the mark evokes the fantasy register (bevelled gold on dark) without reproducing the "TIBIA" lettering, the dragon, the frame or the green gem of CipSoft's logo.
+- **Legal status:** the logo has **not** received legal clearance. Its stylistic proximity to the game is pending review against the CipSoft Fansite Programme. TibiaHub is an independent fan project: it is not affiliated with, endorsed by, or approved by CipSoft, and no TibiaHub material may state or imply official endorsement or Fansite Programme approval.
 
 ## Typography
 
