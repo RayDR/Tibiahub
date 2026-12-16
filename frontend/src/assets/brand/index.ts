@@ -36,10 +36,6 @@ import npcSection from './sections/engraved_npc_compass_medallion.png';
 import guildSection from './sections/gilded_guild_avatar_emblem.png';
 import cyclopediaSection from './sections/ornate_golden_open_book_emblem.png';
 
-import tibiaHubHeraldicLogo from './logo/main/tibiahub_heraldic_crest_logo.png';
-import tibiaHubFantasyLogo from './logo/main/tibiahub_fantasy_crest_logo.png';
-import tibiaHubGoldenLogo from './logo/main/golden_tibiahub_heraldic_crest_logo.png';
-
 export const TIBIAHUB_BRAND = {
   navigation: {
     home: homeNav,
@@ -82,11 +78,6 @@ export const TIBIAHUB_BRAND = {
     loot: lootSection,
     npcs: npcSection,
     guild: guildSection,
-  },
-  logoCandidates: {
-    heraldic: tibiaHubHeraldicLogo,
-    fantasy: tibiaHubFantasyLogo,
-    golden: tibiaHubGoldenLogo,
   },
 } as const;
 

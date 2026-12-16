@@ -2,7 +2,7 @@ import { ExternalLink, Github, MessageSquarePlus } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import { TIBIAHUB_BRAND } from '../../assets/brand';
+import { BRAND_LOGO, BRAND_NAME } from '../../assets/brand/logo';
 import { buildIssueUrl } from '../feedback/GitHubFeedbackLink';
 import { Container } from '../ui';
 import { normalizeLocale } from '../../i18n';
@@ -184,10 +184,13 @@ export default function SiteFooter({ dataVersion }: { dataVersion?: string }) {
         <div className="flex flex-col gap-5 py-5 lg:flex-row lg:items-center lg:justify-between">
           <a href="#tibiahub-footer-about" className="inline-flex min-w-0 items-center gap-3 self-start">
             <img
-              src={TIBIAHUB_BRAND.logoCandidates.golden}
+              src={BRAND_LOGO.mark.src}
+              width={BRAND_LOGO.mark.width}
+              height={BRAND_LOGO.mark.height}
               alt=""
               aria-hidden="true"
-              className="size-10 shrink-0 object-contain [image-rendering:auto]"
+              decoding="async"
+              className="size-10 shrink-0"
             />
             <span className="min-w-0">
               <strong className="block font-heading text-lg font-semibold text-content-primary">TibiaHub</strong>
@@ -215,9 +218,12 @@ export default function SiteFooter({ dataVersion }: { dataVersion?: string }) {
             <section id="tibiahub-footer-about" className="scroll-mt-24 sm:col-span-2 xl:col-span-1">
               <div className="flex items-center gap-3">
                 <img
-                  src={TIBIAHUB_BRAND.logoCandidates.heraldic}
-                  alt="TibiaHub"
-                  className="size-14 object-contain"
+                  src={BRAND_LOGO.banner.src}
+                  width={BRAND_LOGO.banner.width}
+                  height={BRAND_LOGO.banner.height}
+                  alt={BRAND_NAME}
+                  decoding="async"
+                  className="h-14 w-auto shrink-0"
                 />
                 <div>
                   <h2 className="font-heading text-xl font-semibold text-content-primary">TibiaHub</h2>

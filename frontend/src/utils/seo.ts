@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { BRAND_NAME, BRAND_SOCIAL_IMAGE } from '../assets/brand/logo';
+
 export interface SeoBreadcrumb { name: string; path: string; }
 export interface SeoMetadata {
   title: string;
@@ -11,7 +13,9 @@ export interface SeoMetadata {
   breadcrumbs?: SeoBreadcrumb[];
 }
 
-const SITE_NAME = 'TibiaHub';
+const SITE_NAME = BRAND_NAME;
+// Canonical TH brand social card (BRAND_SYSTEM.md › Logo). Same in every theme.
+const DEFAULT_SOCIAL_IMAGE = BRAND_SOCIAL_IMAGE;
 
 function absoluteUrl(path: string): string {
   const origin = typeof window === 'undefined' ? 'https://tibiahub.domoforge.com' : window.location.origin;
@@ -38,8 +42,17 @@ export function applySeoMetadata(metadata: SeoMetadata): void {
   meta('meta[property="og:description"]', { property: 'og:description' }, metadata.description);
   meta('meta[property="og:url"]', { property: 'og:url' }, canonical);
   meta('meta[property="og:type"]', { property: 'og:type' }, metadata.type || 'website');
-  const image = metadata.image ? absoluteUrl(metadata.image) : absoluteUrl('/assets/logo/tibiahub.png');
+  const image = metadata.image ? absoluteUrl(metadata.image) : absoluteUrl(DEFAULT_SOCIAL_IMAGE.path);
   meta('meta[property="og:image"]', { property: 'og:image' }, image);
+  if (metadata.image) {
+    // A page-specific image has unknown dimensions: never declare the default's.
+    for (const key of ['type', 'width', 'height', 'alt']) document.head.querySelector(`meta[property="og:image:${key}"]`)?.remove();
+  } else {
+    meta('meta[property="og:image:type"]', { property: 'og:image:type' }, DEFAULT_SOCIAL_IMAGE.type);
+    meta('meta[property="og:image:width"]', { property: 'og:image:width' }, String(DEFAULT_SOCIAL_IMAGE.width));
+    meta('meta[property="og:image:height"]', { property: 'og:image:height' }, String(DEFAULT_SOCIAL_IMAGE.height));
+    meta('meta[property="og:image:alt"]', { property: 'og:image:alt' }, SITE_NAME);
+  }
 
   let canonicalLink = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
   if (!canonicalLink) {

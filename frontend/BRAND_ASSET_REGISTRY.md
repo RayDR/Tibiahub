@@ -13,7 +13,16 @@ This registry prevents the asset library from becoming a collection of unowned d
 
 | Asset | Role | Status | Notes |
 | --- | --- | --- | --- |
-| `/assets/logo/tibiahub.png` | Current application logo | legacy | Retain until the canonical logo set is rebuilt. |
+| `/assets/brand/tibiahub-lockup-nav.svg` | TH navigation lockup (mark + "TibiaHub") | canonical | Primary navigation from 640 px. Same in every theme. See `BRAND_SYSTEM.md` › Logo. |
+| `/assets/brand/tibiahub-mark.svg` | TH base mark (TH + rule + gem) | canonical | Primary navigation below 640 px. |
+| `/favicon.ico`, `/assets/brand/favicon-32.png` | Favicon (16/32/48 and 32 px PNG) | canonical | Declared in `index.html`. Rendered from the TH flat mark by `brand_kit.py` (v4.3.0); the package manifest's crest/Cinzel provenance for the raster icons was wrong and is corrected in addendum 1. |
+| `/assets/brand/tibiahub-app-icon-180.png` | Apple touch icon | canonical | Declared in `index.html`. |
+| `/assets/brand/tibiahub-app-icon-192.png`, `-512.png`, `-maskable-512.png` | App icons (maskable: 80 % safe zone) | canonical | Listed in `/site.webmanifest` (`purpose: "maskable"` for the maskable one). |
+| `/site.webmanifest` | Minimal web app manifest (name, start URL, icons) | canonical | Metadata only: `display: browser`, no service worker or offline cache. |
+| `/assets/brand/tibiahub-banner.svg` | TH banner logo (estandarte) | canonical | Footer "about" block. Never in the navbar. |
+| `/assets/brand/tibiahub-social-1200x630.png` | Default Open Graph / social image (1200×630) | canonical | Default of `src/utils/seo.ts` and `index.html`. |
+| `/assets/logo/tibiahub.png` | Former application logo (1536×1024, 3.3 MB) | retired | Replaced by the TH set and removed from the repository (CP03-B1, PO authorisation 2026-12-16). Original archived outside the published assets. |
+| `src/assets/brand/logo/main/{tibiahub_heraldic_crest_logo,golden_tibiahub_heraldic_crest_logo,tibiahub_fantasy_crest_logo}.png` | Former crest logos (`TIBIAHUB_BRAND.logoCandidates`, footer) | retired | Replaced in the footer by the TH mark and banner; removed from the repository (CP03-B1). See `docs/brand/asset-inventory.md`. |
 | `/assets/buttons/menu-btn-normal.svg` | Historical navigation/button art | legacy | Do not introduce into new generic UI. |
 | `/assets/buttons/menu-btn-hover.svg` | Historical navigation/button art | legacy | Do not introduce into new generic UI. |
 | `/assets/buttons/menu-btn-active.svg` | Historical navigation/button art | legacy | Do not introduce into new generic UI. |

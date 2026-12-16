@@ -40,6 +40,46 @@ Other themes (`medieval`, `midnight-arcana`, `blood-moon`, `high-contrast`) are 
 
 Marketing material, documentation screenshots, Open Graph imagery, app-store-style imagery, and official TibiaHub announcements use the canonical identity unless a specific themed example is being demonstrated.
 
+## Logo
+
+Source: TibiaHub Themes v4.3.0, `docs/BRAND_LOGO.md` (Product Owner direction of 2026-12-15: route "TH libre" with banner). The direction may still be refined; it is not a legal approval.
+
+The TibiaHub brand is the **TH monogram**. The former quartered crest is retired as a logo.
+
+- **Base mark** — TH with the rule and the gem above it. Every other piece derives from it.
+- **Logo** — the banner (estandarte): the rule and gem on top, the banner hanging from them, only the TH inside.
+- **The logo is canonical and identical in every theme.** No theme recolours, swaps, or restyles it.
+
+### Pieces in the product
+
+| Piece | File (served path) | Use | Minimum size |
+| --- | --- | --- | --- |
+| Navigation lockup | `/assets/brand/tibiahub-lockup-nav.svg` | Base mark + "TibiaHub" (Tibia gold, Hub silver). Primary navigation from 640 px | 28 px tall |
+| Base mark | `/assets/brand/tibiahub-mark.svg` | Navigation below 640 px; footer top strip; anywhere the wordmark does not fit | 24 px tall |
+| Banner logo (estandarte) | `/assets/brand/tibiahub-banner.svg` | Full logo: footer "about" block; covers, press. Never in the navbar | 48 px tall |
+| Favicon | `/favicon.ico` (16/32/48), `/assets/brand/favicon-32.png` | Browser tab. At 16 px only the TH remains (the rule drops) | 16 px |
+| App icon | `/assets/brand/tibiahub-app-icon-180.png` (Apple touch), `-192.png`, `-512.png`, `-maskable-512.png` | Apple touch icon (180, in `index.html`); 192, 512 and maskable 512 in `/site.webmanifest` (maskable with `purpose: "maskable"`, 80 % safe zone). The manifest is metadata only: no service worker, offline cache or install behaviour | — |
+| Social image | `/assets/brand/tibiahub-social-1200x630.png` | Default Open Graph image, declared as 1200×630. Contains no translatable text | — |
+
+The banner lockup, the flat mark and the monochrome (`currentColor`) versions stay in the v4.3.0 package (design source, not published) and are added to the product only when a surface needs them. Monochrome versions are used inline or as a `mask`, never as `<img>`.
+
+### Rules
+
+- **Fixed brand colours** (also the base of the Thais theme from v4.3.0): gold gradient `#FFF4B8 → #F8D35C → #DC9E26 → #9C5E14`, flat gold `#F8D35C`; letter outline `#2A1806`; silver ("Hub") `#FFFFFF → #E4E8EE → #B5BCC6 → #7A828E`; banner cloth `#3A1418 → #16080A` with a gold fillet.
+- **Light backgrounds:** the full-colour logo works unchanged (the dark letter outline carries the contrast). For one-ink print, use the monochrome versions.
+- **Clear space:** at least twice the gem's height around any piece.
+- **Do not** stretch, squash, rotate, add outer shadows, change the typeface, separate the rule and gem from the TH in the mark, or put the rule and gem inside the banner. Always size by height with automatic width.
+- **Navigation** uses the navigation lockup, not the banner: the banner is vertical and its TH becomes tiny at nav height.
+- The monogram and the name are never translated; the surrounding site text stays in EN/ES/PT-BR.
+- The logo is decorative imagery with an accessible name: `alt="TibiaHub"` or an equivalent accessible label on its link.
+
+### Provenance and legal status
+
+- **Artwork:** original work created for TibiaHub (AI-assisted, with Claude) in the TibiaHub Themes v4.3.0 package. Every shipped piece is generated from source in that package: `assets/source/brand.py`, `brand_kit.py` and `outline.py` produce the SVGs, and the PNG/ICO files are renders of those SVGs (favicons from the flat mark, app icons and the social image from their SVG sources). No third-party artwork, stock imagery or game assets are used. The v4.3.0 package manifest wrongly attributed the raster icons and social image to the retired crest generator and Cinzel Bold; that metadata is corrected in *TibiaHub Themes v4.3.0 · Addendum 1* (2026-12-16), with the original package unchanged.
+- **Typeface:** the letters are Grenze Bold, licensed under the SIL Open Font License 1.1 (licence text in the package at `assets/source/OFL-grenze.txt`). The glyphs are converted to outlines; the font itself is not installed, bundled or distributed by the product.
+- **Distance from the game's identity:** the mark evokes the fantasy register (bevelled gold on dark) without reproducing the "TIBIA" lettering, the dragon, the frame or the green gem of CipSoft's logo.
+- **Legal status:** the logo has **not** received legal clearance. Its stylistic proximity to the game is pending review against the CipSoft Fansite Programme. TibiaHub is an independent fan project: it is not affiliated with, endorsed by, or approved by CipSoft, and no TibiaHub material may state or imply official endorsement or Fansite Programme approval.
+
 ## Typography
 
 TibiaHub uses two roles:
