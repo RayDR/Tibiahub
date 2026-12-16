@@ -1,0 +1,11 @@
+{
+  "name": "TibiaHub",
+  "short_name": "TibiaHub",
+  "start_url": "/",
+  "display": "browser",
+  "icons": [
+    { "src": "/assets/brand/tibiahub-app-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/tibiahub-app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/brand/tibiahub-app-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

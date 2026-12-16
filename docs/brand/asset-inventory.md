@@ -7,6 +7,16 @@ Detected kit root: `TibiaHub_Brand_Kit_v2`
 
 Imported assets: **69**
 
+## Removed after import (CP03-B1, 2026-12-16)
+
+The TH identity replaced the crest logo system. These imported files were removed from the repository; the rows below remain as the import record. Originals are kept outside the published assets in `/forge/tibiahub-brand/archive/retired-from-product-2026-12-16/` (with `SHA256SUMS`) and in git history.
+
+- `frontend/src/assets/brand/logo/main/tibiahub_heraldic_crest_logo.png` (former footer logo)
+- `frontend/src/assets/brand/logo/main/golden_tibiahub_heraldic_crest_logo.png` (former footer strip logo)
+- `frontend/src/assets/brand/logo/main/tibiahub_fantasy_crest_logo.png` (imported in code but never displayed)
+
+The other files under `frontend/src/assets/brand/logo/` are not imported by the application and are not part of the build.
+
 ## Imported files
 
 | Destination | Source | Dimensions | Size | SHA-256 |

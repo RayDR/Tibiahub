@@ -55,12 +55,13 @@ The TibiaHub brand is the **TH monogram**. The former quartered crest is retired
 | Piece | File (served path) | Use | Minimum size |
 | --- | --- | --- | --- |
 | Navigation lockup | `/assets/brand/tibiahub-lockup-nav.svg` | Base mark + "TibiaHub" (Tibia gold, Hub silver). Primary navigation from 640 px | 28 px tall |
-| Base mark | `/assets/brand/tibiahub-mark.svg` | Navigation below 640 px; anywhere the wordmark does not fit | 24 px tall |
+| Base mark | `/assets/brand/tibiahub-mark.svg` | Navigation below 640 px; footer top strip; anywhere the wordmark does not fit | 24 px tall |
+| Banner logo (estandarte) | `/assets/brand/tibiahub-banner.svg` | Full logo: footer "about" block; covers, press. Never in the navbar | 48 px tall |
 | Favicon | `/favicon.ico` (16/32/48), `/assets/brand/favicon-32.png` | Browser tab. At 16 px only the TH remains (the rule drops) | 16 px |
-| App icon | `/assets/brand/tibiahub-app-icon-180.png` (Apple touch), `-192.png`, `-512.png`, `-maskable-512.png` | Home-screen / PWA icons. Maskable keeps an 80 % safe zone; any web app manifest must list it with `purpose: "maskable"` (there is no manifest yet) | — |
+| App icon | `/assets/brand/tibiahub-app-icon-180.png` (Apple touch), `-192.png`, `-512.png`, `-maskable-512.png` | Apple touch icon (180, in `index.html`); 192, 512 and maskable 512 in `/site.webmanifest` (maskable with `purpose: "maskable"`, 80 % safe zone). The manifest is metadata only: no service worker, offline cache or install behaviour | — |
 | Social image | `/assets/brand/tibiahub-social-1200x630.png` | Default Open Graph image, declared as 1200×630. Contains no translatable text | — |
 
-The banner logo, the banner lockup, the flat mark and the monochrome (`currentColor`) versions live in the v4.3.0 package and are added to the product only when a surface needs them. Monochrome versions are used inline or as a `mask`, never as `<img>`.
+The banner lockup, the flat mark and the monochrome (`currentColor`) versions stay in the v4.3.0 package (design source, not published) and are added to the product only when a surface needs them. Monochrome versions are used inline or as a `mask`, never as `<img>`.
 
 ### Rules
 
@@ -74,7 +75,7 @@ The banner logo, the banner lockup, the flat mark and the monochrome (`currentCo
 
 ### Provenance and legal status
 
-- **Artwork:** original work created for TibiaHub (AI-assisted, with Claude) in the TibiaHub Themes v4.3.0 package. Every shipped piece is generated from source in that package: `assets/source/brand.py`, `brand_kit.py` and `outline.py` produce the SVGs, and the PNG/ICO files are renders of those SVGs (favicons from the flat mark, app icons and the social image from their SVG sources). No third-party artwork, stock imagery or game assets are used.
+- **Artwork:** original work created for TibiaHub (AI-assisted, with Claude) in the TibiaHub Themes v4.3.0 package. Every shipped piece is generated from source in that package: `assets/source/brand.py`, `brand_kit.py` and `outline.py` produce the SVGs, and the PNG/ICO files are renders of those SVGs (favicons from the flat mark, app icons and the social image from their SVG sources). No third-party artwork, stock imagery or game assets are used. The v4.3.0 package manifest wrongly attributed the raster icons and social image to the retired crest generator and Cinzel Bold; that metadata is corrected in *TibiaHub Themes v4.3.0 · Addendum 1* (2026-12-16), with the original package unchanged.
 - **Typeface:** the letters are Grenze Bold, licensed under the SIL Open Font License 1.1 (licence text in the package at `assets/source/OFL-grenze.txt`). The glyphs are converted to outlines; the font itself is not installed, bundled or distributed by the product.
 - **Distance from the game's identity:** the mark evokes the fantasy register (bevelled gold on dark) without reproducing the "TIBIA" lettering, the dragon, the frame or the green gem of CipSoft's logo.
 - **Legal status:** the logo has **not** received legal clearance. Its stylistic proximity to the game is pending review against the CipSoft Fansite Programme. TibiaHub is an independent fan project: it is not affiliated with, endorsed by, or approved by CipSoft, and no TibiaHub material may state or imply official endorsement or Fansite Programme approval.
